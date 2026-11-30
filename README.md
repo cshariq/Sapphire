@@ -30,6 +30,16 @@ Sapphire is a sleek notch app that displays current activities neatly around the
 2.  **Install:** Open the downloaded package and follow the installation process.
 3.  **Permissions:** On first launch, you may need to grant accessibility and other permissions in `System Settings` for all features to work correctly.
 
+## Uninstalling
+
+Deleting Sapphire.app leaves its Finder and File Provider extensions, helper and data behind, and a leftover File Provider can make Finder hang. Run this in Terminal instead. It also cleans up if you already deleted the app:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/cshariq/Sapphire/main/script/uninstall.sh | bash
+```
+
+It asks before removing anything and may ask for your password. Restart your Mac afterwards to finish removing the camera extension.
+
 ## Features
 
 <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">
