@@ -127,7 +127,7 @@ class BluetoothManager: NSObject, ObservableObject {
             let deviceState = BluetoothDeviceState(
                 id: address, name: name, iconName: iconName,
                 eventType: .connected, batteryLevel: nil,
-                isContinuityDevice: isContinuityDevice(name: name)
+                isContinuityDevice: isContinuityDevice(device)
             )
             self.lastEvent = deviceState
 
@@ -137,7 +137,7 @@ class BluetoothManager: NSObject, ObservableObject {
                 let deviceState = BluetoothDeviceState(
                     id: address, name: name, iconName: iconName,
                     eventType: .connected, batteryLevel: batteryLevel,
-                    isContinuityDevice: isContinuityDevice(name: name)
+                    isContinuityDevice: isContinuityDevice(device)
                 )
                 self.lastEvent = deviceState
             }
@@ -146,7 +146,7 @@ class BluetoothManager: NSObject, ObservableObject {
             let immediateState = BluetoothDeviceState(
                 id: address, name: name, iconName: iconName,
                 eventType: .connected, batteryLevel: nil,
-                isContinuityDevice: isContinuityDevice(name: name)
+                isContinuityDevice: isContinuityDevice(device)
             )
             self.lastEvent = immediateState
 
@@ -159,7 +159,7 @@ class BluetoothManager: NSObject, ObservableObject {
                     let updatedState = BluetoothDeviceState(
                         id: address, name: name, iconName: iconName,
                         eventType: .connected, batteryLevel: level,
-                        isContinuityDevice: isContinuityDevice(name: name)
+                        isContinuityDevice: isContinuityDevice(device)
                     )
                     self.lastEvent = updatedState
                 }
@@ -255,7 +255,7 @@ class BluetoothManager: NSObject, ObservableObject {
 
         let deviceState = BluetoothDeviceState(
             id: address, name: name, iconName: iconName,
-            eventType: .disconnected, isContinuityDevice: isContinuityDevice(name: name)
+            eventType: .disconnected, isContinuityDevice: isContinuityDevice(device)
         )
         self.lastEvent = deviceState
 
@@ -278,8 +278,13 @@ class BluetoothManager: NSObject, ObservableObject {
         }
     }
 
-    private func isContinuityDevice(name: String) -> Bool {
-        let lowercasedName = name.lowercased()
+    private func isContinuityDevice(_ device: IOBluetoothDevice) -> Bool {
+        // Renamed phones and Macs ("Bob's Phone") miss the name keywords, so check the device class first.
+        let majorClass = device.deviceClassMajor
+        if majorClass == UInt32(kBluetoothDeviceClassMajorPhone) || majorClass == UInt32(kBluetoothDeviceClassMajorComputer) {
+            return true
+        }
+        let lowercasedName = (device.name ?? "").lowercased()
         let keywords = ["macbook", "imac", "mac mini", "mac studio", "mac pro", "iphone", "ipad", "apple watch", "vision pro"]
         return keywords.contains { lowercasedName.contains($0) }
     }
