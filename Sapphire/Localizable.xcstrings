@@ -36701,6 +36701,12 @@
             "value": "Erlauben Sie Sapphire die Eingabeüberwachung, um Face ID per Tastendruck zu bestätigen."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Input Monitoring for Sapphire to confirm Face ID with a key press."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -41778,6 +41784,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine andere App spielt gerade. Öffnen Sie TIDAL oder eine Ihrer Playlists, um zu wechseln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app is playing. Open TIDAL or one of your playlists to switch."
           }
         },
         "es": {
@@ -85399,6 +85411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Per Tastendruck bestätigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with a key press"
           }
         },
         "es": {
@@ -129681,6 +129699,12 @@
             "value": "Face ID erkennt Sie weiterhin, sobald der Bildschirm aufwacht, und zeigt ein offenes Schloss in der Notch, aber der Mac wird erst entsperrt, wenn Sie eine Taste drücken. Die Eingabetaste entsperrt sofort; macOS verbirgt andere Tasten auf dem Sperrbildschirm, daher dauert es mit der Leertaste oder einer anderen Taste etwa eine halbe Sekunde. Die Erkennung verfällt nach 15 Sekunden. Erfordert die Eingabeüberwachung."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID still recognizes you as soon as the screen wakes and shows an open lock in the notch, but the Mac unlocks only when you press a key. Return unlocks right away; macOS hides other keys on the lock screen, so Space or any other key takes about half a second. The match expires after 15 seconds. Needs Input Monitoring."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -130239,6 +130263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gesicht erkannt. Drücken Sie die Eingabetaste oder eine beliebige Taste zum Entsperren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face recognized. Press Return or any key to unlock."
           }
         },
         "es": {
@@ -162053,6 +162083,12 @@
             "value": "In Ihrem Tarif enthalten: Claude funktioniert ohne Schlüssel mit einem Tageskontingent (Opus erfordert Ultra). Fügen Sie Ihren eigenen Schlüssel für unbegrenzte Nutzung hinzu."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included with your plan: Claude works without a key, with a daily allowance (Opus needs Ultra). Add your own key for unlimited use."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -166779,6 +166815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Insel-Widget-Layout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Island Widget Layout"
           }
         },
         "es": {
@@ -296532,6 +296574,12 @@
             "value": "Beim Ladebeginn anzeigen"
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show When Charging Starts"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -296594,6 +296642,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beim Anschließen anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show When Plugged In"
           }
         },
         "es": {
@@ -297014,6 +297068,12 @@
             "value": "Eine Live-Aktivität anzeigen, wenn Strom angeschlossen ist, die Batterie aber nicht lädt."
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a live activity when power is connected but the battery isn't charging."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
@@ -297076,6 +297136,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Live-Aktivität anzeigen, wenn die Batterie tatsächlich zu laden beginnt, auch wenn sie bereits angeschlossen war."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a live activity when the battery actually starts charging, even if it was already plugged in."
           }
         },
         "es": {
@@ -301573,6 +301639,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Start-Widgets in einer Reihe zeigen oder zu einer kompakteren Karte stapeln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the home widgets in one row, or stack them into a more compact card."
           }
         },
         "es": {
@@ -313221,6 +313293,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gestapelt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stacked"
           }
         },
         "es": {
@@ -376402,6 +376480,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Widget-Layout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Layout"
           }
         },
         "es": {
