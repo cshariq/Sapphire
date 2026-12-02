@@ -661,13 +661,42 @@ struct FinancePayload: Equatable, Hashable {
     let name: String
     let isAfterHours: Bool
     let closingPrice: String?
+    let sessionBadge: String?
+    let modeLabel: String?
+    let isPrivacyMasked: Bool
+
+    init(
+        symbol: String,
+        price: String,
+        change: String,
+        changePercent: String,
+        isPositive: Bool,
+        name: String,
+        isAfterHours: Bool,
+        closingPrice: String?,
+        sessionBadge: String? = nil,
+        modeLabel: String? = nil,
+        isPrivacyMasked: Bool = false
+    ) {
+        self.symbol = symbol
+        self.price = price
+        self.change = change
+        self.changePercent = changePercent
+        self.isPositive = isPositive
+        self.name = name
+        self.isAfterHours = isAfterHours
+        self.closingPrice = closingPrice
+        self.sessionBadge = sessionBadge
+        self.modeLabel = modeLabel
+        self.isPrivacyMasked = isPrivacyMasked
+    }
 
     var unitPrice: Double {
-        Double(price.replacingOccurrences(of: "$", with: "")) ?? 0
+        Double(price.replacingOccurrences(of: "$", with: "").replacingOccurrences(of: ",", with: "")) ?? 0
     }
 
     var changeValue: Double {
-        Double(change.replacingOccurrences(of: "+", with: "")) ?? 0
+        Double(change.replacingOccurrences(of: "+", with: "").replacingOccurrences(of: ",", with: "")) ?? 0
     }
 }
 

@@ -21,10 +21,6 @@ struct SportsSettingsView: View {
     var body: some View { UnavailableFeatureView(name: String(localized: "Sports")) }
 }
 
-struct FinanceSettingsView: View {
-    var body: some View { UnavailableFeatureView(name: String(localized: "Finance")) }
-}
-
 struct AccountSettingsView: View {
     var body: some View { UnavailableFeatureView(name: String(localized: "Account management")) }
 }

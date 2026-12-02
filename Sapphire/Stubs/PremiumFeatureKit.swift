@@ -76,7 +76,6 @@ extension WidgetType {
     var requiredPremiumFeature: AppFeature? {
         switch self {
         case .sports: .sportsWidget
-        case .finance: .financeWidget
         case .battery: .batteryWidget
         case .storage: .storageWidgets
         default: nil
@@ -92,7 +91,6 @@ extension LiveActivityType {
     var requiredPremiumFeature: AppFeature? {
         switch self {
         case .sports: .liveSports
-        case .finance: .financeLiveActivity
         default: nil
         }
     }

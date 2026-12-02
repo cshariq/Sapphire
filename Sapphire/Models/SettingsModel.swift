@@ -1080,6 +1080,22 @@ enum ShortcutIdentifier {
     static func dockLayouts(_ presetID: UUID) -> String { "dockLayouts:\(presetID.uuidString)" }
 }
 
+enum FinanceLiveActivityMode: String, Codable, CaseIterable, Identifiable, Equatable {
+    case tickerPrice
+    case dailyPL
+    case portfolioNetLiq
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .tickerPrice: return "Ticker Price"
+        case .dailyPL: return "Daily P&L"
+        case .portfolioNetLiq: return "Portfolio NetLiq"
+        }
+    }
+}
+
 // MARK: - Main Settings Struct
 struct Settings: Codable, Equatable {
     var animationProfile: AnimationProfile = .fluid
@@ -1678,9 +1694,44 @@ struct Settings: Codable, Equatable {
     var financeFavoriteSymbols: [String] = ["AAPL", "MSFT", "NVDA"]
     var financeShares: [String: Double] = [:]
     var financeInvested: [String: Double] = [:]
+    var financeAveragePrices: [String: Double] = [:]
+    var financeRealizedPL: [String: Double] = [:]
+    var financeCashBalance: Double = 0
     var financeInvestmentStartDates: [String: Date] = [:]
+    var financePrivacyMode: Bool = false
+    var financeShowAvgCostLine: Bool = true
+    var financeLiveActivityMode: FinanceLiveActivityMode = .tickerPrice
+    var financeShowExtendedHoursInNotch: Bool = true
     var sportsFavoriteTeamIndex: Int = 0
     var financeFavoriteSymbolIndex: Int = 0
+
+    /// Migrates legacy `financeInvested` cost totals into share-based `financeAveragePrices` (`invested / shares`).
+    /// Safe and idempotent: leaves entries without share counts intact in `financeInvested` so no data is lost.
+    mutating func migrateLegacyFinancePortfolioIfNeeded() {
+        guard !financeInvested.isEmpty else { return }
+        for (rawSymbol, invested) in financeInvested {
+            let symbol = rawSymbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            guard !symbol.isEmpty, invested > 0 else {
+                financeInvested.removeValue(forKey: rawSymbol)
+                continue
+            }
+            if symbol != rawSymbol {
+                if let existingShares = financeShares.removeValue(forKey: rawSymbol), financeShares[symbol] == nil {
+                    financeShares[symbol] = existingShares
+                }
+                if let existingDate = financeInvestmentStartDates.removeValue(forKey: rawSymbol), financeInvestmentStartDates[symbol] == nil {
+                    financeInvestmentStartDates[symbol] = existingDate
+                }
+            }
+            let shares = financeShares[symbol] ?? 0
+            if shares > 0 {
+                if (financeAveragePrices[symbol] ?? 0) <= 0 {
+                    financeAveragePrices[symbol] = invested / shares
+                }
+                financeInvested.removeValue(forKey: rawSymbol)
+            }
+        }
+    }
 
     mutating func normalizedSportsFavoriteTeamIndex() {
         guard !sportsFavoriteTeams.isEmpty else { sportsFavoriteTeamIndex = 0; return }
@@ -2398,6 +2449,7 @@ enum SettingsPersistence {
     static func decodeFromPayloadReportingTolerance(_ data: Data) -> (settings: Settings, decodedTolerantly: Bool)? {
         if var settings = try? decoder.decode(Settings.self, from: data) {
             settings.normalizeCollectionOrders()
+            settings.migrateLegacyFinancePortfolioIfNeeded()
             return (settings, false)
         }
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -2558,6 +2610,7 @@ enum SettingsPersistence {
             return nil
         }
         settings.normalizeCollectionOrders()
+        settings.migrateLegacyFinancePortfolioIfNeeded()
         return settings
     }
 
@@ -2953,6 +3006,7 @@ final class SettingsModel: ObservableObject {
         let stored = Self.readSettingsFromStorage()
         var loaded = stored.settings
         loaded.normalizeCollectionOrders()
+        loaded.migrateLegacyFinancePortfolioIfNeeded()
         loaded.volumeHUDSoundEnabled = SystemSoundFeedback.isVolumeChangeFeedbackEnabled
         isApplyingLoadedSettings = true
         settings = loaded
@@ -4105,8 +4159,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
             return .geminiLive
         case .sports:
             return .liveSports
-        case .finance:
-            return .financeWidget
         case .appLock:
             return .appLock
         case .fractalWindows:

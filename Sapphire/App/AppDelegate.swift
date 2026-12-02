@@ -1950,6 +1950,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         previouslyFrontmostApp = nil
     }
 
+    /// Clears notch focus state passively when the user clicks into another app, without altering activation.
+    func clearNotchFocusWithoutActivating(_ requester: NSWindow? = nil) {
+        let window = (requester as? DynamicFocusWindow) ?? focusedNotchWindow
+        if let window {
+            window.isFocusable = false
+            if focusedNotchWindow === window { focusedNotchWindow = nil }
+        }
+        if let focusedNotchWindow, focusedNotchWindow.isFocusable { return }
+        if NSApp.activationPolicy() != .accessory {
+            NSApp.setActivationPolicy(.accessory)
+        }
+        didActivateForNotchFocus = false
+        previouslyFrontmostApp = nil
+    }
+
     private func notchFocusTarget(_ requester: NSWindow?) -> DynamicFocusWindow? {
         let windows = notchWindows.compactMap { $0 as? DynamicFocusWindow }
         if let requester = requester as? DynamicFocusWindow, windows.contains(where: { $0 === requester }) {

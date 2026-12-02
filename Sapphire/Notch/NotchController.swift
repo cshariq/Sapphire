@@ -1790,7 +1790,7 @@ struct NotchController: View {
             if activityType == .music, settings.settings.musicOpenOnClick { initiateWidgetView(.musicPlayer); return }
             if activityType == .weather || activityType == .persistentWeather, settings.settings.weatherOpenOnClick { initiateWidgetView(.weatherPlayer); return }
             if activityType == .sports, settings.settings.sportsOpenOnClick, PremiumGate.hasAccess(.sportsWidget) { initiateWidgetView(.sportsPlayer); return }
-            if activityType == .finance, settings.settings.financeOpenOnClick, PremiumGate.hasAccess(.financeWidget) { initiateWidgetView(.financePlayer); return }
+            if activityType == .finance, settings.settings.financeOpenOnClick { initiateWidgetView(.financePlayer); return }
             if activityType == .calendar, settings.settings.calendarOpenOnClick { initiateWidgetView(.calendarPlayer); return }
             if activityType == .fileShelf, settings.settings.clickToOpenFileShelf { initiateWidgetView(.fileShelf); return }
             if activityType == .timer, settings.settings.clickToShowTimerView { initiateWidgetView(.timerDetailView); return }
@@ -2579,7 +2579,17 @@ struct NotchController: View {
                 ),
                 height: config.initialSize.height
             )
-            let contentSize = NotchSizing.expandedContentSize(contentSize: newSize, minimumSize: minimumSize)
+            let rawContentSize = NotchSizing.expandedContentSize(contentSize: newSize, minimumSize: minimumSize)
+            let contentSize: CGSize
+            if currentMode == .financePlayer,
+               let screenFrame = assignedScreen?.visibleFrame ?? NSScreen.main?.visibleFrame {
+                contentSize = CGSize(
+                    width: min(rawContentSize.width, max(config.initialSize.width, screenFrame.width - 36)),
+                    height: min(rawContentSize.height, max(config.initialSize.height, screenFrame.height - 36))
+                )
+            } else {
+                contentSize = rawContentSize
+            }
             let targetSize = snappedNotchTarget(width: contentSize.width, height: contentSize.height, config: config)
             let targetWidth = targetSize.width
             let targetHeight = targetSize.height

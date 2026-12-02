@@ -938,6 +938,17 @@ class LiveActivityManager {
                 self.evaluateAndDisplayActivity()
             }
             .store(in: &cancellables)
+
+        settingsModel.changes(of: { $0.financeLiveActivityMode })
+            .mapToVoid()
+            .merge(with: settingsModel.changes(of: { $0.financeShowExtendedHoursInNotch }).mapToVoid())
+            .merge(with: settingsModel.changes(of: { $0.financePrivacyMode }).mapToVoid())
+            .sink { [weak self] in
+                guard let self else { return }
+                self.lastEvalTime = 0
+                self.evaluateAndDisplayActivity()
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: - Direct HUD Handler
@@ -2634,8 +2645,7 @@ class LiveActivityManager {
     }
 
     private func checkForFinance() -> (ActivityType, LiveActivityContent, TimeInterval?)? {
-        guard settingsModel.current.financeLiveActivityEnabled,
-              SubscriptionManager.shared.hasAccess(to: .financeLiveActivity) else {
+        guard settingsModel.current.financeLiveActivityEnabled else {
             return nil
         }
 
@@ -2645,15 +2655,20 @@ class LiveActivityManager {
 
         let index = settingsModel.current.financeFavoriteSymbolIndex
         let quote = FinanceAPIService.shared.cachedQuote(symbol: symbol)
-        let payload = FinanceAPIService.shared.makePayload(symbol: symbol, index: index, quote: quote)
+        let payload = FinanceAPIService.shared.makePayload(
+            symbol: symbol,
+            index: index,
+            quote: quote,
+            settings: settingsModel.current
+        )
 
         if settingsModel.current.financeLiveActivityActiveHoursOnly, payload.isAfterHours {
             return nil
         }
 
         let id = payload.isAfterHours
-            ? "finance_\(payload.symbol)_\(payload.price)"
-            : "finance_\(payload.symbol)_\(payload.price)_live"
+            ? "finance_\(payload.symbol)_\(payload.price)_\(payload.sessionBadge ?? "")_\(payload.isPrivacyMasked)"
+            : "finance_\(payload.symbol)_\(payload.price)_\(payload.isPrivacyMasked)_live"
         let data = StandardActivityData.finance(payload: payload)
         let content = LiveActivityContent.standard(data: data, id: id)
 
@@ -2854,7 +2869,7 @@ class LiveActivityManager {
 
     private func updateSportsFinanceWatchTimer() {
         let needsWatch = PremiumGate.isActive(.liveSports, enabled: settingsModel.current.sportsLiveActivityEnabled)
-            || PremiumGate.isActive(.financeLiveActivity, enabled: settingsModel.current.financeLiveActivityEnabled)
+            || settingsModel.current.financeLiveActivityEnabled
         if needsWatch {
             let onScreen = currentActivity == .finance || currentActivity == .sports
             let interval: TimeInterval = onScreen ? 60.0 : 30.0
@@ -2888,10 +2903,14 @@ class LiveActivityManager {
                 _ = await SportsAPIService.shared.fetchLiveEvent(for: team, forceRefresh: forceRefresh)
             }
         }
-        if settingsModel.current.financeLiveActivityEnabled, SubscriptionManager.shared.hasAccess(to: .financeLiveActivity) {
-            for symbol in settingsModel.current.financeFavoriteSymbols.prefix(6) {
-                _ = await FinanceAPIService.shared.fetchQuote(symbol: symbol)
+        if settingsModel.current.financeLiveActivityEnabled {
+            let symbolsToRefresh: [String]
+            if settingsModel.current.financeLiveActivityMode == .tickerPrice {
+                symbolsToRefresh = Array(settingsModel.current.financeFavoriteSymbols.prefix(6))
+            } else {
+                symbolsToRefresh = FinancePositionMetrics.allPortfolioSymbols(settings: settingsModel.current)
             }
+            await FinanceAPIService.shared.fetchAllPortfolioQuotes(symbols: symbolsToRefresh)
         }
     }
 }
