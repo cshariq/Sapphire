@@ -32,7 +32,7 @@ Sapphire is a sleek notch app that displays current activities neatly around the
 
 ## Uninstalling or Reinstalling
 
-To uninstall or reinstall Sapphire, go to settings --> about within the app. Once there you should see options to uninstall and reinstall. Select which ever option you'd like.
+To uninstall or reinstall Sapphire, go to settings --> about within the app. Once there you should see options to uninstall and reinstall. Select whichever option you'd like.
 
 You may need to enter your password and restart your Mac afterwards to finish removing the camera extension.
 
