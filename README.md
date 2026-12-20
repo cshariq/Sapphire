@@ -32,9 +32,13 @@ Sapphire is a sleek notch app that displays current activities neatly around the
 
 ## Uninstalling or Reinstalling
 
-To uninstall or reinstall Sapphire, go to settings --> about within the app. Once there you should see options to uninstall and reinstall. Select whichever option you'd like.
+Open Sapphire's Settings and go to **About**. Under **Reinstall or Uninstall**, choose **Reinstall…** to replace Sapphire with a fresh copy of the latest version while keeping your settings, or **Uninstall…** to remove it along with its settings and permissions. Both finish in Terminal, which may ask for your password. After uninstalling, restart your Mac to finish removing the camera extension.
 
-You may need to enter your password and restart your Mac afterwards to finish removing the camera extension.
+If Sapphire won't open, run the uninstaller from Terminal instead:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/cshariq/Sapphire/main/script/uninstall.sh | bash
+```
 
 ## Features
 

@@ -1304,6 +1304,7 @@
 				F1CE00000000000000003AA /* Embed Finder Extensions */,
 				A17D0000000000000000000D /* Embed Widget Extensions */,
 				DA452EBA2EAA5A010070E5C9 /* Resign Sapphire Helper */,
+				5AFE00000000000000000002 /* Bundle Uninstaller */,
 				DAC019182E9EA03E00CA587F /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
@@ -1697,6 +1698,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\nif [ \"${SAPPHIRE_LOCAL_BUILD:-NO}\" = \"YES\" ]; then\n  echo \"Local public build: Crashlytics symbol upload disabled\"\n  touch \"${SCRIPT_OUTPUT_FILE_0}\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\ntouch \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
+		5AFE00000000000000000002 /* Bundle Uninstaller */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/script/uninstall.sh",
+			);
+			name = "Bundle Uninstaller";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/uninstall.sh",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nmkdir -p \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\ncp \"${SRCROOT}/script/uninstall.sh\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/uninstall.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

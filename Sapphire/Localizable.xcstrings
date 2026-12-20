@@ -92808,6 +92808,76 @@
         }
       }
     },
+    "Couldn't open Terminal to run the uninstaller.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Terminal konnte nicht geöffnet werden, um das Deinstallationsprogramm auszuführen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open Terminal to run the uninstaller."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido abrir Terminal para ejecutar el desinstalador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir Terminal pour lancer le programme de désinstallation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aprire il Terminale per eseguire il programma di disinstallazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストーラを実行するためにターミナルを開けませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거 프로그램을 실행하기 위해 터미널을 열 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir o Terminal para executar o desinstalador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось открыть Терминал, чтобы запустить удаление."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开“终端”来运行卸载程序。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法打開「終端機」來執行解除安裝程式。"
+          }
+        }
+      }
+    },
     "Couldn't open Terminal. Run “%@” yourself.": {
       "localizations": {
         "de": {
@@ -257713,6 +257783,286 @@
         }
       }
     },
+    "Reinstall Sapphire?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire erneut installieren?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall Sapphire?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reinstalar Sapphire?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinstaller Sapphire ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstallare Sapphire?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire を再インストールしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire를 다시 설치하겠습니까?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar o Sapphire?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переустановить Sapphire?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要重新安装 Sapphire 吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要重新安裝 Sapphire 嗎？"
+          }
+        }
+      }
+    },
+    "Reinstall or Uninstall": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut installieren oder deinstallieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall or Uninstall"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar o desinstalar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinstaller ou désinstaller"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalla o disinstalla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再インストールまたはアンインストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 설치 또는 제거"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar ou desinstalar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переустановка или удаление"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安装或卸载"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安裝或解除安裝"
+          }
+        }
+      }
+    },
+    "Reinstall replaces Sapphire with a fresh copy of the latest version and keeps your settings. Uninstall removes Sapphire with its settings and permissions. Both finish in Terminal, which may ask for your password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Erneut installieren“ ersetzt Sapphire durch eine frische Kopie der neuesten Version und behält Ihre Einstellungen. „Deinstallieren“ entfernt Sapphire samt Einstellungen und Berechtigungen. Beides wird im Terminal abgeschlossen, das eventuell nach Ihrem Passwort fragt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall replaces Sapphire with a fresh copy of the latest version and keeps your settings. Uninstall removes Sapphire with its settings and permissions. Both finish in Terminal, which may ask for your password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar sustituye Sapphire por una copia nueva de la última versión y conserva tus ajustes. Desinstalar elimina Sapphire con sus ajustes y permisos. Ambas opciones terminan en Terminal, que puede pedirte la contraseña."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinstaller remplace Sapphire par une nouvelle copie de la dernière version et conserve vos réglages. Désinstaller supprime Sapphire avec ses réglages et ses autorisations. Les deux se terminent dans Terminal, qui peut vous demander votre mot de passe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalla sostituisce Sapphire con una copia nuova dell'ultima versione e mantiene le impostazioni. Disinstalla rimuove Sapphire con le sue impostazioni e autorizzazioni. Entrambe le operazioni terminano nel Terminale, che potrebbe chiedere la password."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再インストールでは Sapphire を最新バージョンの新しいコピーに置き換え、設定は保持されます。アンインストールでは Sapphire をその設定と権限ごと削除します。どちらもターミナルで完了し、パスワードを求められる場合があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 설치는 Sapphire를 최신 버전의 새 사본으로 바꾸고 설정은 유지합니다. 제거는 Sapphire와 설정, 권한을 함께 삭제합니다. 두 작업 모두 터미널에서 마무리되며 암호를 요청할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar substitui o Sapphire por uma cópia nova da versão mais recente e mantém seus ajustes. Desinstalar remove o Sapphire com seus ajustes e permissões. Os dois terminam no Terminal, que pode pedir sua senha."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переустановка заменяет Sapphire свежей копией последней версии и сохраняет ваши настройки. Удаление стирает Sapphire вместе с настройками и разрешениями. Обе операции завершаются в Терминале, который может запросить ваш пароль."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安装会将 Sapphire 替换为最新版本的全新副本，并保留你的设置。卸载会移除 Sapphire 及其设置和权限。两者都会在“终端”中完成，可能需要输入密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安裝會將 Sapphire 替換為最新版本的全新副本，並保留你的設定。解除安裝會移除 Sapphire 及其設定和權限。兩者都會在「終端機」中完成，可能需要輸入密碼。"
+          }
+        }
+      }
+    },
+    "Reinstall…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut installieren …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinstaller…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalla…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再インストール…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 설치…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstalar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переустановить…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安装…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新安裝⋯"
+          }
+        }
+      }
+    },
     "Related Tracks": {
       "localizations": {
         "de": {
@@ -275464,6 +275814,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire 絕不會在密碼欄位中觸發，表情符號的輸入方式就像你親自輸入一樣——不會拷貝任何內容到剪貼簿。需要輔助使用權限才能全域監聽按鍵。"
+          }
+        }
+      }
+    },
+    "Sapphire quits and removes itself, its settings, its privacy permissions and files kept only on the file shelf. This can't be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire wird beendet und entfernt sich selbst, seine Einstellungen, seine Datenschutzberechtigungen und Dateien, die nur in der Dateiablage liegen. Dies kann nicht widerrufen werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire quits and removes itself, its settings, its privacy permissions and files kept only on the file shelf. This can't be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire se cierra y elimina la app, sus ajustes, sus permisos de privacidad y los archivos que solo estén en la bandeja de archivos. No se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire se ferme et supprime l’app, ses réglages, ses autorisations de confidentialité et les fichiers conservés uniquement sur l’étagère de fichiers. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire si chiude e rimuove l'app, le sue impostazioni, le autorizzazioni per la privacy e i file conservati solo nel File Shelf. L'operazione non può essere annullata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire を終了し、App 本体、設定、プライバシーの権限、ファイルシェルフにのみ保管されているファイルを削除します。この操作は取り消せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire가 종료되고 앱, 설정, 개인정보 보호 권한 및 파일 선반에만 보관된 파일을 제거합니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Sapphire é encerrado e remove o app, seus ajustes, suas permissões de privacidade e os arquivos guardados apenas na Prateleira de Arquivos. Não é possível desfazer."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire закроется и удалит себя, свои настройки, разрешения конфиденциальности и файлы, хранящиеся только на Полке файлов. Это действие нельзя отменить."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire 会退出并移除自身、其设置、隐私权限以及仅保存在文件暂存架上的文件。此操作无法撤销。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire 會結束並移除自身、其設定、隱私權限，以及只保存在檔案暫存架上的檔案。此操作無法還原。"
+          }
+        }
+      }
+    },
+    "Sapphire quits, removes the app and its system parts, then downloads the latest version and opens its installer. Your settings and permissions are kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire wird beendet, entfernt die App und ihre Systemkomponenten, lädt dann die neueste Version und öffnet deren Installationsprogramm. Ihre Einstellungen und Berechtigungen bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire quits, removes the app and its system parts, then downloads the latest version and opens its installer. Your settings and permissions are kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire se cierra, elimina la app y sus componentes del sistema, y luego descarga la última versión y abre su instalador. Se conservan tus ajustes y permisos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire se ferme, supprime l’app et ses composants système, puis télécharge la dernière version et ouvre son programme d’installation. Vos réglages et autorisations sont conservés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire si chiude, rimuove l'app e i suoi componenti di sistema, quindi scarica l'ultima versione e ne apre il programma di installazione. Impostazioni e autorizzazioni vengono mantenute."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire を終了し、App とシステム構成要素を削除してから、最新バージョンをダウンロードしてインストーラを開きます。設定と権限は保持されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire가 종료되고 앱과 시스템 구성 요소를 제거한 다음 최신 버전을 다운로드하여 설치 프로그램을 엽니다. 설정과 권한은 유지됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Sapphire é encerrado, remove o app e seus componentes de sistema e depois baixa a versão mais recente e abre o instalador. Seus ajustes e permissões são mantidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire закроется, удалит приложение и его системные компоненты, затем загрузит последнюю версию и откроет её установщик. Ваши настройки и разрешения сохранятся."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire 会退出，移除 App 及其系统组件，然后下载最新版本并打开安装器。你的设置和权限会保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire 會結束，移除 App 及其系統元件，然後下載最新版本並打開安裝程式。你的設定和權限會保留。"
           }
         }
       }
@@ -354413,6 +354903,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "解除安裝 %@"
+          }
+        }
+      }
+    },
+    "Uninstall Sapphire?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire deinstallieren?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uninstall Sapphire?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desinstalar Sapphire?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désinstaller Sapphire ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disinstallare Sapphire?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire をアンインストールしますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire를 제거하겠습니까?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar o Sapphire?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить Sapphire?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要卸载 Sapphire 吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要解除安裝 Sapphire 嗎？"
+          }
+        }
+      }
+    },
+    "Uninstall…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinstallieren …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uninstall…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désinstaller…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disinstalla…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストール…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить программу…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解除安裝⋯"
           }
         }
       }
