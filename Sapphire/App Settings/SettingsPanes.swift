@@ -10991,6 +10991,8 @@ struct AboutSettingsView: View {
     @State private var showingResetConfirmation = false
     @State private var debugTapCount = 0
     @State private var debugTapResetTask: Task<Void, Never>?
+    @State private var pendingRemoval: SapphireUninstaller.Mode?
+    @State private var uninstallerFailed = false
 
     private var displayedReleaseChannel: ReleaseChannel {
         ReleaseChannelPolicy.displayedChannel(for: settingsModel.settings.value)
@@ -11093,6 +11095,8 @@ struct AboutSettingsView: View {
 
                 settingsBackupPane
 
+                reinstallUninstallPane
+
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Permissions Overview").font(.headline).padding([.horizontal, .top])
                     ForEach(permissionsManager.allPermissions) { permission in
@@ -11191,6 +11195,79 @@ struct AboutSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will replace your current preferences across the app.")
+        }
+    }
+
+    private var reinstallUninstallPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                SettingsIconBadge(systemImage: "arrow.triangle.2.circlepath", color: .gray)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Reinstall or Uninstall")
+                        .font(.headline)
+                    Text("Reinstall replaces Sapphire with a fresh copy of the latest version and keeps your settings. Uninstall removes Sapphire with its settings and permissions. Both finish in Terminal, which may ask for your password.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding()
+
+            HStack(spacing: 10) {
+                Button {
+                    pendingRemoval = .reinstall
+                } label: {
+                    Label("Reinstall…", systemImage: "arrow.down.app")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                Button(role: .destructive) {
+                    pendingRemoval = .uninstall
+                } label: {
+                    Label("Uninstall…", systemImage: "trash")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            .padding(.horizontal)
+            .padding(.bottom)
+            .disabled(!SapphireUninstaller.isAvailable)
+
+            if uninstallerFailed {
+                HStack(spacing: 8) {
+                    Image(systemName: "xmark.octagon.fill")
+                        .foregroundStyle(.red)
+                    Text("Couldn't open Terminal to run the uninstaller.")
+                        .font(.caption)
+                }
+                .padding(.horizontal)
+                .padding(.bottom)
+            }
+        }
+        .modifier(SettingsContainerModifier())
+        .alert(
+            pendingRemoval == .reinstall ? Text("Reinstall Sapphire?") : Text("Uninstall Sapphire?"),
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            presenting: pendingRemoval
+        ) { mode in
+            if mode == .reinstall {
+                Button("Reinstall") { uninstallerFailed = !SapphireUninstaller.run(mode) }
+            } else {
+                Button("Uninstall", role: .destructive) { uninstallerFailed = !SapphireUninstaller.run(mode) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { mode in
+            if mode == .reinstall {
+                Text("Sapphire quits, removes the app and its system parts, then downloads the latest version and opens its installer. Your settings and permissions are kept.")
+            } else {
+                Text("Sapphire quits and removes itself, its settings, its privacy permissions and files kept only on the file shelf. This can't be undone.")
+            }
         }
     }
 
