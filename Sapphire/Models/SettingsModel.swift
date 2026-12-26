@@ -1581,7 +1581,7 @@ struct Settings: Codable, Equatable {
     var musicLiveActivityEnabled: Bool = true
     var musicLiveActivityRightTextMode: MusicLiveActivityRightTextMode = .continuityOnly
     var musicLiveActivityWaveformMode: MusicLiveActivityWaveformMode = .continuityOff
-    var musicLiveActivityWaveformStyle: MusicLiveActivityWaveformStyle = .classic
+    var musicLiveActivityWaveformStyle: MusicLiveActivityWaveformStyle = .defaultStyle
     var weatherLiveActivityEnabled: Bool = true
     var calendarLiveActivityEnabled: Bool = true
     var remindersLiveActivityEnabled: Bool = true
@@ -1823,8 +1823,9 @@ struct Settings: Codable, Equatable {
     var musicLongPressRepeat: MusicLongPressAction = .like
     var waveformUseGradient: Bool = true
     var useStaticWaveform: Bool = false
-    var waveformBarCount: Int = 3
-    var waveformBarThickness: Double = 4.0
+    var waveformBarCount: Int = 6
+    var waveformBarThickness: Double = 2.0
+    var waveformBarThicknessUsesPixels: Bool = true
     var musicWaveformIsVolumeSensitive: Bool = false
     var spotifyClientId: String {
         get { APIKeyManager.shared.spotifyClientId }
@@ -2425,6 +2426,11 @@ enum SettingsPersistence {
         migrateLockScreenGlassStyle(in: &dictionary)
         migrateFullScreenVisibility(in: &dictionary)
         migrateMusicWidgetVisibility(in: &dictionary)
+        // Existing widths are in points. Keep them unchanged on each screen
+        // until the user edits the new pixel-based slider.
+        if dictionary["waveformBarThickness"] != nil, dictionary["waveformBarThicknessUsesPixels"] == nil {
+            dictionary["waveformBarThicknessUsesPixels"] = false
+        }
         migrateClipboardHistoryRetention(in: &dictionary)
         migrateHUDGlow(in: &dictionary)
         for key in ["notchWidgetAppearance", "notchLiveActivityAppearance"] {
@@ -3589,13 +3595,20 @@ enum SpotifyAPIMode: String, Codable, CaseIterable, Identifiable, Equatable {
 
 enum MusicLiveActivityWaveformStyle: String, Codable, CaseIterable, Identifiable, Equatable {
     case classic
+    case spectrum
     case continuity
+
+    static var defaultStyle: Self {
+        if #available(macOS 14.2, *) { return .spectrum }
+        return .classic
+    }
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
         case .classic: return String(localized: "Classic")
+        case .spectrum: return String(localized: "Live Spectrum")
         case .continuity: return String(localized: "Continuity")
         }
     }

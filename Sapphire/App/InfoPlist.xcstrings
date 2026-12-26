@@ -292,67 +292,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire hört auf dem Mac auf das Audio Ihrer Musik-App, um Songtexte wortgenau zu timen. Das Audio verlässt Ihren Mac nie."
+            "value": "Sapphire analysiert die Audioausgabe deiner Musik-App, um Liedtexte wortweise zu synchronisieren und das Echtzeitspektrum anzuzeigen. Das Audio bleibt auf deinem Mac."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire listens to your music app's audio on this Mac to time lyrics word by word. The audio never leaves your Mac."
+            "value": "Sapphire analyzes your music app’s audio to sync lyrics word by word and show a live spectrum. The audio never leaves your Mac."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire escucha el audio de tu app de música en este Mac para sincronizar las letras palabra por palabra. El audio nunca sale de tu Mac."
+            "value": "Sapphire analiza el audio de tu app de música para sincronizar la letra palabra por palabra y mostrar el espectro en vivo. El audio nunca sale de tu Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire écoute l’audio de votre app de musique sur ce Mac pour minuter les paroles mot par mot. L’audio ne quitte jamais votre Mac."
+            "value": "Sapphire analyse le son de votre app de musique pour synchroniser les paroles mot à mot et afficher le spectre en direct. Le son ne quitte jamais votre Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire ascolta l'audio dell'app musicale su questo Mac per temporizzare i testi parola per parola. L'audio non lascia mai il Mac."
+            "value": "Sapphire analizza l’audio dell’app musicale per sincronizzare i testi parola per parola e mostrare lo spettro in tempo reale. L’audio non lascia mai il Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphireは、このMac上のミュージックAppのオーディオを聴いて、歌詞を単語ごとにタイミング合わせします。オーディオがMacの外に出ることはありません。"
+            "value": "Sapphireは音楽アプリの音声を分析し、歌詞を単語ごとに同期してスペクトラムをリアルタイムに表示します。音声がMacの外に送信されることはありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire는 가사를 단어별로 맞추기 위해 이 Mac에서 음악 앱의 오디오를 듣습니다. 오디오는 Mac을 벗어나지 않습니다."
+            "value": "Sapphire는 음악 앱의 오디오를 분석해 가사를 단어별로 동기화하고 실시간 스펙트럼을 표시합니다. 오디오는 Mac 외부로 전송되지 않습니다."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Sapphire ouve o áudio do seu app de música neste Mac para sincronizar as letras palavra por palavra. O áudio nunca sai do seu Mac."
+            "value": "O Sapphire analisa o áudio do app de música para sincronizar a letra palavra por palavra e exibir o espectro ao vivo. O áudio nunca sai do Mac."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire слушает звук вашего музыкального приложения на этом Mac, чтобы расставить тексты песен по словам. Звук никогда не покидает ваш Mac."
+            "value": "Sapphire анализирует звук музыкального приложения, чтобы синхронизировать текст песни по словам и показывать спектр в реальном времени. Звук не покидает ваш Mac."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire 会在此 Mac 上读取音乐应用的音频，以逐字同步歌词。音频不会离开你的 Mac。"
+            "value": "Sapphire 会分析音乐应用的音频，以逐字同步歌词并显示实时频谱。音频不会离开你的 Mac。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sapphire 會在這台 Mac 上聆聽你的音樂 App 音訊，以逐字同步歌詞。音訊絕不會離開你的 Mac。"
+            "value": "Sapphire 會分析音樂 App 的音訊，以逐字同步歌詞並顯示即時頻譜。音訊不會離開你的 Mac。"
           }
         }
       }
