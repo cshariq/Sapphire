@@ -1291,7 +1291,9 @@ struct CoreAnimationWaveformView: NSViewRepresentable, Equatable {
             guard !hasSetup else { return }
             hasSetup = true
 
-            let totalSpacing = CGFloat(parent.barCount - 1) * 3.0
+            let spacing = min(3, (parentLayer.bounds.width - CGFloat(parent.barCount) * parent.barThickness)
+                              / CGFloat(max(1, parent.barCount - 1)))
+            let totalSpacing = CGFloat(parent.barCount - 1) * spacing
             let totalWidth = CGFloat(parent.barCount) * parent.barThickness + totalSpacing
             var xOffset = (parentLayer.bounds.width - totalWidth) / 2.0
 
@@ -1324,7 +1326,7 @@ struct CoreAnimationWaveformView: NSViewRepresentable, Equatable {
 
                 maskLayers.append(maskLayer)
 
-                xOffset += parent.barThickness + 3.0
+                xOffset += parent.barThickness + spacing
             }
         }
 
@@ -1393,7 +1395,14 @@ struct WaveformView: View {
     @ObservedSettings var settingsModel: SettingsObserver
 
     @State private var isHovering = false
-    @State private var volumeScale: CGFloat = 0.7
+    @State private var output: MusicWaveformOutput?
+    @Environment(\.displayScale) private var displayScale
+
+    private var barThickness: CGFloat {
+        let settings = settingsModel.settings
+        let points = settings.waveformBarThickness / (settings.waveformBarThicknessUsesPixels ? max(1, displayScale) : 1)
+        return min(points, (22 - CGFloat(barCount - 1)) / CGFloat(barCount))
+    }
 
     enum TransientIcon: Equatable {
         case paused, played, skippedForward, skippedBackward
@@ -1410,6 +1419,30 @@ struct WaveformView: View {
 
     private var barCount: Int {
         min(max(settingsModel.settings.waveformBarCount, 1), 6)
+    }
+
+    private var outputSource: MusicWaveformOutput.Source? {
+        let settings = settingsModel.settings
+        guard musicManager.isPlaying, !settings.useStaticWaveform,
+              settings.musicLiveActivityWaveformStyle == .spectrum || settings.musicWaveformIsVolumeSensitive else { return nil }
+        if let pid = musicManager.spectrumProcessID { return .player(pid) }
+        return settings.musicWaveformIsVolumeSensitive ? .system : nil
+    }
+
+    private var volumeScale: CGFloat {
+        guard settingsModel.settings.musicWaveformIsVolumeSensitive else {
+            return settingsModel.settings.musicLiveActivityWaveformStyle == .spectrum ? 1 : 0.7
+        }
+        return CGFloat(MusicWaveformOutput.scale(for: output?.volume ?? 1))
+    }
+
+    private var spectrumRequest: MusicSpectrum.Request? {
+        guard let output, case .player(let pid) = output.source else { return nil }
+        return MusicSpectrum.Request(
+            style: settingsModel.settings.musicLiveActivityWaveformStyle,
+            isPlaying: musicManager.isPlaying, isStatic: settingsModel.settings.useStaticWaveform,
+            barCount: barCount, processID: pid, route: output.route
+        )
     }
 
     var body: some View {
@@ -1435,6 +1468,17 @@ struct WaveformView: View {
             } else if let icon = musicManager.transientIcon {
                 iconBody(systemName: icon.systemName)
 
+            } else if settingsModel.settings.musicLiveActivityWaveformStyle == .spectrum {
+                MusicSpectrumBars(
+                    request: spectrumRequest,
+                    count: barCount,
+                    thickness: barThickness,
+                    scale: volumeScale,
+                    colors: settingsModel.settings.waveformUseGradient
+                        ? [musicManager.leftGradientColor, musicManager.rightGradientColor]
+                        : [musicManager.accentColor]
+                )
+
             } else if musicManager.isPlaying && !settingsModel.settings.useStaticWaveform {
                 animatedWaveformBody
 
@@ -1449,27 +1493,10 @@ struct WaveformView: View {
         .onHover { hovering in
             self.isHovering = hovering
         }
-        .onAppear(perform: setupInitialState)
-        .onReceive(musicManager.volumePublisher.receive(on: RunLoop.main)) { newVolume in
-            if settingsModel.settings.musicWaveformIsVolumeSensitive {
-                self.volumeScale = CGFloat(newVolume)
-            }
+        .onChange(of: outputSource, initial: true) { _, source in
+            output = source.map { MusicWaveformOutput.shared(for: $0) }
         }
-        .onChange(of: settingsModel.settings.musicWaveformIsVolumeSensitive) { _, isSensitive in
-            if !isSensitive {
-                self.volumeScale = 0.7
-            } else {
-                self.volumeScale = CGFloat(musicManager.systemVolume)
-            }
-        }
-    }
-
-    private func setupInitialState() {
-        if settingsModel.settings.musicWaveformIsVolumeSensitive {
-            volumeScale = CGFloat(musicManager.systemVolume)
-        } else {
-            volumeScale = 0.7
-        }
+        .onDisappear { output = nil }
     }
 
     private var animatedWaveformBody: some View {
@@ -1477,7 +1504,7 @@ struct WaveformView: View {
             isPlaying: musicManager.isPlaying,
             barCount: barCount,
             volumeScale: volumeScale,
-            barThickness: settingsModel.settings.waveformBarThickness,
+            barThickness: barThickness,
             leftGradientColor: musicManager.leftGradientColor,
             rightGradientColor: musicManager.rightGradientColor
         )
@@ -1490,7 +1517,7 @@ struct WaveformView: View {
             isPlaying: false,
             barCount: barCount,
             volumeScale: volumeScale,
-            barThickness: settingsModel.settings.waveformBarThickness,
+            barThickness: barThickness,
             leftGradientColor: useGradient ? musicManager.leftGradientColor : musicManager.accentColor,
             rightGradientColor: useGradient ? musicManager.rightGradientColor : musicManager.accentColor
         )
@@ -1499,7 +1526,7 @@ struct WaveformView: View {
     }
 
     private var waveformLayoutID: String {
-        "\(barCount)-\(settingsModel.settings.waveformBarThickness)"
+        "\(barCount)-\(barThickness)"
     }
 
     private func iconBody(systemName: String) -> some View {
@@ -1571,7 +1598,7 @@ struct MusicLiveActivityRightView: View {
     @ViewBuilder
     private var waveform: some View {
         switch settingsModel.settings.musicLiveActivityWaveformStyle {
-        case .classic:
+        case .classic, .spectrum:
             WaveformView()
         case .continuity:
             NotchSymbolView(

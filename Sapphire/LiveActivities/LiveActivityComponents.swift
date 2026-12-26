@@ -502,12 +502,33 @@ struct FileCircularProgressIndicator: View {
     }
 }
 
+private struct CompactArtworkFrame: ViewModifier {
+    static let side: CGFloat = 20
+    @Environment(\.pixelLength) private var pixelLength
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Self.side * 0.22, style: .continuous)
+        content
+            .frame(width: Self.side, height: Self.side)
+            .clipShape(shape)
+            .overlay {
+                // Keep dark artwork distinct from the island without tinting the image.
+                shape.strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.12), .white.opacity(0.055)],
+                                   startPoint: .top, endPoint: .bottom),
+                    lineWidth: pixelLength
+                )
+                .allowsHitTesting(false)
+            }
+    }
+}
+
 struct AlbumArtView: View {
     var musicWidget: MusicManager { .shared }
 
     var body: some View {
-        MusicArtworkImage(image: musicWidget.artwork, size: 20)
-            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        MusicArtworkImage(image: musicWidget.artwork, size: CompactArtworkFrame.side)
+            .modifier(CompactArtworkFrame())
             .id(musicWidget.currentTrackArtworkToken)
             .animation(nil, value: musicWidget.currentTrackArtworkToken)
             .onHover { isHovering in
@@ -561,8 +582,7 @@ struct MusicUpNextView: View {
                         placeholderArtwork
                     }
                 }
-                .frame(width: 20, height: 20)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .modifier(CompactArtworkFrame())
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title.isEmpty ? String(localized: "Unknown track") : title)
@@ -610,8 +630,7 @@ struct MusicUpNextView: View {
     }
 
     private var placeholderArtwork: some View {
-        RoundedRectangle(cornerRadius: 5, style: .continuous)
-            .fill(Color.white.opacity(0.12))
+        Color.white.opacity(0.12)
             .overlay(Image(systemName: "music.note")
                 .font(.system(size: 8, weight: .semibold))
                 .foregroundColor(.white.opacity(0.5)))

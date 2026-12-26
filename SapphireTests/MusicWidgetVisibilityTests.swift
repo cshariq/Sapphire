@@ -136,7 +136,12 @@ final class MusicWidgetVisibilityTests: XCTestCase {
         let settings = Settings()
         XCTAssertEqual(settings.musicLiveActivityRightTextMode, .continuityOnly)
         XCTAssertEqual(settings.musicLiveActivityWaveformMode, .continuityOff)
-        XCTAssertEqual(settings.musicLiveActivityWaveformStyle, .classic)
+        if #available(macOS 14.2, *) {
+            XCTAssertEqual(settings.musicLiveActivityWaveformStyle, .spectrum)
+        } else {
+            XCTAssertEqual(settings.musicLiveActivityWaveformStyle, .classic)
+        }
+        XCTAssertFalse(settings.useStaticWaveform)
 
         XCTAssertFalse(MusicLiveActivityChromePolicy.showsRightText(mode: settings.musicLiveActivityRightTextMode, isPhoneMedia: false))
         XCTAssertTrue(MusicLiveActivityChromePolicy.showsRightText(mode: settings.musicLiveActivityRightTextMode, isPhoneMedia: true))
