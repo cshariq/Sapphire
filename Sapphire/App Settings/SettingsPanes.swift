@@ -9420,6 +9420,7 @@ struct HUDSettingsView: View {
 }
 
 struct MusicSettingsView: View {
+    @Environment(\.displayScale) private var displayScale
     @EditingSettings var settings: SettingsEditingSession
 
     @State private var isPrivateApiLoading = false
@@ -9559,7 +9560,16 @@ struct MusicSettingsView: View {
                     Divider().padding(.leading, 20)
                     CustomSliderRowView(label: "Number of Bars", value: Binding(get: { Double(settings.settings.waveformBarCount) }, set: { settings.settings.waveformBarCount = Int($0) }), range: 3...6, specifier: "%.0f")
                     Divider().padding(.leading, 20)
-                    CustomSliderRowView(label: "Bar Thickness", value: $settings.settings.waveformBarThickness, range: 1...5, specifier: "%.0f pt")
+                    CustomSliderRowView(label: "Bar Thickness", value: Binding(
+                        get: {
+                            let width = settings.settings.waveformBarThickness
+                            return settings.settings.waveformBarThicknessUsesPixels ? width : width * displayScale
+                        },
+                        set: {
+                            settings.settings.waveformBarThickness = $0.rounded()
+                            settings.settings.waveformBarThicknessUsesPixels = true
+                        }
+                    ), range: 1...10, specifier: "%.0f px")
                     Divider().padding(.leading, 20)
                     Text("Live Activity").font(.headline).padding([.top, .horizontal])
                     VStack(alignment: .leading, spacing: 6) {
@@ -9622,20 +9632,46 @@ struct MusicSettingsView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Waveform style")
-                            Text("Classic is the bar waveform. Continuity is the icon from the old phone media activity.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            Group {
+                                if settings.settings.musicLiveActivityWaveformStyle == .spectrum {
+                                    Text("Live Spectrum uses audio from the current Mac player. Allow system audio recording and turn off Static Waveform. Without audio, the bars stay still.")
+                                } else {
+                                    Text("Classic is the bar waveform. Continuity is the icon from the old phone media activity.")
+                                }
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         }
                         Spacer()
                         Picker("", selection: $settings.settings.musicLiveActivityWaveformStyle) {
                             ForEach(MusicLiveActivityWaveformStyle.allCases) { style in
-                                Text(style.displayName).tag(style)
+                                if #available(macOS 14.2, *) {
+                                    Text(style.displayName).tag(style)
+                                } else if style != .spectrum {
+                                    Text(style.displayName).tag(style)
+                                }
                             }
                         }
                         .labelsHidden()
                         .frame(width: 140)
                     }
                     .padding()
+                    if #available(macOS 27, *) {
+                        Divider().padding(.leading, 20)
+                        HStack(spacing: 12) {
+                            Text("To hide the duplicate music activity, turn off Now Playing under Live Activities in Menu Bar settings. This affects all players, even when Sapphire is closed.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Open Menu Bar Settings…") {
+                                if let url = URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension") {
+                                    NSWorkspace.shared.open(url)
+                                }
+                            }
+                            .controlSize(.small)
+                        }
+                        .padding()
+                    }
                 }
                 .modifier(SettingsContainerModifier())
 

@@ -100,7 +100,7 @@
 		<true/>
 	</dict>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Sapphire listens to your music app's audio on this Mac to time lyrics word by word. The audio never leaves your Mac.</string>
+	<string>Sapphire analyzes your music app’s audio to sync lyrics word by word and show a live spectrum. The audio never leaves your Mac.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Sapphire uses Bluetooth to discover and connect to your paired Android device for Continuity (clipboard, notifications, media, hotspot).</string>
 	<key>NSBonjourServices</key>

@@ -35,7 +35,6 @@ class MusicManager {
 
     // MARK: - Published UI State
     let playbackTimePublisher = PassthroughSubject<(elapsed: TimeInterval, progress: Double), Never>()
-    let volumePublisher = PassthroughSubject<Float, Never>()
     let currentLyricPublisher = PassthroughSubject<LyricLine?, Never>()
     let trackDidChange = PassthroughSubject<Void, Never>()
 
@@ -302,7 +301,6 @@ class MusicManager {
     private(set) var isLyricsDetailOpen: Bool = false
     private(set) var isDetachedLyricsOpen: Bool = false
     private(set) var isMusicLiveActivityActive: Bool = false
-    @ObservationIgnored private(set) var systemVolume: Float = 0.0
 
     @ObservationIgnored private(set) var currentElapsedTime: TimeInterval = 0
     @ObservationIgnored private(set) var playbackProgress: Double = 0.0
@@ -315,7 +313,6 @@ class MusicManager {
     @ObservationIgnored private var lyricsFetchTask: Task<Void, Never>?
     @ObservationIgnored private var wordTimingRefreshWork: DispatchWorkItem?
     @ObservationIgnored private var lyricsTranslationTask: Task<Void, Never>?
-    @ObservationIgnored private var volumeListener: AudioObjectPropertyListenerBlock?
     @ObservationIgnored private var currentTrackDuration: TimeInterval = 0
     @ObservationIgnored private var cancellables = Set<AnyCancellable>()
     @ObservationIgnored private var quickPeekTimer: Timer?
@@ -447,7 +444,6 @@ class MusicManager {
 
         setupHandlers()
         setupNotificationObservers()
-        setupVolumeListener()
         setupSettingsObserver()
         setupSpotifyBootstrapObserver()
         scheduleDeferredSpotifyBootstrap()
@@ -747,9 +743,6 @@ class MusicManager {
         quickPeekTimer?.invalidate()
         transientIconTimer?.invalidate()
         liveActivityTimer?.invalidate()
-        if let volumeListener {
-            Self.removeVolumeListener(volumeListener)
-        }
     }
 
     // MARK: - Core Playback Actions (Context-Aware)
@@ -971,6 +964,15 @@ class MusicManager {
 
     var isPhoneMediaSourceSelected: Bool {
         currentSourceKey == phoneMediaSourceKey
+    }
+
+    /// Remote sessions have no local PCM. Never fall back to tapping the system mix.
+    var spectrumProcessID: pid_t? {
+        guard let key = currentSourceKey, !isPhoneMediaSourceSelected, !isSpotifyLiveSourceSelected,
+              let payload = activeMediaSources[key]?.payload else { return nil }
+        if let id = payload.processIdentifier, let pid = pid_t(exactly: id), pid > 0 { return pid }
+        guard let bundle = payload.bundleIdentifier, !bundle.isEmpty else { return nil }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: bundle).first?.processIdentifier
     }
 
     func isPhoneMediaSource(_ key: String) -> Bool {
@@ -3507,46 +3509,6 @@ class MusicManager {
                 self.evaluateAutoSourceSelection(in: self.activeMediaSources)
             }
         }
-    }
-
-    nonisolated private static var volumeScalarAddresses: [AudioObjectPropertyAddress] {
-        [kAudioObjectPropertyElementMain, 1, 2].map {
-            AudioObjectPropertyAddress(
-                mSelector: kAudioDevicePropertyVolumeScalar,
-                mScope: kAudioObjectPropertyScopeOutput,
-                mElement: $0
-            )
-        }
-    }
-
-    private func setupVolumeListener() {
-        self.systemVolume = SystemControl.getVolume()
-        guard let deviceID = Self.defaultOutputDeviceID() else { return }
-        let listener: AudioObjectPropertyListenerBlock = { _, _ in
-            let volume = SystemControl.getVolume()
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.systemVolume = volume
-                self.volumePublisher.send(volume)
-            }
-        }
-        self.volumeListener = listener
-        for var address in Self.volumeScalarAddresses {
-            AudioObjectAddPropertyListenerBlock(deviceID, &address, nil, listener)
-        }
-    }
-
-    nonisolated private static func removeVolumeListener(_ listener: @escaping AudioObjectPropertyListenerBlock) {
-        guard let deviceID = defaultOutputDeviceID() else { return }
-        for var address in volumeScalarAddresses {
-            AudioObjectRemovePropertyListenerBlock(deviceID, &address, nil, listener)
-        }
-    }
-
-    nonisolated private static func defaultOutputDeviceID() -> AudioDeviceID? {
-        var dID: AudioDeviceID = kAudioObjectUnknown, size = UInt32(MemoryLayout<AudioDeviceID>.size)
-        var addr = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        return AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &dID) == noErr ? dID : nil
     }
 
     private func fetchAppIcon(for bundleIdentifier: String?) {

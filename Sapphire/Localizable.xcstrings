@@ -177832,6 +177832,146 @@
         }
       }
     },
+    "Live Spectrum": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Echtzeitspektrum"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Spectrum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espectro en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectre en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spettro in tempo reale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイムスペクトラム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 스펙트럼"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espectro ao vivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спектр в реальном времени"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时频谱"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時頻譜"
+          }
+        }
+      }
+    },
+    "Live Spectrum uses audio from the current Mac player. Allow system audio recording and turn off Static Waveform. Without audio, the bars stay still.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Echtzeitspektrum verwendet Audio vom aktuellen Mac-Player. Erlaube die Aufnahme von Systemaudio und deaktiviere die statische Wellenform. Ohne Audio bleiben die Balken stehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Spectrum uses audio from the current Mac player. Allow system audio recording and turn off Static Waveform. Without audio, the bars stay still."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El espectro en vivo usa el audio del reproductor actual del Mac. Permite la grabación de audio del sistema y desactiva la forma de onda estática. Sin audio, las barras no se mueven."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le spectre en direct utilise le son du lecteur actif sur le Mac. Autorisez l’enregistrement du son du système et désactivez la forme d’onde statique. Sans son, les barres restent immobiles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo spettro in tempo reale usa l’audio del lettore attivo sul Mac. Consenti la registrazione dell’audio di sistema e disattiva la forma d’onda statica. Senza audio, le barre restano ferme."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中のMacアプリの音声を使ってスペクトラムを表示します。システムオーディオの録音を許可し、静止波形をオフにしてください。音声がないときはバーは動きません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 스펙트럼은 현재 Mac 플레이어의 오디오를 사용합니다. 시스템 오디오 녹음을 허용하고 정적 파형을 끄세요. 오디오가 없으면 막대가 움직이지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O espectro ao vivo usa o áudio do reprodutor atual do Mac. Permita a gravação do áudio do sistema e desative a forma de onda estática. Sem áudio, as barras ficam paradas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спектр строится по звуку текущего плеера на Mac. Разрешите запись системного аудио и выключите статическую волну. Без звука столбики неподвижны."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实时频谱会分析 Mac 上当前播放器的音频。请允许录制系统音频，并关闭“使用静态波形”。没有可用音频时，柱条保持静止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時頻譜會分析 Mac 上目前播放器的音訊。請允許錄製系統音訊，並關閉「使用靜態波形」。沒有可用音訊時，長條會保持靜止。"
+          }
+        }
+      }
+    },
     "Live Window Pictures": {
       "localizations": {
         "de": {
@@ -346432,6 +346572,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "若要啟用 Spotify 整合，請在 Sapphire 設定中加入你的 API 憑證。"
+          }
+        }
+      }
+    },
+    "To hide the duplicate music activity, turn off Now Playing under Live Activities in Menu Bar settings. This affects all players, even when Sapphire is closed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um die doppelte Musikanzeige auszublenden, deaktiviere „Jetzt läuft“ unter „Live-Aktivitäten“ in den Menüleisteneinstellungen. Das gilt für alle Player, auch wenn Sapphire geschlossen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To hide the duplicate music activity, turn off Now Playing under Live Activities in Menu Bar settings. This affects all players, even when Sapphire is closed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ocultar la actividad de música duplicada, desactiva “En reproducción” en Actividades en directo en los ajustes de la barra de menús. Esto afecta a todos los reproductores, incluso con Sapphire cerrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour masquer l’activité musicale en double, désactivez « À l’écoute » sous « Activités en direct » dans les réglages de la barre des menus. Ce choix s’applique à tous les lecteurs, même après avoir quitté Sapphire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per nascondere l’attività musicale duplicata, disattiva “In riproduzione” sotto “Attività in tempo reale” nelle impostazioni della barra dei menu. Vale per tutti i lettori, anche quando Sapphire è chiuso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽の重複表示を非表示にするには、メニューバー設定の「ライブアクティビティ」で「再生中」をオフにします。Sapphireの終了後もすべてのプレーヤーに適用されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악 활동이 중복으로 표시되면 메뉴 막대 설정의 실시간 현황에서 ‘지금 재생 중’을 끄세요. Sapphire를 종료해도 모든 플레이어에 적용됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ocultar a atividade de música duplicada, desative “Reproduzindo” em Atividades ao Vivo nos ajustes da barra de menus. Isso afeta todos os reprodutores, mesmo com o Sapphire fechado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы убрать дубликат, отключите «Исполняется» в разделе «Эфир активности» в настройках строки меню. Это касается всех плееров, даже когда Sapphire закрыт."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若音乐活动重复显示，请在“菜单栏”设置的“实时活动”下关闭“播放中”。这会影响所有播放器，退出 Sapphire 后仍然有效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若音樂動態重複顯示，請在「選單列」設定的「即時動態」下關閉「播放中」。這會影響所有播放器，結束 Sapphire 後仍然有效。"
           }
         }
       }

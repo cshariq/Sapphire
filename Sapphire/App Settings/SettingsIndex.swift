@@ -243,6 +243,7 @@ enum SettingsIndex {
             case .number(let number): dictionary[key] = number
             case .text(let text): dictionary[key] = text
             }
+            if key == "waveformBarThickness" { dictionary["waveformBarThicknessUsesPixels"] = true }
             if var updated = SettingsPersistence.decodeStrictly(dictionary),
                let stored = value(of: key, in: updated), stored == candidate || numericallyEqual(stored, candidate) {
                 updated.applyDisplayDefaultToAllDisplays(key)

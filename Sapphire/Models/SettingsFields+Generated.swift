@@ -406,6 +406,7 @@ extension SettingsField {
         SettingsField(\.useStaticWaveform),
         SettingsField(\.waveformBarCount),
         SettingsField(\.waveformBarThickness),
+        SettingsField(\.waveformBarThicknessUsesPixels),
         SettingsField(\.musicWaveformIsVolumeSensitive),
         SettingsField(\.skipSpotifyAd),
         SettingsField(\.spotifyAPIMode),

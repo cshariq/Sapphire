@@ -6,6 +6,7 @@
 
 import Accelerate
 import AVFoundation
+import Combine
 import FirebaseFirestore
 import Foundation
 import NaturalLanguage
@@ -33,7 +34,7 @@ final class LyricsWordTimingGenerator {
 
     private var task: Task<Void, Never>?
     private var trackIdentity: String?
-    private var activeTap: LyricsAudioTap?
+    private var activeTap: AnyCancellable?
     private var activeContinuation: AsyncStream<AnalyzerInput>.Continuation?
 
     struct Evaluation {
@@ -78,7 +79,7 @@ final class LyricsWordTimingGenerator {
 
     func stop() {
         task?.cancel()
-        activeTap?.stop()
+        activeTap?.cancel()
         activeContinuation?.finish()
         activeTap = nil
         activeContinuation = nil
@@ -145,10 +146,12 @@ final class LyricsWordTimingGenerator {
             .appendingPathComponent("sapphire-lyrics-eval", isDirectory: true)
             .appendingPathComponent("\(request.trackIdentity.replacingOccurrences(of: "eval:", with: "").replacingOccurrences(of: ":", with: "-")).caf")
         if let audioFile { feeder.record(to: audioFile) }
-        let tap = LyricsAudioTap()
+        let tap: AnyCancellable
         guard let firstSongTime = currentSongTime() else { return }
         do {
-            try tap.start(processID: request.processID, muted: request.muteCapture) { buffer in feeder.consume(buffer) }
+            tap = try MusicAudioCapture.shared.subscribe(
+                processID: request.processID, muted: request.muteCapture, purpose: .lyrics, onBuffer: feeder.consume
+            )
         } catch {
             continuation.finish()
             LyricsLog.error("Word timing for \(label) skipped: audio tap on pid \(request.processID) failed: \(error.localizedDescription)")
@@ -157,7 +160,7 @@ final class LyricsWordTimingGenerator {
         activeTap = tap
         activeContinuation = continuation
         defer {
-            tap.stop()
+            tap.cancel()
             feeder.flush()
             continuation.finish()
             if activeTap === tap {
@@ -224,7 +227,7 @@ final class LyricsWordTimingGenerator {
             if now > lastLyricEnd + 1 { break }
         }
 
-        tap.stop()
+        tap.cancel()
         feeder.flush()
         continuation.finish()
         if activeTap === tap {

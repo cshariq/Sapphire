@@ -6,6 +6,7 @@
 
 import AppKit
 import AVFoundation
+import Combine
 import CoreAudio
 import Foundation
 
@@ -25,12 +26,22 @@ final class LyricsAudioTap {
         }
     }
 
-    private let queue = DispatchQueue(label: "com.shariq.sapphire.lyrics-audio-tap", qos: .userInitiated)
+    private let queue: DispatchQueue
+    private var defaultFrames: UInt32 = 0
+
+    init(queue: DispatchQueue) {
+        self.queue = queue
+    }
     private var tapID = AudioObjectID(kAudioObjectUnknown)
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var ioProcID: AudioDeviceIOProcID?
 
-    func start(processID: pid_t, muted: Bool = false, onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
+    enum Purpose {
+        case lyrics, spectrum
+    }
+
+    func start(processID: pid_t, muted: Bool = false, purpose: Purpose = .lyrics,
+               onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
         stop()
 
         let description = CATapDescription(stereoMixdownOfProcesses: try Self.processObjects(for: processID))
@@ -61,7 +72,7 @@ final class LyricsAudioTap {
         }
 
         let aggregateDescription: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Sapphire Lyrics Timing",
+            kAudioAggregateDeviceNameKey: purpose == .lyrics ? "Sapphire Lyrics Timing" : "Sapphire Music Spectrum",
             kAudioAggregateDeviceUIDKey: "com.shariq.sapphire.lyrics-tap.\(UUID().uuidString)",
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,
@@ -74,7 +85,13 @@ final class LyricsAudioTap {
         do {
             try Self.check("create aggregate device", AudioHardwareCreateAggregateDevice(aggregateDescription as CFDictionary, &newAggregate))
             aggregateID = newAggregate
-            Self.requestLargeIOBuffer(on: aggregateID)
+            // Only change the private aggregate's quantum, never the user's output.
+            var address = Self.frameSizeAddress
+            var size = UInt32(MemoryLayout<UInt32>.size)
+            if AudioObjectGetPropertyData(aggregateID, &address, 0, nil, &size, &defaultFrames) == noErr,
+               purpose == .lyrics {
+                setSpectrumActive(false)
+            }
 
             var newProc: AudioDeviceIOProcID?
             try Self.check("create IO proc", AudioDeviceCreateIOProcIDWithBlock(&newProc, aggregateID, queue) { _, inputData, _, _, _ in
@@ -111,7 +128,15 @@ final class LyricsAudioTap {
 
     static let preferredIOBufferFrames: UInt32 = 4096
 
-    private static func requestLargeIOBuffer(on device: AudioObjectID) {
+    private static var frameSizeAddress: AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyBufferFrameSize,
+                                   mScope: kAudioObjectPropertyScopeGlobal,
+                                   mElement: kAudioObjectPropertyElementMain)
+    }
+
+    func setSpectrumActive(_ active: Bool) {
+        let device = aggregateID
+        guard device != kAudioObjectUnknown, defaultFrames > 0 else { return }
         var range = AudioValueRange()
         var rangeSize = UInt32(MemoryLayout<AudioValueRange>.size)
         var rangeAddress = AudioObjectPropertyAddress(
@@ -119,22 +144,18 @@ final class LyricsAudioTap {
             mScope: kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain
         )
-        var frames = preferredIOBufferFrames
+        var frames = active ? defaultFrames : Self.preferredIOBufferFrames
         if AudioObjectGetPropertyData(device, &rangeAddress, 0, nil, &rangeSize, &range) == noErr, range.mMaximum > 0 {
             frames = UInt32(min(max(Double(frames), range.mMinimum), range.mMaximum))
         }
-        var sizeAddress = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyBufferFrameSize,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
+        var sizeAddress = Self.frameSizeAddress
         let status = AudioObjectSetPropertyData(device, &sizeAddress, 0, nil, UInt32(MemoryLayout<UInt32>.size), &frames)
         if status != noErr {
             LyricsLog.info("Word timing: capture buffer size request (\(frames) frames) refused (OSStatus \(status)); using the default")
         }
     }
 
-    private static func processObjects(for pid: pid_t) throws -> [AudioObjectID] {
+    static func processObjects(for pid: pid_t) throws -> [AudioObjectID] {
         if let own = try? processObject(for: pid) { return [own] }
         let bundleID = NSRunningApplication(processIdentifier: pid)?.bundleIdentifier ?? ""
         var prefixes = bundleID.isEmpty ? [] : [bundleID]
@@ -202,5 +223,80 @@ final class LyricsAudioTap {
 
     private static func check(_ step: String, _ status: OSStatus) throws {
         guard status == noErr else { throw TapError.coreAudio(step, status) }
+    }
+}
+
+/// One physical tap for compatible consumers. A muted evaluation must never
+/// change playback for a normal spectrum or lyric timing session.
+@available(macOS 14.2, *)
+final class MusicAudioCapture {
+    typealias Consumer = (AVAudioPCMBuffer) -> Void
+    struct Key: Hashable {
+        let processID: pid_t
+        let muted: Bool
+    }
+    struct Connection {
+        let setSpectrumActive: (Bool) -> Void
+        let stop: () -> Void
+    }
+    typealias Open = (Key, LyricsAudioTap.Purpose, DispatchQueue, @escaping Consumer) throws -> Connection
+
+    static let shared = MusicAudioCapture { key, purpose, queue, receive in
+        let tap = LyricsAudioTap(queue: queue)
+        try tap.start(processID: key.processID, muted: key.muted, purpose: purpose, onBuffer: receive)
+        return Connection(setSpectrumActive: tap.setSpectrumActive, stop: tap.stop)
+    }
+
+    private final class Channel {
+        let queue = DispatchQueue(label: "com.shariq.sapphire.music-audio", qos: .userInitiated)
+        // Only accessed on the device's serial IO queue. A synchronous removal
+        // drains the last callback before the lyric feeder is flushed.
+        var consumers: [UUID: Consumer] = [:]
+        var connection: Connection?
+        var spectrumCount = 0
+
+        func receive(_ buffer: AVAudioPCMBuffer) {
+            for consume in consumers.values { consume(buffer) }
+        }
+    }
+
+    // Serialize open/close, but never take this lock on the audio callback.
+    private let lock = NSLock()
+    private var channels: [Key: Channel] = [:]
+    private let open: Open
+
+    init(open: @escaping Open) { self.open = open }
+
+    func subscribe(processID: pid_t, muted: Bool = false, purpose: LyricsAudioTap.Purpose,
+                   onBuffer: @escaping Consumer) throws -> AnyCancellable {
+        let key = Key(processID: processID, muted: muted)
+        let id = UUID()
+        try lock.withLock {
+            let channel = channels[key] ?? Channel()
+            channel.queue.sync { channel.consumers[id] = onBuffer }
+            if channel.connection == nil {
+                channel.connection = try open(key, purpose, channel.queue) { [weak channel] in channel?.receive($0) }
+                channels[key] = channel
+            } else if purpose == .spectrum, channel.spectrumCount == 0 {
+                channel.connection?.setSpectrumActive(true)
+            }
+            if purpose == .spectrum { channel.spectrumCount += 1 }
+        }
+        return AnyCancellable { [self] in
+            lock.withLock {
+                guard let channel = channels[key] else { return }
+                let empty = channel.queue.sync {
+                    channel.consumers[id] = nil
+                    return channel.consumers.isEmpty
+                }
+                if purpose == .spectrum { channel.spectrumCount -= 1 }
+                if empty {
+                    channel.connection?.stop()
+                    channels[key] = nil
+                } else if purpose == .spectrum, channel.spectrumCount == 0 {
+                    channel.connection?.setSpectrumActive(false)
+                }
+            }
+        }
     }
 }

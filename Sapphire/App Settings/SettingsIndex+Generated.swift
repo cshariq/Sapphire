@@ -600,7 +600,7 @@ extension SettingsIndex {
         .init(key: "volumeHUDStyle", title: "View Style", detail: "How the volume HUD looks.", section: .hud, range: nil, options: HUDStyle.allCases.map(\.rawValue)),
         .init(key: "volumesliderstep", title: "Slider step", detail: nil, section: .hud, range: (1.0)...(20.0), options: nil),
         .init(key: "waveformBarCount", title: "Number of Bars", detail: nil, section: .music, range: (3.0)...(6.0), options: nil),
-        .init(key: "waveformBarThickness", title: "Bar Thickness", detail: nil, section: .music, range: (1.0)...(5.0), options: nil),
+        .init(key: "waveformBarThickness", title: "Bar Thickness", detail: nil, section: .music, range: (1.0)...(10.0), options: nil),
         .init(key: "waveformUseGradient", title: "Enable Gradient", detail: "Apply a gradient based on the album art to the waveform.", section: .music, range: nil, options: nil),
         .init(key: "weatherLiveActivityEnabled", title: nil, detail: nil, section: .liveActivities, range: nil, options: nil),
         .init(key: "weatherLiveActivityInterval", title: "Weather Live Activity Popup Interval", detail: nil, section: .liveActivities, range: nil, options: nil),
