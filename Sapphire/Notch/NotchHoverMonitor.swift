@@ -862,13 +862,10 @@ final class NotchHoverMonitor {
             return
         }
         guard !isDropZoneShown, let baseline = dropArmBaselineChangeCount else { return }
-        let pasteboard = NSPasteboard(name: .drag)
-        guard pasteboard.changeCount != baseline else { return }
+        // The source clears the pasteboard before it writes the files; keep polling until they land,
+        // or the probe opens the landing with no window to catch the drop.
+        guard FileDragPasteboard.containsDroppableContent(NSPasteboard(name: .drag), newerThan: baseline) else { return }
         dropArmBaselineChangeCount = nil
-        guard FileDragPasteboard.containsDroppableContent(pasteboard) else {
-            stopDropArmTimer()
-            return
-        }
         showDropZone()
     }
 
