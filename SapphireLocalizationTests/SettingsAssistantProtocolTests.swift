@@ -83,6 +83,7 @@ final class SettingsAssistantProtocolTests: XCTestCase {
         (.battery, "Battery", "Battery widgets, history, charging preferences, and power-related controls."),
         (.bluetooth, "Bluetooth", "Bluetooth device integrations, visibility, and connection behavior."),
         (.hud, "HUD", "Heads-up display overlays for volume, brightness, keyboard, and media feedback."),
+        (.gaming, "Gaming", "What the notch shows while a game runs, and what swipes on it do."),
         (.notifications, "Notifications", "Choose which system notifications Sapphire mirrors or enhances."),
         (.nearbyShare, "Nearby Share", "Nearby sharing preferences, transfers, and device discovery options."),
         (.continuity, "Continuity", "Pair an Android phone for clipboard, notifications, media, battery, and Instant Hotspot."),
