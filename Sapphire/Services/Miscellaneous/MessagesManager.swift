@@ -1,10 +1,3 @@
-//
-//  MessagesManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-26
-//
-
 import Foundation
 import Combine
 
@@ -12,15 +5,12 @@ import Combine
 class MessagesManager: ObservableObject {
     static let shared = MessagesManager()
 
-    // MARK: - Publishers for UI Updates
     let messagesSubject = PassthroughSubject<[String: Any], Never>()
     let callsSubject = PassthroughSubject<[String: Any], Never>()
 
     private init() {
 
     }
-
-    // MARK: - Public API for SwiftUI (Now Disabled)
 
     func sendMessage(text: String, chatGuid: String) {
         print("[MessagesManager] sendMessage is disabled.")

@@ -1,10 +1,3 @@
-//
-//  LockScreenManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-11.
-//
-
 import Foundation
 import SwiftUI
 import AppKit
@@ -12,13 +5,11 @@ import QuartzCore
 
 struct LockScreenConfiguration {
 
-    // MARK: - General Layout
     static let widgetSpacing: CGFloat = 24
     static let backgroundPadding: CGFloat = 17
     static let backgroundStrokeWidth: CGFloat = 1.5
     static let backgroundStrokeBlur: CGFloat = 1
 
-    // MARK: - Info Widgets (Top)
     static let infoWidgetContainerHorizontalPadding: CGFloat = 18
     static let infoWidgetInternalHSpacing: CGFloat = 12
     static let infoWidgetSmallIconHSpacing: CGFloat = 4
@@ -34,17 +25,11 @@ struct LockScreenConfiguration {
     static let infoWidgetMusicArtworkCornerRadius: CGFloat = 10
     static let infoWidgetFocusIconSize: CGFloat = 20
 
-    // MARK: - Manager Positioning
     static let spacingMainAboveMini: CGFloat = 24
-    /// Gap between the bottom of the clock digits and the info widgets.
     static let spacingBelowClock: CGFloat = 22
     static let spacingMainBelowInfo: CGFloat = 20
     static let minimumMainWidgetScale: CGFloat = 0.6
 
-    // MARK: - System Clock
-    /// Fallbacks for where the clock digits end, as a share of screen height from the top, used
-    /// until `LockScreenClockLocator` has read the real clock (or without Accessibility).
-    /// The modern value is measured on macOS 27 (digits end at y≈268 of 1117).
     private static let legacyClockBottomFraction: CGFloat = 0.21
     private static let modernClockBottomFraction: CGFloat = 0.24
 
@@ -58,7 +43,17 @@ struct LockScreenConfiguration {
         return screen.frame.maxY - screen.frame.height * fraction - spacingBelowClock
     }
 
-    // MARK: - Vertical Insets
+    private static let legacyClockTopFraction: CGFloat = 0.075
+    private static let modernClockTopFraction: CGFloat = 0.092
+
+    static func clockTopY(on screen: NSScreen) -> CGFloat {
+        if let detected = LockScreenClockLocator.clockTop(on: screen) { return detected }
+        let fraction = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
+        ) ? modernClockTopFraction : legacyClockTopFraction
+        return screen.frame.maxY - screen.frame.height * fraction
+    }
+
     private static let withoutAvatarInset: CGFloat = 130
     private static let withAvatarInset: CGFloat = 200
     private static let withTextInset: CGFloat = 250
@@ -206,7 +201,6 @@ public class LockScreenManager {
     private var contentScales: [String: LockScreenWidgetScale] = [:]
 
     private var positioners: [String: (CGSize, NSScreen) -> NSRect] = [:]
-    /// loginwindow builds its Accessibility tree a moment after the lock, so the clock is read a few times.
     private static let clockLocateDelays: [TimeInterval] = [0, 0.3, 0.8, 1.6, 3]
 
     private let MAIN_ID = "mainWidgetContainer"
@@ -309,7 +303,6 @@ public class LockScreenManager {
         }
     }
 
-    /// Moves the windows placed relative to the clock after its real position is read.
     private func repositionClockAnchoredWindows() {
         if let window = windows[INFO_ID]?.window, let screen = window.screen,
            let size = lastMeasuredSizes[INFO_ID], let positioner = positioners[INFO_ID] {

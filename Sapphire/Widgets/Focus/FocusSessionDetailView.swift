@@ -1,490 +1,162 @@
-//
-//  FocusSessionDetailView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import AppKit
 import SwiftUI
 
 @MainActor
 struct FocusSessionDetailView: View {
-    @EnvironmentObject var focusManager: FocusSessionManager
-    @ObservedSettings var settings: SettingsObserver
-    @StateObject private var ambient = FocusAmbientSoundManager.shared
     @Binding var navigationStack: [NotchWidgetMode]
 
-    @State private var customMinutes: Double = 25
-    @FocusState private var durationFieldFocused: Bool
-
-    private var isCustomDuration: Bool { !presets.contains(customMinutes) }
-
-    private var accent: Color {
-        focusManager.isFocusBlock
-            ? Color(red: 0.38, green: 0.85, blue: 0.65)
-            : Color(red: 0.96, green: 0.68, blue: 0.44)
-    }
-
-    private let presets: [Double] = [15, 25, 45, 60]
-
     var body: some View {
-        HStack(spacing: 20) {
-            heroFocusStage
-            companionPanel
-        }
-        .padding(16)
-        .frame(width: 740, height: 360)
-        .onAppear {
-            customMinutes = settings.settings.focusSessionDuration / 60
-        }
-        .animation(.smooth(duration: 0.35), value: focusManager.phase)
-    }
-
-    // MARK: - Timer
-
-    private var heroFocusStage: some View {
-        VStack(spacing: 10) {
-
-            Text(statusText)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(.white.opacity(0.5))
-
-            Spacer(minLength: 0)
-
-            timerRing
-
-            if focusManager.isSessionActive, let endDate = focusManager.currentBlockEndDate {
-                Text("ENDS \(endDate.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(1.2)
-                    .foregroundColor(accent.opacity(0.8))
-            } else {
-                Text("ENDS \(Date().addingTimeInterval(customMinutes * 60).formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(1.2)
-                    .foregroundColor(.white.opacity(0.35))
-            }
-
-            Spacer(minLength: 0)
-
-            primaryActionArea
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var timerRing: some View {
-        FocusSessionTimerRing(focusManager: focusManager, accent: accent)
-    }
-
-    private var primaryActionArea: some View {
-        VStack(spacing: 10) {
-            if !focusManager.isSessionActive {
-                HStack(spacing: 8) {
-                    ForEach(presets, id: \.self) { minutes in
-                        Button {
-                            customMinutes = minutes
-                        } label: {
-                            Text("\(Int(minutes))m")
-                                .font(.system(size: 11, weight: customMinutes == minutes ? .bold : .medium))
-                                .foregroundColor(customMinutes == minutes ? .white : .white.opacity(0.5))
-                                .frame(width: 42, height: 26)
-                                .background(
-                                    customMinutes == minutes ? Color.white.opacity(0.12) : Color.white.opacity(0.04),
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                )
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    HStack(spacing: 6) {
-                        Text("Custom")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundColor(isCustomDuration ? accent : .white.opacity(0.4))
-                        TextField("Minutes", value: $customMinutes, format: .number)
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .multilineTextAlignment(.center)
-                            .focused($durationFieldFocused)
-                            .lineLimit(1)
-                            .frame(width: 52)
-                            .onSubmit { durationFieldFocused = false }
-                            .onChange(of: durationFieldFocused) { _, isFocused in
-                                if let appDelegate = NSApp.delegate as? AppDelegate {
-                                    if isFocused { appDelegate.makeNotchWindowFocusable() } else { appDelegate.revertNotchWindowFocus() }
-                                }
-                            }
-                            .onDisappear {
-                                if durationFieldFocused { durationFieldFocused = false }
-                            }
-                        Text("min")
-                            .font(.system(size: 10))
-                            .foregroundColor(.white.opacity(0.4))
-                    }
-                    .frame(height: 30)
-                    .padding(.horizontal, 10)
-                    .background(
-                        isCustomDuration || durationFieldFocused ? accent.opacity(0.12) : Color.white.opacity(0.04),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(durationFieldFocused ? accent.opacity(0.5) : Color.clear, lineWidth: 1)
-                    )
-                }
-
-                Button {
-                    focusManager.startFocusSession(duration: customMinutes * 60)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 11, weight: .bold))
-                        Text("Start Focus")
-                            .font(.system(size: 13, weight: .semibold))
-                    }
-                    .foregroundColor(Color(red: 0.05, green: 0.07, blue: 0.06))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 32)
-                    .background(accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            } else {
-                HStack(spacing: 10) {
-                    Button {
-                        focusManager.togglePause()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: focusManager.isPaused ? "play.fill" : "pause.fill")
-                            Text(focusManager.isPaused ? String(localized: "Resume") : String(localized: "Pause"))
-                        }
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 32)
-                        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-
-                    if focusManager.isFocusBlock {
-                        Button {
-                            focusManager.postponeBreak()
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "clock.arrow.circlepath")
-                                    .font(.system(size: 11, weight: .semibold))
-                                Text("+5 min")
-                                    .font(.system(size: 12, weight: .semibold))
-                            }
-                            .foregroundColor(.white.opacity(0.9))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 32)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .help("Postpone the break by 5 minutes")
-                    } else {
-                        Button {
-                            focusManager.skipBlock()
-                        } label: {
-                            Image(systemName: "forward.fill")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(.white.opacity(0.8))
-                                .frame(width: 44, height: 32)
-                                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .help("Skip break")
-                    }
-
-                    Button {
-                        focusManager.stopSession()
-                    } label: {
-                        Image(systemName: focusManager.canEndSessionEarly ? "stop.fill" : "lock.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(focusManager.canEndSessionEarly ? .red.opacity(0.8) : .white.opacity(0.2))
-                            .frame(width: 44, height: 32)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!focusManager.canEndSessionEarly)
-                    .help(focusManager.canEndSessionEarly ? String(localized: "End session early") : String(localized: "Locked: strict mode active"))
-                }
-            }
-        }
-        .frame(maxWidth: 320)
-    }
-
-    private var statusText: String {
-        switch focusManager.phase {
-        case .idle, .finished:
-            return focusManager.phase == .finished ? String(localized: "Session finished") : String(localized: "Ready")
-        case .focusing:
-            return focusManager.isPaused ? String(localized: "Paused") : String(localized: "Block \(String(focusManager.currentBlockIndex + 1))")
-        case .onBreak:
-            return focusManager.isPaused ? String(localized: "Paused") : String(localized: "Break")
-        }
-    }
-
-    // MARK: - Streak indicator
-
-    private var snapshot: FocusStreakSnapshot { focusManager.streakSnapshot }
-
-    private var streakIndicator: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                StreakFlame(size: 18, isActive: snapshot.streak > 0)
-                Text(snapshot.streak == 1 ? String(localized: "1 day streak") : String(localized: "\(String(snapshot.streak)) day streak"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-
-            FocusStreakWeekStrip(days: 7, showLetters: false)
-                .environmentObject(focusManager)
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
-        }
-    }
-
-    // MARK: - Side panel
-
-    private var companionPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            statsStrip
-            streakIndicator
-            ambientMiniPlayer
-            environmentQuickToggles
-            Spacer(minLength: 0)
-        }
-        .frame(width: 260, alignment: .top)
-        .padding(.leading, 20)
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(width: 1)
-        }
-    }
-
-    private var statsStrip: some View {
-        HStack(spacing: 8) {
-            statItem(label: String(localized: "Focused"), value: FocusSessionManager.format(focusManager.completedToday))
-            Divider().frame(height: 20).opacity(0.15)
-            statItem(label: String(localized: "Blocks"), value: "\(focusManager.blocksCompletedThisSession)")
-            Divider().frame(height: 20).opacity(0.15)
-            statItem(label: String(localized: "Sessions"), value: "\(focusManager.history.count)")
-        }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 2)
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
-        }
-    }
-
-    private func statItem(label: String, value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-            Text(label)
-                .font(.system(size: 9, weight: .medium))
-                .foregroundColor(.white.opacity(0.4))
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var ambientMiniPlayer: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Ambient Sound")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.6))
-
-            HStack(spacing: 8) {
-                Button {
-                    if !ambient.isPlaying {
-                        ambient.start(type: settings.settings.focusAmbientSoundType, volume: settings.settings.focusAmbientSoundVolume)
-                    } else {
-                        ambient.stop()
-                    }
-                } label: {
-                    Image(systemName: ambient.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(width: 28, height: 28)
-                        .background(ambient.isPlaying ? accent.opacity(0.3) : Color.white.opacity(0.08), in: Circle())
-                }
-                .buttonStyle(.plain)
-
-                Menu {
-                    ForEach(FocusAmbientSoundType.allCases) { type in
-                        Button {
-                            settings.settings.focusAmbientSoundType = type
-                            if ambient.isPlaying { ambient.setType(type) }
-                        } label: {
-                            Label(type.displayName, systemImage: type.systemImage)
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(settings.settings.focusAmbientSoundType.displayName)
-                            .font(.system(size: 11, weight: .medium))
-                            .lineLimit(1)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 8))
-                            .foregroundColor(.white.opacity(0.35))
-                    }
-                    .foregroundColor(.white.opacity(0.85))
-                    .padding(.horizontal, 8)
-                    .frame(height: 26)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 6))
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-
-                Slider(value: Binding(
-                    get: { ambient.volume },
-                    set: {
-                        ambient.volume = $0
-                        settings.settings.focusAmbientSoundVolume = $0
-                    }
-                ), in: 0...1)
-                .controlSize(.mini)
-                .tint(accent)
-            }
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 2)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
-        }
-    }
-
-    private var environmentQuickToggles: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Environment")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.white.opacity(0.6))
-
-            VStack(spacing: 6) {
-                quickToggleChip(
-                    title: String(localized: "Dim Inactive Apps"),
-                    icon: "moon.fill",
-                    isOn: $settings.settings.focusDimInactiveApps
-                )
-                quickToggleChip(
-                    title: String(localized: "Hide Wallpaper"),
-                    icon: "photo.fill",
-                    isOn: $settings.settings.focusHideWallpaper
-                )
-                quickToggleChip(
-                    title: String(localized: "Limit Visible Apps"),
-                    icon: "square.stack.3d.up.fill",
-                    isOn: $settings.settings.focusAppLimitEnabled
-                )
-            }
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 2)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Color.white.opacity(0.08))
-                .frame(height: 1)
-        }
-    }
-
-    private func quickToggleChip(title: String, icon: String, isOn: Binding<Bool>) -> some View {
-        Button {
-            isOn.wrappedValue.toggle()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.system(size: 10))
-                    .foregroundColor(isOn.wrappedValue ? accent : .white.opacity(0.3))
-
-                Text(title)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(isOn.wrappedValue ? .white : .white.opacity(0.45))
-                    .lineLimit(1)
-
-                Spacer(minLength: 0)
-
-                Circle()
-                    .fill(isOn.wrappedValue ? accent : Color.white.opacity(0.1))
-                    .frame(width: 4, height: 4)
-            }
-            .padding(.horizontal, 8)
-            .frame(height: 26)
-            .background(
-                isOn.wrappedValue ? accent.opacity(0.08) : Color.white.opacity(0.03),
-                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(isOn.wrappedValue ? accent.opacity(0.25) : Color.clear, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
+        FocusArcadeLiveView(layout: .notch)
     }
 }
 
 @MainActor
-private struct FocusSessionTimerRing: View {
-    @ObservedObject var focusManager: FocusSessionManager
-    let accent: Color
+struct FocusArcadeLiveView: View {
+    var layout: FocusArcadeView.Layout = .notch
+    @ObservedObject private var focusManager = FocusSessionManager.shared
+    @ObservedSettings var settings: SettingsObserver
+    @StateObject private var ambient = FocusAmbientSoundManager.shared
+    @StateObject private var profileStore = FocusProfileStore.shared
 
-    private static let clockFont: NSFont = {
-        let base = NSFont.monospacedDigitSystemFont(ofSize: 46, weight: .light)
-        guard let rounded = base.fontDescriptor.withDesign(.rounded) else { return base }
-        return NSFont(descriptor: rounded, size: 46) ?? base
+    @AppStorage("focusDailyGoalMinutes") private var dailyGoalMinutes = 120
+    @State private var readyMinutes: Int = 25
+
+    private static let goalSteps = [30, 60, 90, 120, 180, 240]
+    private static let presetMinutes = [15, 25, 45, 60, 90]
+
+    static let weekdayLetter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.setLocalizedDateFormatFromTemplate("EEEEE")
+        return formatter
     }()
 
     var body: some View {
-        ZStack {
-            LayerGradientProgressRing(
-                motion: .focusBlock(focusManager, minimum: 0.001),
-                lineWidth: 9,
-                trackColor: Color.white.opacity(0.05),
-                colors: [accent],
-                catchUpDuration: 0.2
-            )
-
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                labels(at: context.date)
+        FocusArcadeView(state: arcadeState, actions: arcadeActions, layout: layout)
+            .onAppear { readyMinutes = max(1, profileStore.activeProfile.durationSeconds / 60) }
+            .onChange(of: profileStore.activeProfileID) { _, _ in
+                readyMinutes = max(1, profileStore.activeProfile.durationSeconds / 60)
             }
-        }
-        .frame(width: 170, height: 170)
     }
 
-    private func labels(at date: Date) -> some View {
-        let progress = max(focusManager.progress(at: date), 0.001)
-
-        return VStack(spacing: 5) {
-            LayerNumericText(
-                text: FocusSessionManager.format(focusManager.remaining(at: date)),
-                font: Self.clockFont,
-                color: .white,
-                duration: 0.2
-            )
-
-            if focusManager.isSessionActive {
-                Text("\(Int(progress * 100))% COMPLETE")
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(1.4)
-                    .foregroundColor(accent.opacity(0.8))
-                    .contentTransition(.numericText())
-                    .animation(.smooth(duration: 0.2), value: Int(progress * 100))
-            }
+    private var stage: FocusArcadeState.Stage {
+        switch focusManager.phase {
+        case .idle: return .ready
+        case .finished: return .finished
+        case .focusing: return focusManager.isPaused ? .paused : .focusing
+        case .onBreak:
+            if focusManager.isPaused { return .paused }
+            return focusManager.isLongBreak ? .longBreak : .onBreak
         }
+    }
+
+    private var arcadeState: FocusArcadeState {
+        let active = profileStore.activeProfile
+        let shown = focusManager.isSessionActive || focusManager.phase == .finished ? focusManager.sessionProfile : active
+        let plan = active.plan
+        var presets = Self.presetMinutes
+        if !presets.contains(readyMinutes) { presets = (presets + [readyMinutes]).sorted() }
+        return FocusArcadeState(
+            stage: stage,
+            timeline: focusManager.timeline,
+            profileName: shown.name,
+            profileSymbol: shown.symbolName,
+            accent: shown.accentColor,
+            profiles: profileStore.profiles.map {
+                FocusArcadeProfile(id: $0.id, name: $0.name, symbol: $0.symbolName, accent: $0.accentColor)
+            },
+            selectedProfileID: profileStore.activeProfileID,
+            readyMinutes: readyMinutes,
+            readyPresets: Array(presets.prefix(6)),
+            planRounds: plan.rounds,
+            planBreakMinutes: max(1, plan.breakSeconds / 60),
+            breaksEnabled: plan.breaksEnabled,
+            streak: focusManager.streakSnapshot.streak,
+            week: week,
+            focusedTodaySeconds: focusManager.completedToday,
+            dailyGoalMinutes: dailyGoalMinutes,
+            canEndEarly: focusManager.canEndSessionEarly,
+            ambientPlaying: ambient.isPlaying,
+            ambientSelection: settings.settings.focusAmbientSoundType.rawValue,
+            ambientOptions: FocusAmbientSoundType.allCases.map {
+                FocusArcadeAmbientOption(id: $0.rawValue, name: $0.displayName, symbol: $0.systemImage)
+            },
+            dimApps: settings.settings.focusDimInactiveApps,
+            hideWallpaper: settings.settings.focusHideWallpaper,
+            limitApps: settings.settings.focusAppLimitEnabled
+        )
+    }
+
+    static func week(for manager: FocusSessionManager) -> [(letter: String, covered: Bool, isToday: Bool)] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        return (0..<7).reversed().compactMap { daysAgo in
+            guard let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { return nil }
+            return (
+                letter: weekdayLetter.string(from: date),
+                covered: manager.isStreakCovered(date),
+                isToday: daysAgo == 0
+            )
+        }
+    }
+
+    static func weekChart(for manager: FocusSessionManager) -> [FocusWeekChart.Day] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let data = manager.weeklyData
+        return data.enumerated().map { index, entry in
+            let daysAgo = data.count - 1 - index
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+            return FocusWeekChart.Day(
+                id: index,
+                label: weekdayLetter.string(from: date),
+                minutes: Int(entry.seconds / 60),
+                isToday: daysAgo == 0
+            )
+        }
+    }
+
+    private var week: [(letter: String, covered: Bool, isToday: Bool)] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        return (0..<7).reversed().compactMap { daysAgo in
+            guard let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) else { return nil }
+            return (
+                letter: Self.weekdayLetter.string(from: date),
+                covered: focusManager.isStreakCovered(date),
+                isToday: daysAgo == 0
+            )
+        }
+    }
+
+    private var arcadeActions: FocusArcadeActions {
+        FocusArcadeActions(
+            start: { minutes in focusManager.startFocusSession(duration: TimeInterval(minutes * 60)) },
+            setReadyMinutes: { readyMinutes = $0 },
+            selectProfile: { profileStore.select($0) },
+            togglePause: { focusManager.togglePause() },
+            extend: { focusManager.extend(by: 5 * 60) },
+            skipBreak: { focusManager.skipBlock() },
+            end: { focusManager.stopSession() },
+            dismissFinished: { focusManager.dismissFinishedSession() },
+            toggleAmbient: {
+                if ambient.isPlaying {
+                    ambient.stop()
+                } else {
+                    ambient.start(type: settings.settings.focusAmbientSoundType, volume: settings.settings.focusAmbientSoundVolume)
+                }
+            },
+            selectAmbient: { raw in
+                guard let type = FocusAmbientSoundType(rawValue: raw) else { return }
+                settings.settings.focusAmbientSoundType = type
+                if ambient.isPlaying { ambient.setType(type) }
+            },
+            toggleDim: { settings.settings.focusDimInactiveApps.toggle() },
+            toggleWallpaper: { settings.settings.focusHideWallpaper.toggle() },
+            toggleLimit: { settings.settings.focusAppLimitEnabled.toggle() },
+            cycleGoal: {
+                let next = Self.goalSteps.first { $0 > dailyGoalMinutes } ?? Self.goalSteps[0]
+                dailyGoalMinutes = next
+            }
+        )
     }
 }

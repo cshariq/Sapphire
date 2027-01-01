@@ -1,10 +1,3 @@
-//
-//  MenuBarSpacingManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08
-//
-
 import Foundation
 import Combine
 import os.log
@@ -78,8 +71,6 @@ class MenuBarSpacingManager {
             self.hasUnsavedChanges = false
         }
     }
-
-    // MARK: - Core Logic
 
     private func refreshMenuBar() async throws {
         try? await Task.sleep(for: .milliseconds(100))
@@ -156,13 +147,13 @@ class MenuBarSpacingManager {
         }
 
         guard let url = app.bundleURL, let bundleIdentifier = app.bundleIdentifier else {
-            throw RelaunchError(message: "Could not get bundle info for app.")
+            throw RelaunchError(message: String(localized: "Could not get bundle info for app."))
         }
 
         try await signalAppToQuit(app)
 
         if !app.isTerminated {
-            throw RelaunchError(message: "Application did not terminate.")
+            throw RelaunchError(message: String(localized: "Application did not terminate."))
         }
 
         try await launch(url: url, bundleIdentifier: bundleIdentifier)
@@ -189,8 +180,6 @@ class MenuBarSpacingManager {
             logger.debug("'\(url.lastPathComponent)' is already running again.")
         }
     }
-
-    // MARK: - Defaults Commands
 
     private func write(value: Int, forKey key: String) async throws {
         try await run("/usr/bin/defaults", ["write", "-globalDomain", key, "-int", "\(value)"])

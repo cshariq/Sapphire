@@ -1,9 +1,3 @@
-//
-//  AirPlayManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import Foundation
 import AppKit
 import CoreAudio
@@ -123,8 +117,6 @@ final class AirPlayManager: NSObject {
         raopBrowser.delegate = self
     }
 
-    // MARK: - Discovery Lifecycle
-
     func startDiscovery() {
         guard !isBrowsing else { return }
         isBrowsing = true
@@ -221,8 +213,6 @@ final class AirPlayManager: NSObject {
         volumeListenerAddress = nil
     }
 
-    // MARK: - Switching (Control Center UI scripting)
-
     func switchTo(_ device: AirPlayDevice) async -> AirPlaySwitchResult {
         guard AccessibilityTrustMonitor.isCurrentlyTrusted() else {
             return .requiresAccessibility
@@ -247,8 +237,6 @@ final class AirPlayManager: NSObject {
         }
     }
 
-    // MARK: - Volume
-
     func setVolume(_ volume: Int, forDeviceNamed name: String) {
         guard let deviceID = Self.outputDeviceID(named: name) else { return }
 
@@ -264,8 +252,6 @@ final class AirPlayManager: NSObject {
             status = AudioObjectSetPropertyData(deviceID, &address, 0, nil, UInt32(MemoryLayout<Float>.size), &value)
         }
     }
-
-    // MARK: - Device Aggregation
 
     private func rebuildDevices() {
         let currentOutputName = Self.defaultOutputDeviceName()?.lowercased()
@@ -302,8 +288,6 @@ final class AirPlayManager: NSObject {
         }
         return name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
-
-    // MARK: - Core Audio Helpers
 
     private static func defaultOutputDeviceName() -> String? {
         guard let deviceID = defaultOutputDeviceID() else { return nil }
@@ -356,8 +340,6 @@ final class AirPlayManager: NSObject {
         return Int((volume * 100).rounded())
     }
 
-    // MARK: - osascript
-
     private nonisolated static func runOsascript(_ script: String, arguments: [String]) -> String? {
         guard let result = ProcessRunner.runSync(
             executablePath: "/usr/bin/osascript",
@@ -368,8 +350,6 @@ final class AirPlayManager: NSObject {
         return output.isEmpty ? nil : output
     }
 }
-
-// MARK: - NetServiceBrowserDelegate
 
 extension AirPlayManager: @preconcurrency NetServiceBrowserDelegate {
     func netServiceBrowser(_ browser: NetServiceBrowser, didFind service: NetService, moreComing: Bool) {

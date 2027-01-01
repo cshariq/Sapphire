@@ -1,9 +1,3 @@
-//
-//  NotesManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import Foundation
 import AppKit
 
@@ -122,7 +116,7 @@ final class NotesManager: ObservableObject {
 
     private func load() {
         guard let data = UserDefaults.standard.data(forKey: storageKey) else {
-            notes = [QuickNote(title: "Welcome", body: "Tap to expand and edit your notes.")]
+            notes = [QuickNote(title: String(localized: "Welcome"), body: String(localized: "Tap to expand and edit your notes."))]
             return
         }
         guard let elements = try? JSONDecoder().decode([TolerantNote].self, from: data) else {

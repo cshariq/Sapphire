@@ -1,10 +1,3 @@
-//
-//  WeatherWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-05
-//
-
 import SwiftUI
 
 struct WeatherWidgetView: View {
@@ -60,7 +53,6 @@ struct WeatherWidgetView: View {
                     .id(viewModel.conditionDescription)
                     .transition(.opacity)
             }
-            // Long messages (a missing-permission hint, a long place name) wrap instead of stretching the menu.
             .frame(maxWidth: 190, alignment: .leading)
             .animation(.easeInOut(duration: 0.4), value: viewModel.locationName)
         }

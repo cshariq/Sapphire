@@ -1,12 +1,3 @@
-//
-//  NativeChargeLimit.swift
-//  Sapphire
-//
-//  Thin wrapper around macOS's native Charge Limit (PowerUI's PowerUISmartChargeClient).
-//  Used on firmware where the SMC charge-inhibit keys are gated but the native limit works.
-//  Every call fails soft if the framework, class or a selector is missing.
-//
-
 import Foundation
 import ObjectiveC
 import OSLog
@@ -14,20 +5,12 @@ import OSLog
 private let nativeLimitLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Sapphire", category: "NativeChargeLimit")
 
 enum NativeChargeLimit {
-    /// Firmware only accepts limits in this range.
     static let supportedRange = 80...100
 
     private static let ownsKey = "sapphire.nativeChargeLimit.owned"
     private static let priorEnabledKey = "sapphire.nativeChargeLimit.priorEnabled"
     private static let priorLimitKey = "sapphire.nativeChargeLimit.priorLimit"
 
-    // Type encodings (verified at runtime via class_copyMethodList):
-    //   initWithClientName:   @24@0:8@16
-    //   isMCLSupported        B16@0:8
-    //   isMCLCurrentlyEnabled: Q24@0:8^@16
-    //   enableMCL: / disableMCL: B24@0:8^@16
-    //   getMCLLimitWithError: C24@0:8^@16
-    //   setMCLLimit:error:    B28@0:8C16^@20
     private typealias ErrorPointer = AutoreleasingUnsafeMutablePointer<NSError?>?
     private typealias AllocFn = @convention(c) (AnyObject, Selector) -> Unmanaged<AnyObject>?
     private typealias InitFn = @convention(c) (AnyObject, Selector, NSString) -> Unmanaged<AnyObject>?
@@ -37,47 +20,36 @@ enum NativeChargeLimit {
     private typealias GetLimitFn = @convention(c) (AnyObject, Selector, ErrorPointer) -> UInt8
     private typealias SetLimitFn = @convention(c) (AnyObject, Selector, UInt8, ErrorPointer) -> Bool
 
-    // All mutable state below is only touched on `queue`.
     private static let queue = DispatchQueue(label: "com.shariq.sapphire.nativeChargeLimit")
     private static var client: AnyObject?
     private static var didAttemptLoad = false
-    /// A limit the firmware silently refused; not retried until a different limit is requested.
     private static var rejectedLimit: Int?
-
-    // MARK: - Public API
 
     static var isSupported: Bool {
         get async { await run { supportedOnQueue() } }
     }
 
-    /// nil if the state could not be read.
     static var isEnabled: Bool? {
         get async { await run { enabledOnQueue() } }
     }
 
-    /// nil if the limit could not be read.
     static var currentLimit: Int? {
         get async { await run { limitOnQueue() } }
     }
 
-    /// True while Sapphire has taken over the native limit (persisted across launches).
     static var sapphireOwnsLimit: Bool {
         UserDefaults.standard.bool(forKey: ownsKey)
     }
 
-    /// Applies `limit` natively (80...99 enables it, 100 releases it). Returns false on failure.
     @discardableResult
     static func apply(limit: Int) async -> Bool {
         await run { applyOnQueue(limit: limit) }
     }
 
-    /// Gives the native limit back to the user's own prior setting, if Sapphire took it over.
     @discardableResult
     static func release() async -> Bool {
         await run { releaseOnQueue() }
     }
-
-    // MARK: - Queue-confined implementation
 
     private static func run<T>(_ work: @escaping @Sendable () -> T) async -> T {
         await withCheckedContinuation { continuation in
@@ -97,21 +69,15 @@ enum NativeChargeLimit {
 
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: ownsKey) {
-            // First takeover: remember the user's own native setting so it can be restored.
             defaults.set(enabledOnQueue() ?? false, forKey: priorEnabledKey)
             defaults.set(limitOnQueue() ?? 0, forKey: priorLimitKey)
             defaults.set(true, forKey: ownsKey)
         }
 
-        // Compare against the live state: macOS calibration or the user in System Settings can change
-        // the native limit behind Sapphire's back.
         if enabledOnQueue() == true, limitOnQueue() == limit { return true }
 
         guard setLimitOnQueue(limit), setEnabledOnQueue(true) else { return false }
 
-        // setMCLLimit:error: can report success without changing anything (seen on an M5 with
-        // macOS 27.0.1: the limit stays at the value chosen in System Settings), so read it back
-        // and let the caller fall back to the adapter path if it didn't take.
         for attempt in 0..<5 {
             if limitOnQueue() == limit {
                 nativeLimitLogger.info("[NativeChargeLimit] Applied native charge limit \(limit)%")
@@ -141,7 +107,6 @@ enum NativeChargeLimit {
             ok = setEnabledOnQueue(false)
         }
 
-        // Keep ownership on failure so the next release attempt retries.
         guard ok else { return false }
         defaults.set(false, forKey: ownsKey)
         defaults.removeObject(forKey: priorEnabledKey)
@@ -198,13 +163,11 @@ enum NativeChargeLimit {
         return ok
     }
 
-    /// Resolves the IMP for `selector` on the client's class and casts it to `T`.
     private static func function<T>(on client: AnyObject, _ selector: String) -> T? {
         guard let method = class_getInstanceMethod(object_getClass(client), NSSelectorFromString(selector)) else { return nil }
         return unsafeBitCast(method_getImplementation(method), to: T.self)
     }
 
-    /// Loads PowerUI and creates the client once. Must run on `queue`.
     private static func loadClientIfNeeded() {
         guard !didAttemptLoad else { return }
         didAttemptLoad = true
@@ -223,7 +186,6 @@ enum NativeChargeLimit {
             nativeLimitLogger.info("[NativeChargeLimit] alloc/initWithClientName: unavailable")
             return
         }
-        // The init IMP consumes `self` (+1) but Swift passes it at +0; balance with an extra retain.
         _ = Unmanaged.passRetained(allocated)
 
         let initFn = unsafeBitCast(method_getImplementation(initMethod), to: InitFn.self)

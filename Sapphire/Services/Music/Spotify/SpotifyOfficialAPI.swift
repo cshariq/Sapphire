@@ -1,10 +1,3 @@
-//
-//  SpotifyOfficialAPI.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-22.
-//
-
 import Foundation
 import AppKit
 import Combine
@@ -58,8 +51,6 @@ class SpotifyOfficialAPIManager {
             self.hasApiKeys = nowHasKeys
         }
     }
-
-    // MARK: - Authentication
 
     func login() {
         updateCredentials()
@@ -235,8 +226,6 @@ class SpotifyOfficialAPIManager {
         UserDefaults.standard.removeObject(forKey: "spotifyAccessTokenExpiresAt")
     }
 
-    // MARK: - API Requests
-
     func fetchUserProfile() async {
         guard isAuthenticated, let url = URL(string: "https://api.spotify.com/v1/me") else { return }
         let profile: UserProfile? = await makeAPIRequest(url: url)
@@ -388,8 +377,6 @@ class SpotifyOfficialAPIManager {
 
         return allTracks
     }
-
-    // MARK: - Generic API Helper
 
     private func makeAPIRequest<T: Decodable>(url: URL, method: String = "GET", body: Data? = nil, allowAuthRetry: Bool = true) async -> T? {
         guard isAuthenticated else { return nil }

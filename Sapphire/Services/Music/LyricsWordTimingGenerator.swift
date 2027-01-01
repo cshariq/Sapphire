@@ -1,9 +1,3 @@
-//
-//  LyricsWordTimingGenerator.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-
 import Accelerate
 import AVFoundation
 import Combine
@@ -324,8 +318,6 @@ final class LyricsWordTimingGenerator {
             LyricsLog.error("Word timing for \(label): upload failed: \(message)")
         }
     }
-
-    // MARK: - Helpers
 
     private enum UploadOutcome: Sendable {
         case stored

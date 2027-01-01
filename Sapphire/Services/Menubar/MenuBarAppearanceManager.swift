@@ -1,10 +1,3 @@
-//
-//  MenuBarAppearanceManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08
-//
-
 import Cocoa
 import Combine
 import SwiftUI
@@ -144,8 +137,6 @@ final class MenuBarAppearanceManager {
     }
     private var splitGeometryGeneration = 0
 
-    // MARK: - Appearance Logic
-
     private func applyAppearance(from settings: MenuBarAppearanceSettings, splitGeometry: SplitGeometry?) {
         if settings.menuBarTintStyle == "adaptive" {
             MenuBarWallpaperTint.shared.start()
@@ -248,7 +239,6 @@ final class MenuBarAppearanceManager {
     }
 }
 
-// MARK: - Overlay Panel
 fileprivate class MenuBarOverlayPanel: NSPanel {
     private var panelType: MenuBarAppearanceManager.PanelType
 
@@ -303,7 +293,6 @@ fileprivate class MenuBarOverlayPanel: NSPanel {
     }
 }
 
-// MARK: - SwiftUI Appearance View
 fileprivate struct MenuBarAppearanceView: View {
     @ObservedObject var model: MenuBarOverlayPanel.AppearanceModel
 

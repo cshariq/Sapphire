@@ -304,7 +304,7 @@ final class NotchStageTests: XCTestCase {
         var reports = 0
         host.onFittingSizeChange = { reports += 1 }
         stage.addSubview(host)
-        host.setRootView(AnyView(LockScreenLiveActivityView.right().fixedSize().environmentObject(state)))
+        host.setRootView(AnyView(LockScreenLiveActivityView.right(style: .original).fixedSize().environmentObject(state)))
         pump(0.1)
         XCTAssertEqual(host.frame.size, .zero, "nothing is shown before authentication starts")
 

@@ -1,9 +1,3 @@
-//
-//  OverviewSettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-26
-
 import AppKit
 import SwiftUI
 
@@ -35,8 +29,6 @@ enum SettingsNavigation {
         NotificationCenter.default.post(name: NSNotification.Name("SapphireSelectSection"), object: section.rawValue)
     }
 }
-
-// MARK: - Assistant
 
 private struct SettingsAssistantCard: View {
     @ObservedObject var assistant: SettingsAssistant
@@ -174,8 +166,6 @@ private struct MessageView: View {
         }
     }
 
-    /// The model answers in Markdown; render inline styling (bold, italics, code) while
-    /// keeping its line breaks and list numbering as written.
     private static func rendered(_ text: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)

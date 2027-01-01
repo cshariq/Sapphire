@@ -1,9 +1,3 @@
-//
-//  NotchStageContainerView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-
 import AppKit
 
 enum NotchStageGeometry {

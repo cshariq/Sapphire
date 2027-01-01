@@ -1,9 +1,3 @@
-//
-//  SapphirePerformance.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-20
-
 import FirebaseCore
 import FirebaseInstallations
 import Foundation

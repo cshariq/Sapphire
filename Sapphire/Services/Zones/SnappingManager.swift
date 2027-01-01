@@ -1,10 +1,3 @@
-//
-//  SnappingManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-11.
-//
-
 import AppKit
 import ApplicationServices
 import QuartzCore
@@ -135,8 +128,6 @@ final class SnappingManager {
         }
     }
 
-    // MARK: - Moving the window (snapping queue)
-
     @discardableResult
     private nonisolated static func applyFrame(_ frame: CGRect, to window: AXUIElement) -> Bool {
         let sized = AX.set(kAXSizeAttribute as String, toSize: frame.size, on: window)
@@ -190,8 +181,6 @@ final class SnappingManager {
         defer { generationLock.unlock() }
         return generations[pid] == generation
     }
-
-    // MARK: - Lookup
 
     private static func frontmostApplication() -> NSRunningApplication? {
         let ownBundleID = Bundle.main.bundleIdentifier

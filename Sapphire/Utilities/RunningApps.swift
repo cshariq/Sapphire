@@ -1,9 +1,3 @@
-//
-//  RunningApps.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import AppKit
 
 @MainActor

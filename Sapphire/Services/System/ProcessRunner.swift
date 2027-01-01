@@ -1,9 +1,3 @@
-//
-//  ProcessRunner.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-30
-
 import Foundation
 import Darwin
 
@@ -16,8 +10,6 @@ enum ProcessRunner {
         var stdout: String { String(data: stdoutData, encoding: .utf8) ?? "" }
         var succeeded: Bool { exitCode == 0 }
     }
-
-    // MARK: - Core synchronous runner
 
     @discardableResult
     static func runSync(
@@ -72,8 +64,6 @@ enum ProcessRunner {
         )
     }
 
-    // MARK: - Async wrapper
-
     static func run(
         executablePath: String,
         arguments: [String],
@@ -84,9 +74,6 @@ enum ProcessRunner {
         }.value
     }
 
-    // MARK: - Fire-and-forget
-
-    /// `onExit` runs once the process ends, or right away if it fails to launch.
     static func runDetached(executablePath: String, arguments: [String], onExit: (@Sendable () -> Void)? = nil) {
         DispatchQueue.global(qos: .utility).async {
             let process = Process()
@@ -98,8 +85,6 @@ enum ProcessRunner {
             do { try process.run() } catch { onExit?() }
         }
     }
-
-    // MARK: - AppleScript convenience
 
     static func runAppleScript(
         _ script: String,
@@ -119,8 +104,6 @@ enum ProcessRunner {
     static func runAppleScriptBool(_ script: String, timeout: TimeInterval? = 5) async -> Bool {
         await runAppleScript(script, timeout: timeout)?.lowercased() == "true"
     }
-
-    // MARK: - Captured stdout + stderr
 
     struct CapturedResult: Sendable {
         let exitStatus: Int32?

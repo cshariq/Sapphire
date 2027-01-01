@@ -1,13 +1,4 @@
-//
-//  LayoutEditorView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-11.
-//
-
 import SwiftUI
-
-// MARK: - Main Editor View
 
 struct LayoutEditorView: View {
     @Binding var layout: SnapLayout
@@ -90,8 +81,6 @@ struct LayoutEditorView: View {
         .background(.ultraThinMaterial)
     }
 }
-
-// MARK: - Resizable Zone View
 
 fileprivate struct ResizableView: View {
     @Binding var zone: SnapZone
@@ -185,8 +174,6 @@ fileprivate struct ResizableView: View {
     }
 }
 
-// MARK: - Resize Handle Utilities
-
 fileprivate enum ResizeHandle: String, CaseIterable, Identifiable {
     case topLeft, top, topRight, leading, trailing, bottomLeft, bottom, bottomRight
     var id: String { rawValue }
@@ -259,8 +246,6 @@ fileprivate struct ResizeHandleView: View {
             }
     }
 }
-
-// MARK: - Model & Logic Extensions
 
 fileprivate extension SnapZone {
     func toCGRect(in canvasSize: CGSize) -> CGRect {

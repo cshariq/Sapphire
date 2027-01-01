@@ -1,10 +1,3 @@
-//
-//  SystemAlertsManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-04
-//
-
 import AppKit
 import Combine
 import IOKit.ps
@@ -144,8 +137,6 @@ final class SystemAlertsManager: ObservableObject {
         configuration = nil
     }
 
-    // MARK: - CPU
-
     private func startCPUMonitoring() {
         cpuGate.resetWindow()
         cpuCancellable = StatsManager.shared.cpuSamples
@@ -170,8 +161,6 @@ final class SystemAlertsManager: ObservableObject {
             body: String(localized: "CPU has been at \(String(Int(average.rounded())))% for about a minute.")
         )
     }
-
-    // MARK: - Temperature
 
     private func startTemperatureMonitoring() {
         temperatureGate.resetWindow()
@@ -228,8 +217,6 @@ final class SystemAlertsManager: ObservableObject {
         )
     }
 
-    // MARK: - Memory pressure
-
     private func startMemoryPressureMonitoring() {
         guard memoryPressureSource == nil else { return }
         let source = DispatchSource.makeMemoryPressureSource(
@@ -277,8 +264,6 @@ final class SystemAlertsManager: ObservableObject {
             postAlert(kind: .memoryPressure, title: String(localized: "Memory Pressure"), body: String(localized: "Memory pressure is high. Consider closing some apps."))
         }
     }
-
-    // MARK: - Disk space
 
     private func startDiskMonitoring() {
         guard diskCheckTimer == nil else { return }
@@ -339,8 +324,6 @@ final class SystemAlertsManager: ObservableObject {
         )
     }
 
-    // MARK: - Battery
-
     private func startBatteryMonitoring() {
         guard powerSourceRunLoopSource == nil else { return }
         batteryLatch = LowBatteryLatch()
@@ -381,8 +364,6 @@ final class SystemAlertsManager: ObservableObject {
             return
         }
     }
-
-    // MARK: - Notification delivery
 
     private func requestNotificationAccess() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in

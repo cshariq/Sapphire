@@ -1,10 +1,3 @@
-//
-//  NotchLayerSurface.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-//
-
 import AppKit
 import SwiftUI
 
@@ -80,8 +73,6 @@ enum NotchLayerScalarAnimation {
         return 0
     }
 }
-
-// MARK: - Layer surface
 
 final class NotchLayerSurfaceView: NSView {
     struct Shadow: Equatable {
@@ -349,7 +340,6 @@ final class NotchLayerSurfaceView: NSView {
         }
     }
 
-    /// Solid band this many points deep, hugging the outline's lower edge.
     static let edgeThickness: CGFloat = 3
 
     private func applyEdgeStyle(_ edge: NSColor?) {
@@ -367,7 +357,6 @@ final class NotchLayerSurfaceView: NSView {
         edgeLayer.add(fade, forKey: "edge.fade")
     }
 
-    /// The part of the outline pushed down by `edgeThickness` that sticks out below it, in top-down coordinates.
     private static func edgePath(below topDownPath: CGPath) -> CGPath {
         var shift = CGAffineTransform(translationX: 0, y: edgeThickness)
         guard let shifted = topDownPath.copy(using: &shift) else { return CGMutablePath() }
@@ -414,7 +403,6 @@ final class NotchLayerSurfaceView: NSView {
         }
     }
 
-    /// Drops the outline keyframes of a timeline the engine abandoned, so per-frame renders show.
     private func cancelOutlineTimeline() {
         func strip(_ layer: CALayer) {
             for key in layer.animationKeys() ?? [] where key.hasPrefix("morph.") {
@@ -623,8 +611,6 @@ private struct GradientCanvas {
         return path.copy(using: &transform)
     }
 }
-
-// MARK: - Glass
 
 @MainActor
 final class NotchGlassMorphCoordinator {

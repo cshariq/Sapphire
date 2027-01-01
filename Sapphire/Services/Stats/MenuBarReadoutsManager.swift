@@ -1,10 +1,3 @@
-//
-//  MenuBarReadoutsManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-04
-//
-
 import AppKit
 import Combine
 import Darwin
@@ -108,8 +101,6 @@ final class MenuBarReadoutsManager {
         statusItem = nil
     }
 
-    // MARK: - Network sampling
-
     private func startNetworkSampling() {
         guard networkTimer == nil else { return }
         lastNetworkSample = nil
@@ -165,8 +156,6 @@ final class MenuBarReadoutsManager {
         updateReadout()
     }
 
-    // MARK: - Rendering
-
     private func updateReadout() {
         guard let configuration, configuration.isEnabled, let statusItem else { return }
 
@@ -191,7 +180,7 @@ final class MenuBarReadoutsManager {
         if button.attributedTitle.string != title {
             button.attributedTitle = NSAttributedString(string: title, attributes: [.font: Self.readoutFont])
         }
-        let toolTip = "Sapphire readouts — CPU, RAM, network rates"
+        let toolTip = String(localized: "Sapphire readouts — CPU, RAM, network rates")
         if button.toolTip != toolTip { button.toolTip = toolTip }
     }
 
@@ -220,8 +209,6 @@ final class MenuBarReadoutsManager {
         }
         return "\(leftPadded(value, to: 5)) \(leftPadded(unit, to: 4))"
     }
-
-    // MARK: - Interface counters
 
     private static let excludedInterfacePrefixes = [
         "lo", "gif", "stf", "awdl", "llw", "nan", "utun", "bridge",

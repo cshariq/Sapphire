@@ -1,9 +1,3 @@
-//
-//  BoldPillSlider.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import SwiftUI
 
 struct BoldPillSlider: View {
@@ -21,6 +15,7 @@ struct BoldPillSlider: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     var specifier: String = "%.0f"
+    var formatDisplay: ((Double) -> String)? = nil
     var style: Style = .compact
     var tint: Color = .accentColor
     var animatesExternalChanges = false
@@ -81,7 +76,7 @@ struct BoldPillSlider: View {
         HStack {
             Text(label).fontWeight(.bold)
             Spacer()
-            Text(String(format: specifier, value))
+            Text(formatDisplay?(value) ?? String(format: specifier, value))
                 .font(.system(.body, design: .monospaced))
                 .fontWeight(.bold)
         }

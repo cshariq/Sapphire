@@ -1,9 +1,3 @@
-//
-//  SettingsObservation.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-
 import Foundation
 import Observation
 import SwiftUI
@@ -110,8 +104,6 @@ struct SettingsBindings {
     }
 }
 
-// MARK: - App-wide settings
-
 @propertyWrapper
 struct ObservedSettings {
     init() {}
@@ -159,8 +151,6 @@ final class SettingsObserver: TrackedSettingsSource, @unchecked Sendable {
         }
     }
 }
-
-// MARK: - Settings window
 
 @propertyWrapper
 struct EditingSettings: DynamicProperty {

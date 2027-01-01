@@ -1,10 +1,3 @@
-//
-//  WallpaperVideoOptimizer.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-09.
-//
-
 import AppKit
 import AVFoundation
 
@@ -184,8 +177,6 @@ actor WallpaperVideoOptimizer {
             }
         }
     }
-
-    // MARK: - Encoding
 
     private nonisolated static func encode(
         asset: AVURLAsset,

@@ -1,10 +1,3 @@
-//
-//  FileProgressApps.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-//
-
 import AppKit
 
 enum FileProgressMethod {
@@ -106,8 +99,6 @@ enum FileProgressApp: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    // MARK: - Where each app downloads
-
     private static var appSupport: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
     }
@@ -168,8 +159,6 @@ enum FileProgressApp: String, CaseIterable, Identifiable, Codable {
               !path.isEmpty else { return nil }
         return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true)
     }
-
-    // MARK: - Recognizing a transfer
 
     static func owner(ofPartialFile url: URL) -> FileProgressApp? {
         switch url.pathExtension.lowercased() {

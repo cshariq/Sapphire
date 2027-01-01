@@ -1,10 +1,3 @@
-//
-//  ShortcutModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-11.
-//
-
 import Foundation
 import SwiftUI
 
@@ -33,7 +26,6 @@ struct CodableColor: Identifiable {
     }
 }
 
-// MARK: - Core Conformances
 extension CodableColor: Equatable {
     static func == (lhs: CodableColor, rhs: CodableColor) -> Bool {
         return lhs.cgColor == rhs.cgColor && lhs.location == rhs.location
@@ -53,7 +45,6 @@ extension CodableColor: Hashable {
     }
 }
 
-// MARK: - Codable Conformance
 extension CodableColor: Codable {
     private enum CodingKeys: String, CodingKey {
         case components

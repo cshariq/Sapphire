@@ -1,8 +1,3 @@
-//
-//  MusicSpectrumBars.swift
-//  Sapphire
-//
-
 import AppKit
 import Combine
 import QuartzCore
@@ -30,8 +25,6 @@ struct MusicSpectrumBars: NSViewRepresentable, Equatable {
     }
 }
 
-/// A parked notch can remain mounted in SwiftUI. Only retain a spectrum while
-/// the actual AppKit host is visible, including across display and Space changes.
 final class SpectrumLayerView: NSView {
     private var configuration: MusicSpectrumBars?
     private var bars: [CAGradientLayer] = []
@@ -100,7 +93,6 @@ final class SpectrumLayerView: NSView {
         }
         window.publisher(for: \.alphaValue, options: [.new])
             .sink { [weak self] _ in self?.reconcile() }.store(in: &observers)
-        // Notch transitions can fade a retained host to zero without removing it.
         var parent = superview
         while let view = parent {
             if let layer = view.layer, view is NotchHostedContentView || view is NotchWidgetPlaneContainer {
@@ -165,8 +157,6 @@ final class SpectrumLayerView: NSView {
         render([])
     }
 
-    // Geometry and gradients are retained between FFT frames. Update only
-    // height when levels change, with the capsule centered on the same axis.
     func render(_ levels: [Float]) {
         guard let config = configuration, !bars.isEmpty, !bounds.isEmpty else { return }
         let count = CGFloat(bars.count)

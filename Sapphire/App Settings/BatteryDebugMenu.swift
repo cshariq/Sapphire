@@ -1,10 +1,3 @@
-//
-//  BatteryDebugMenu.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-20.
-//
-
 import SwiftUI
 import ServiceManagement
 
@@ -56,8 +49,6 @@ struct BatteryDebugMenu: View {
         .task { await refreshEverything() }
     }
 
-    // MARK: - Header
-
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: "hammer.fill")
@@ -78,19 +69,17 @@ struct BatteryDebugMenu: View {
         .padding(.top, 8)
     }
 
-    // MARK: - Helper
-
     private var helperCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Helper", systemImage: "gearshape.2.fill", color: .blue)
+            sectionTitle(String(localized: "Helper"), systemImage: "gearshape.2.fill", color: .blue)
 
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
-                gridRow("SMAppService status", helperManager.status.description)
-                gridRow("Running", helperManager.isRunning ? "Yes" : "No")
-                gridRow("Issue", helperManager.lastIssue?.code ?? "None")
-                gridRow("Protocol version", protocolVersion.map(String.init) ?? "—")
-                gridRow("Charge-control mode", chargeControlMode.map { String(describing: $0) } ?? "—")
-                gridRow("Native charge limit", nativeLimitSummary ?? "—")
+                gridRow(String(localized: "SMAppService status"), helperManager.status.description)
+                gridRow(String(localized: "Running"), helperManager.isRunning ? String(localized: "Yes") : String(localized: "No"))
+                gridRow(String(localized: "Issue"), helperManager.lastIssue?.code ?? String(localized: "None"))
+                gridRow(String(localized: "Protocol version"), protocolVersion.map(String.init) ?? "—")
+                gridRow(String(localized: "Charge-control mode"), chargeControlMode.map { String(describing: $0) } ?? "—")
+                gridRow(String(localized: "Native charge limit"), nativeLimitSummary ?? "—")
             }
             .font(.caption.monospaced())
 
@@ -118,26 +107,24 @@ struct BatteryDebugMenu: View {
         .debugCard()
     }
 
-    // MARK: - Battery state
-
     private var batteryStateCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Battery State", systemImage: "battery.100percent", color: .green)
+            sectionTitle(String(localized: "Battery State"), systemImage: "battery.100percent", color: .green)
 
             let state = battery
             let management = batteryStatus.currentState.managementState.rawValue
             let derived = derivedBatteryState
 
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
-                gridRow("Level", state.map { "\($0.level)%" } ?? "—")
-                gridRow("Charging", state.map { $0.isCharging ? "Yes" : "No" } ?? "—")
-                gridRow("Plugged in", state.map { $0.isPluggedIn ? "Yes" : "No" } ?? "—")
-                gridRow("Management state", management)
-                gridRow("Derived state", derived)
-                gridRow("LED color", "\(batteryStatus.currentState.ledColor)")
-                gridRow("Sleeping", batteryStatus.currentState.isSleeping ? "Yes" : "No")
-                gridRow("Low power mode", powerModeManager.isLowPowerModeActive ? "On" : "Off")
-                gridRow("Temperature", batteryTemp.map { String(format: "%.1f °C", $0) } ?? "—")
+                gridRow(String(localized: "Level"), state.map { "\($0.level)%" } ?? "—")
+                gridRow(String(localized: "Charging"), state.map { $0.isCharging ? String(localized: "Yes") : String(localized: "No") } ?? "—")
+                gridRow(String(localized: "Plugged in"), state.map { $0.isPluggedIn ? String(localized: "Yes") : String(localized: "No") } ?? "—")
+                gridRow(String(localized: "Management state"), management)
+                gridRow(String(localized: "Derived state"), derived)
+                gridRow(String(localized: "LED color"), "\(batteryStatus.currentState.ledColor)")
+                gridRow(String(localized: "Sleeping"), batteryStatus.currentState.isSleeping ? String(localized: "Yes") : String(localized: "No"))
+                gridRow(String(localized: "Low power mode"), powerModeManager.isLowPowerModeActive ? String(localized: "On") : String(localized: "Off"))
+                gridRow(String(localized: "Temperature"), batteryTemp.map { String(format: "%.1f °C", $0) } ?? "—")
                 gridRow("Hardware %", hardwarePercent.map(String.init) ?? "—")
             }
             .font(.caption.monospaced())
@@ -152,23 +139,21 @@ struct BatteryDebugMenu: View {
     }
 
     private var derivedBatteryState: String {
-        guard let state = battery else { return "Unknown" }
+        guard let state = battery else { return String(localized: "Unknown") }
         let management = batteryStatus.currentState.managementState
         switch management {
         case .inhibited, .sailing, .heatProtection, .discharging, .calibrating:
             return management.rawValue
         default:
-            if state.isCharging { return "Charging" }
-            if state.isPluggedIn { return "Plugged in (not charging)" }
-            return "On battery"
+            if state.isCharging { return String(localized: "Charging") }
+            if state.isPluggedIn { return String(localized: "Plugged in (not charging)") }
+            return String(localized: "On battery")
         }
     }
 
-    // MARK: - Charging tests
-
     private var chargingTestCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Charging Controls", systemImage: "bolt.fill", color: .yellow)
+            sectionTitle(String(localized: "Charging Controls"), systemImage: "bolt.fill", color: .yellow)
 
             HStack(spacing: 8) {
                 Button("Pause Charging") {
@@ -232,11 +217,9 @@ struct BatteryDebugMenu: View {
         .debugCard()
     }
 
-    // MARK: - On-demand data
-
     private var onDemandDataCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("On-Demand Data", systemImage: "list.bullet.rectangle", color: .purple)
+            sectionTitle(String(localized: "On-Demand Data"), systemImage: "list.bullet.rectangle", color: .purple)
 
             HStack(spacing: 8) {
                 Button("Load SMC Keys") {
@@ -279,8 +262,6 @@ struct BatteryDebugMenu: View {
         .debugCard()
     }
 
-    // MARK: - Log
-
     private var logCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle("Action Log", systemImage: "terminal.fill", color: .gray)
@@ -302,8 +283,6 @@ struct BatteryDebugMenu: View {
         .debugCard()
     }
 
-    // MARK: - Helpers
-
     private func sectionTitle(_ title: String, systemImage: String, color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: systemImage).foregroundStyle(color)
@@ -322,8 +301,6 @@ struct BatteryDebugMenu: View {
         log.append("[\(Self.logTimeFormatter.string(from: Date()))] \(message)")
         if log.count > 200 { log.removeFirst(log.count - 200) }
     }
-
-    // MARK: - Actions
 
     private func refreshEverything() async {
         guard !isBusy else { return }

@@ -1,10 +1,3 @@
-//
-//  CaffeinateManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-17.
-//
-
 import AppKit
 import Combine
 import Foundation
@@ -245,8 +238,6 @@ class CaffeineManager: ObservableObject {
         restoreBrightnessIfNeeded()
     }
 
-    // MARK: - Observers while active
-
     private func installActiveObservers() {
         guard activeCancellables.isEmpty else { return }
 
@@ -352,7 +343,6 @@ class CaffeineManager: ObservableObject {
 
     private func powerSourceChanged() {
         guard powerSourceRunLoopSource != nil else { return }
-        // IOPS also fires for every charge-level tick; only AC <-> battery flips matter here.
         let source = Self.providingPowerSource()
         guard source != lastProvidingPowerSource else { return }
         lastProvidingPowerSource = source
@@ -367,8 +357,6 @@ class CaffeineManager: ObservableObject {
         }
         return type as String
     }
-
-    // MARK: - Timeout
 
     private func scheduleTimeout() {
         cancelTimeout()
@@ -401,8 +389,6 @@ class CaffeineManager: ObservableObject {
         timeoutEndsAt = nil
         scheduledTimeoutMinutes = 0
     }
-
-    // MARK: - Automation (tasks and triggers)
 
     private func applyAutomation(_ newValue: KeepAwakeAutomationSettings, isInitial: Bool = false) {
         guard isInitial || newValue != automation else { return }
@@ -496,8 +482,6 @@ class CaffeineManager: ObservableObject {
         os_log("CaffeineManager: Auto-stopped - no tasks running.")
     }
 
-    // MARK: - Layered Power Guards
-
     private func refreshAllPowerGuards() {
         guard shouldRemainActive else { return }
         let assertionOK = assertions.update(preventDisplaySleep: reasons != [.battery])
@@ -521,10 +505,6 @@ class CaffeineManager: ObservableObject {
         }
     }
 
-    // powerd re-evaluates the clamshell bit on AC/battery flips, display hot-plug and wake, and
-    // clears it whenever its own desktop-mode state drops to off - taking Sapphire's guard with
-    // it while rootDomainClamshellActive still reads true. Re-send the bit a few times so it
-    // lands after powerd's asynchronous update.
     private func reassertClamshellGuardAfterSystemChange() {
         guard shouldRemainActive else { return }
         clamshellReassertTask?.cancel()
@@ -629,10 +609,6 @@ class CaffeineManager: ObservableObject {
         releaseHelperSleepDisabledIfNeeded()
     }
 
-    // powerd drives this same IOPMrootDomain bit for desktop mode (lid closed with an external
-    // display) and only re-sends it when its own cached state flips. Clearing it while a display
-    // is attached therefore leaves the Mac sleeping on lid close until the display is replugged
-    // or the Mac reboots, so hand it back only once no external display is left.
     private func releaseRootDomainClamshellGuard() {
         if Self.hasExternalDisplay {
             deferRootDomainRelease()
@@ -762,8 +738,6 @@ class CaffeineManager: ObservableObject {
         if isActive != newValue { isActive = newValue }
         updateLidAngleSensorRequirement()
     }
-
-    // MARK: - Lid Angle Screen Dimming
 
     private func evaluateLidAngleScreenOff() {
         let current = settings.current

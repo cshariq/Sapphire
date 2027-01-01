@@ -1,9 +1,3 @@
-//
-//  NotchHostWindowSizer.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-05
-
 import AppKit
 
 struct NotchHostWindowExtent: Equatable {
@@ -215,8 +209,6 @@ final class NotchHostWindowSizer {
         }
         onFrameChange?()
     }
-
-    // MARK: Overview detection
 
     nonisolated static let overviewOwner = "WindowManager"
     nonisolated static let overviewLayer = 19

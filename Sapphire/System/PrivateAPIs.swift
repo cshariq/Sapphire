@@ -1,16 +1,8 @@
-//
-//  PrivateAPIs.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04.
-//
-
 import SwiftUI
 import Cocoa
 import AudioToolbox
 import IOKit.hidsystem
 
-// MARK: - Bridged Types
 internal typealias CGSConnectionID = Int32
 internal typealias CGSSpaceID = UInt64
 internal typealias CGError = Int32
@@ -36,7 +28,6 @@ internal struct CGSSpaceMask: OptionSet {
     static let allVisibleSpaces: CGSSpaceMask = [.includesVisible, .allSpaces]
 }
 
-// MARK: - CGSConnection Functions
 @_silgen_name("CGSMainConnectionID")
 internal func CGSMainConnectionID() -> CGSConnectionID
 
@@ -56,14 +47,12 @@ internal func CGSSetConnectionProperty(
     _ value: CFTypeRef
 ) -> CGError
 
-// MARK: - CGSEvent Functions
 @_silgen_name("CGSEventIsAppUnresponsive")
 internal func CGSEventIsAppUnresponsive(
     _ cid: CGSConnectionID,
     _ psn: inout ProcessSerialNumber
 ) -> Bool
 
-// MARK: - CGSSpace Functions
 @_silgen_name("CGSGetActiveSpace")
 internal func CGSGetActiveSpace(_ cid: CGSConnectionID) -> CGSSpaceID
 
@@ -80,7 +69,6 @@ internal func CGSSpaceGetType(
     _ sid: CGSSpaceID
 ) -> CGSSpaceType
 
-// MARK: - CGSWindow Functions
 @_silgen_name("CGSGetWindowList")
 internal func CGSGetWindowList(
     _ cid: CGSConnectionID,
@@ -129,8 +117,6 @@ internal func CGSGetScreenRectForWindow(
     _ outRect: inout CGRect
 ) -> CGError
 
-// MARK: - CGSWindow Group Functions (child window attachment)
-
 @_silgen_name("CGSAddWindowToWindowOrderingGroup")
 internal func CGSAddWindowToWindowOrderingGroup(
     _ cid: CGSConnectionID,
@@ -165,7 +151,6 @@ internal func CGSOrderWindow(
     _ relativeToWid: CGWindowID
 ) -> CGError
 
-// MARK: - CGSConnection Functions
 @_silgen_name("_CGSDefaultConnection") internal func _CGSDefaultConnection() -> CGSConnectionID
 @_silgen_name("CGSGetConnectionProperty") internal func CGSGetConnectionProperty(_ cid: CGSConnectionID, _ key: CFString) -> Unmanaged<CFTypeRef>
 @_silgen_name("CGSSetConnectionProperty") internal func CGSSetConnectionProperty(_ cid: CGSConnectionID, _ key: CFString, _ value: CFTypeRef) -> CGError
@@ -197,13 +182,11 @@ internal func CGSMoveWindowsToManagedSpace(
 @_silgen_name("CoreDockSendNotification")
 internal func CoreDockSendNotification(_ notification: CFString, _ unknown: CInt) -> Void
 
-// MARK: - DisplayServices Private APIs
 @_silgen_name("DisplayServicesGetBrightness")
 internal func DisplayServicesGetBrightness(_ display: CGDirectDisplayID, _ brightness: UnsafeMutablePointer<Float>) -> Int32
 @_silgen_name("DisplayServicesSetBrightness")
 internal func DisplayServicesSetBrightness(_ display: CGDirectDisplayID, _ brightness: Float) -> Int32
 
-// MARK: - SwiftUI Private APIs
 @_silgen_name("$s7SwiftUI5ImageV19_internalSystemNameACSS_tcfC")
 private func _swiftUI_image(internalSystemName: String) -> Image?
 
@@ -216,7 +199,6 @@ extension Image {
     }
 }
 
-// MARK: - CGS Space Management (for Notch Window)
 public final class CGSSpace {
     private let identifier: CGSSpaceID
     private let createdByInit: Bool
@@ -271,7 +253,6 @@ public final class CGSSpace {
     }
 }
 
-// MARK: - System HUD Management (Sapphire's placeholder)
 class SapphireOSDManager {
     static func disableSystemHUD() {
         print("[SapphireOSDManager] LOG: `disableSystemHUD` called.")
@@ -282,7 +263,6 @@ class SapphireOSDManager {
     }
 }
 
-// MARK: - System Control Interface
 struct SystemControl {
     private static var brightnessAnimationTask: Task<Void, Never>?
 
@@ -506,7 +486,6 @@ struct SystemControl {
     }
 }
 
-// MARK: - CGS Desktop Helper
 struct CGSHelper {
     private static let connection = _CGSDefaultConnection()
 

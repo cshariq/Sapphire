@@ -1,10 +1,3 @@
-//
-//  NotchStage.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-11
-//
-
 import AppKit
 import SwiftUI
 
@@ -217,8 +210,6 @@ final class NotchStageCoordinator: ObservableObject {
         }
     }
 }
-
-// MARK: - Representables
 
 struct NotchStage: NSViewRepresentable {
     let coordinator: NotchStageCoordinator

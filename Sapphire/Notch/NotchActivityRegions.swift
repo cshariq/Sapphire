@@ -1,10 +1,3 @@
-//
-//  NotchActivityRegions.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 import SwiftUI
 
@@ -19,9 +12,6 @@ struct NotchActivityRegions {
     var trailing: AnyView
     var bottom: AnyView?
     var identity: AnyHashable
-    /// Keeps this activity's pieces alive while another activity covers it, so coming back
-    /// updates them instead of rebuilding their views. Only for activities whose views do
-    /// not rely on being created fresh each time they show.
     var keepsHostsWarm = false
     var bottomKind: String
     var bottomLeading: Bool
@@ -43,7 +33,10 @@ struct NotchActivityRegions {
 }
 
 extension NotchActivityRegions {
+    static let faceKind = "face"
+
     static func bottomKind(for data: StandardActivityData) -> String? {
+        if data.fullFacePlacement != nil { return faceKind }
         guard case .music(let bottom) = data else { return nil }
         switch bottom {
         case .none: return nil
@@ -87,9 +80,7 @@ final class NotchActivityRegionStage {
         var bottomKind: String?
         var rowWidth: CGFloat?
         var spareFamily: Substring?
-        /// Identity to keep `current` under when its activity leaves; nil rebuilds it next time.
         var warmIdentity: AnyHashable?
-        /// A parked piece of a covered activity, still holding its content.
         var warm: (identity: AnyHashable, host: NotchHostedContentView)?
         var warmExpiry: Task<Void, Never>?
 
@@ -111,7 +102,6 @@ final class NotchActivityRegionStage {
     private var effect = NotchContentEffect.identity
 
     private static let switchInDelay: CFTimeInterval = 0.02
-    /// How long a covered activity's pieces keep their content before they are released.
     private static let warmLifetime: TimeInterval = 30
 
     init(container: NSView, wrap: @escaping (AnyView) -> AnyView, onNeedsLayout: @escaping () -> Void) {
@@ -143,8 +133,6 @@ final class NotchActivityRegionStage {
         return CGSize(width: ceil(width), height: ceil(height))
     }
 
-    // MARK: Content
-
     func apply(_ newRegions: NotchActivityRegions?, animated: Bool) {
         guard let newRegions else {
             hideAll(animated: animated)
@@ -166,7 +154,7 @@ final class NotchActivityRegionStage {
             let previousKind = bottomSlot.bottomKind
             let bottomSwitch = identityChanged || bottomSlot.current == nil || previousKind != newRegions.bottomKind
             let sameFamily = previousKind.map { Self.family($0) == Self.family(newRegions.bottomKind) } ?? false
-            let style: NotchRegionTransitionStyle = (bottomSlot.current != nil && sameFamily && !identityChanged) ? .crossfade : .fold
+            let style: NotchRegionTransitionStyle = (bottomSlot.current != nil && sameFamily && !identityChanged) ? .crossfade : Self.bottomStyle(for: newRegions.bottomKind)
             bottomSlot.bottomKind = newRegions.bottomKind
             let width = newRegions.bottomLeading ? topRowWidth : nil
             let widthChanged = width != bottomSlot.rowWidth
@@ -174,13 +162,18 @@ final class NotchActivityRegionStage {
             let view = AnyView(bottom.environment(\.notchRegionRowWidth, width))
             update(.bottom, view: view, switching: bottomSwitch, leaving: identityChanged, keyChanged: keyChanged || widthChanged, animated: animated, style: style, family: Self.family(newRegions.bottomKind))
         } else if let current = bottomSlot.current {
+            let style = Self.bottomStyle(for: bottomSlot.bottomKind)
             bottomSlot.current = nil
             bottomSlot.warmIdentity = nil
             bottomSlot.bottomKind = nil
             bottomSlot.rowWidth = nil
-            dismiss(current, in: bottomSlot, animated: animated, style: .fold)
+            dismiss(current, in: bottomSlot, animated: animated, style: style)
         }
         reportSizeIfNeeded()
+    }
+
+    private static func bottomStyle(for kind: String?) -> NotchRegionTransitionStyle {
+        kind == NotchActivityRegions.faceKind ? .notch : .fold
     }
 
     private static func family(_ kind: String) -> Substring {
@@ -204,7 +197,6 @@ final class NotchActivityRegionStage {
     ) {
         let slot = slots[kind]!
         if switching || slot.current == nil {
-            // Claimed before the outgoing piece parks, which may take over the warm place.
             let warmHost = takeWarm(for: slot)
             if let outgoing = slot.current {
                 dismiss(
@@ -227,7 +219,6 @@ final class NotchActivityRegionStage {
         }
     }
 
-    /// The piece this slot parked for the arriving activity, if it still holds that activity's content.
     private func takeWarm(for slot: Slot) -> NotchHostedContentView? {
         guard let regions, regions.keepsHostsWarm, let warm = slot.warm, warm.identity == regions.identity,
               !slot.exiting.contains(where: { $0 === warm.host }) else { return nil }
@@ -308,7 +299,6 @@ final class NotchActivityRegionStage {
         }
     }
 
-    /// Drops a kept piece's content and turns it into the slot's plain spare, or removes it.
     private func releaseWarm(_ host: NotchHostedContentView, in slot: Slot) {
         guard slot.current !== host, !slot.exiting.contains(where: { $0 === host }) else { return }
         host.park()
@@ -333,12 +323,13 @@ final class NotchActivityRegionStage {
         emptySpares()
         for kind in NotchActivityRegionSlot.allCases {
             guard let slot = slots[kind], let current = slot.current else { continue }
+            let style = kind == .bottom ? Self.bottomStyle(for: slot.bottomKind) : .notch
             slot.current = nil
             slot.identity = nil
             slot.bottomKind = nil
             let warmIdentity = slot.warmIdentity
             slot.warmIdentity = nil
-            dismiss(current, in: slot, animated: animated, style: kind == .bottom ? .fold : .notch, warm: warmIdentity)
+            dismiss(current, in: slot, animated: animated, style: style, warm: warmIdentity)
         }
         regions = nil
         lastKey = nil
@@ -356,8 +347,6 @@ final class NotchActivityRegionStage {
         DispatchQueue.main.async { report(size) }
     }
 
-    // MARK: Effects
-
     func setEffect(_ effect: NotchContentEffect, animation: Animation?) {
         if effect.scale != zoom {
             zoomFrom = zoom
@@ -369,8 +358,6 @@ final class NotchActivityRegionStage {
 
     private var zoom: CGFloat = 1
     private var zoomFrom: CGFloat = 1
-
-    // MARK: Geometry
 
     func frame(of host: NotchHostedContentView, slot: NotchActivityRegionSlot, outline: CGRect, scale: CGFloat) -> CGRect {
         frame(of: host, slot: slot, outline: outline, zoom: zoom, scale: scale)
@@ -414,7 +401,6 @@ final class NotchActivityRegionStage {
         }
     }
 
-    /// Drops the keyframes of a timeline the morph engine abandoned for per-frame rendering.
     func cancelTimeline() {
         for (_, host) in visibleHosts {
             host.layer?.removeAnimation(forKey: "morph.position")

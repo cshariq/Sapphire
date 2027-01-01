@@ -334,7 +334,7 @@ final class DDCController {
             IOObjectRelease(current)
         }
 
-        return "External Display"
+        return String(localized: "External Display")
     }
 
     private nonisolated static func displayNameFromEntry(_ entry: io_service_t) -> String? {

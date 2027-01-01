@@ -1,10 +1,3 @@
-//
-//  mac_hw_info.pb.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-12
-//
-
 import Foundation
 import SwiftProtobuf
 
@@ -93,8 +86,6 @@ struct Bbhwinfo_HwInfo {
 extension Bbhwinfo_HwInfo: @unchecked Sendable {}
 extension Bbhwinfo_HwInfo.InnerHwInfo: @unchecked Sendable {}
 #endif
-
-// MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate let _protobuf_package = "bbhwinfo"
 

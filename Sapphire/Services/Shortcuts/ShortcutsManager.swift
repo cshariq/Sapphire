@@ -1,10 +1,3 @@
-//
-//  ShortcutsManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-11
-//
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -103,7 +96,6 @@ class ShortcutsManager {
         let lowercasedName = name.lowercased()
 
         let keywordMap: [String: String] = [
-            // MARK: - Interface & General
             "home": "house.fill", "main": "house.fill", "dashboard": "house.fill",
             "settings": "gearshape.fill", "options": "gearshape.fill", "preferences": "slider.horizontal.3", "config": "gearshape.2.fill",
             "adjust": "slider.horizontal.3", "controls": "slider.horizontal.3",
@@ -147,7 +139,6 @@ class ShortcutsManager {
             "layer": "square.3.layers.3d.down.right", "layers": "square.stack.3d.up.fill",
             "wand": "wand.and.rays", "magic": "wand.and.stars",
 
-            // MARK: - Status & Symbols
             "check": "checkmark.circle.fill", "checkmark": "checkmark", "success": "checkmark.seal.fill",
             "done": "checkmark.seal.fill", "complete": "checkmark.circle.fill", "ok": "checkmark", "yes": "checkmark",
             "verified": "checkmark.shield.fill", "approved": "checkmark.seal.fill",
@@ -170,7 +161,6 @@ class ShortcutsManager {
             "happy": "face.smiling", "sad": "face.dashed", "neutral": "face.smiling.inverse", "angry": "exclamationmark.bubble.fill",
             "confused": "questionmark.app.dashed",
 
-            // MARK: - Text & Editing
             "text": "textformat", "font": "textformat.size", "type": "textformat.size", "typography": "textformat.size",
             "bold": "bold", "italic": "italic", "underline": "underline", "strikethrough": "strikethrough",
             "paragraph": "paragraphsign",
@@ -188,7 +178,6 @@ class ShortcutsManager {
             "cursor": "cursorarrow", "keyboard": "keyboard",
             "command": "command", "option": "option", "shift": "shift.fill", "caps lock": "capslock.fill",
 
-            // MARK: - Communication
             "message": "message.fill", "chat": "bubble.left.and.bubble.right.fill", "comment": "text.bubble.fill",
             "email": "envelope.fill", "mail": "envelope.fill",
             "phone": "phone.fill", "call": "phone.fill",
@@ -204,7 +193,6 @@ class ShortcutsManager {
             "broadcast": "antenna.radiowaves.left.and.right",
             "voicemail": "mic.circle.fill",
 
-            // MARK: - Media & Audio
             "play": "play.fill", "start playing": "play.fill", "resume": "play.fill", "begin": "play.fill",
             "playing": "waveform", "now playing": "waveform",
             "pause": "pause.fill", "hold": "pause.fill",
@@ -235,7 +223,6 @@ class ShortcutsManager {
             "captions": "captions.bubble.fill", "subtitles": "captions.bubble.fill",
             "speed": "gauge.high",
 
-            // MARK: - Files & Documents
             "file": "doc.fill", "files": "doc.on.doc.fill",
             "document": "doc.text.fill", "documents": "doc.richtext.fill",
             "folder": "folder.fill", "directory": "folder.fill", "category": "folder.fill",
@@ -252,7 +239,6 @@ class ShortcutsManager {
             "page": "doc.fill",
             "combine": "arrow.down.app.fill", "merge": "arrow.triangle.merge", "split": "arrow.triangle.split.2x2.fill",
 
-            // MARK: - Connectivity & Devices
             "network": "network", "wifi": "wifi", "bluetooth": "wave.3.right.circle.fill",
             "cellular": "cellularbars", "data": "chart.pie.fill", "signal": "antenna.radiowaves.left.and.right",
             "hotspot": "personalhotspot", "iphone": "iphone", "ipad": "ipad", "mac": "desktopcomputer",
@@ -262,14 +248,12 @@ class ShortcutsManager {
             "cloud": "cloud.fill", "upload": "cloud.arrow.up.fill", "download": "cloud.arrow.down.fill",
             "mouse": "magicmouse.fill", "keyboard device": "keyboard.fill",
 
-            // MARK: - Health & Fitness
             "activity": "figure.walk", "steps": "figure.walk.circle.fill", "run": "figure.run",
             "heartbeat": "waveform.path.ecg.rectangle.fill", "pulse": "waveform.path",
             "medical": "cross.case.fill", "hospital": "cross.fill", "pills": "pills.fill", "medicine": "pills.fill",
             "brain": "brain.head.profile", "lungs": "lungs.fill", "dna": "atom",
             "bandage": "bandage.fill", "stethoscope": "stethoscope",
 
-            // MARK: - Commerce & Finance
             "cart": "cart.fill", "bag": "bag.fill", "buy": "cart.badge.plus", "sell": "tag.fill",
             "shop": "storefront.fill", "store": "storefront.fill",
             "credit card": "creditcard.fill", "payment": "creditcard.fill",
@@ -280,25 +264,21 @@ class ShortcutsManager {
             "price": "tag.fill", "sale": "percent", "discount": "percent",
             "delivery": "shippingbox.fill", "shipping": "shippingbox.fill",
 
-            // MARK: - Location & Navigation
             "map": "map.fill", "location": "location.circle.fill", "navigate": "location.north.line.fill",
             "globe": "globe", "compass": "safari.fill", "direction": "arrow.triangle.turn.up.right.diamond.fill",
             "route": "road.lanes", "car": "car.fill", "vehicle": "car.fill", "bus": "bus.fill",
             "train": "tram.fill", "subway": "tram.circle.fill", "plane": "airplane", "flight": "airplane",
             "bicycle": "bicycle", "walk": "figure.walk", "ferry": "ferry.fill", "scooter": "scooter",
 
-            // MARK: - Gaming
             "game": "gamecontroller.fill", "controller": "gamecontroller.fill", "joystick": "dpad.fill",
             "dice": "dice.fill", "chance": "dice.fill", "trophy": "trophy.fill", "award": "trophy.fill",
             "achievement": "medal.fill", "medal": "medal.fill", "winner": "crown.fill", "crown": "crown.fill",
 
-            // MARK: - Numbers
             "0": "0.circle.fill", "1": "1.circle.fill", "2": "2.circle.fill",
             "3": "3.circle.fill", "4": "4.circle.fill", "5": "5.circle.fill",
             "6": "6.circle.fill", "7": "7.circle.fill", "8": "8.circle.fill",
             "9": "9.circle.fill", "number": "number.circle.fill",
 
-            // MARK: - Punctuation & Symbols
             "at": "at", "ampersand": "textformat.alt", "asterisk": "asterisk", "hash": "number", "hashtag": "number",
 
             "share photo": "square.and.arrow.up",

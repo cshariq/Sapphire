@@ -1,10 +1,3 @@
-//
-//  PillHUDController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-31.
-//
-
 import SwiftUI
 import AppKit
 import Combine
@@ -63,8 +56,6 @@ final class PillHUDController: ObservableObject {
     }
 
     var isVisible: Bool { panel?.isVisible == true }
-
-    // MARK: - Lifecycle
 
     private func handleHUDChange(_ hud: HUDType?) {
         guard hud != nil, activeStyleIsPill else {
@@ -132,8 +123,6 @@ final class PillHUDController: ObservableObject {
             panel.alphaValue = 1
         })
     }
-
-    // MARK: - Window
 
     private func ensurePanel() -> NSPanel {
         if let panel = panel { return panel }
@@ -335,9 +324,16 @@ struct PillHUDView: View {
         return min(max(level / hudRange, 0), 1)
     }
 
+    private var percentageLimit: Float {
+        switch hudManager.currentHUD {
+        case .appVolume, .externalDeviceVolume: return PerAppAudioController.maxVolume
+        default: return hudRange
+        }
+    }
+
     private var displayedPercentage: Int {
         let level = hudManager.currentHUD?.primaryLevel ?? 0
-        return Int((min(max(level, 0), hudRange) * 100).rounded())
+        return Int((min(max(level, 0), percentageLimit) * 100).rounded())
     }
 
     private var withinIcon: some View {
@@ -399,12 +395,10 @@ struct PillHUDView: View {
 
     private var fillStops: [Gradient.Stop]? {
         guard isXDR else { return palette.trackStops }
-        // Above 100% brightness the track shows the user's XDR gradient.
         return [.init(color: settings.settings.xdrHudGradientStart.color, location: 0),
                 .init(color: settings.settings.xdrHudGradientEnd.color, location: 1)]
     }
 
-    /// Kept small: the panel is only as big as the pill, so a wider glow would be cut off at its edges.
     private var trackGlowRadius: CGFloat { palette.glowRadius(at: clampedLevel, maximum: 6) }
 }
 

@@ -1,10 +1,3 @@
-//
-//  DevAgentTranscript.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import Foundation
 
 struct DevAgentMessage: Identifiable, Equatable {
@@ -59,8 +52,6 @@ nonisolated enum DevAgentTranscript {
             return nil
         }
     }
-
-    // MARK: - Claude
 
     private static func claudeSnapshot(pid: pid_t, workingDirectory: String?) -> DevAgentSnapshot? {
         var snapshot = DevAgentSnapshot()
@@ -217,8 +208,6 @@ nonisolated enum DevAgentTranscript {
             }?.path
     }
 
-    // MARK: - Codex
-
     private static func codexSnapshot(path: String) -> DevAgentSnapshot? {
         var snapshot = DevAgentSnapshot(transcriptPath: path)
         snapshot.sessionID = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
@@ -293,8 +282,6 @@ nonisolated enum DevAgentTranscript {
         snapshot.messages = Array(messages.suffix(messageLimit))
         return snapshot
     }
-
-    // MARK: - Helpers
 
     static func tailLines(ofFile path: String, bytes: Int = tailBytes) -> [Data] {
         guard let handle = FileHandle(forReadingAtPath: path) else { return [] }

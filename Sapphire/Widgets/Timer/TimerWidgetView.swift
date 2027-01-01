@@ -1,10 +1,3 @@
-//
-//  TimerWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-04
-//
-
 import AppKit
 import SwiftUI
 
@@ -159,7 +152,6 @@ struct TimerDurationRuler: View {
                     .onChanged { value in track(value.translation.width) }
                     .onEnded { value in
                         if abs(value.translation.width) < 2, abs(value.translation.height) < 2 {
-                            // A click on a tick picks it.
                             settle(on: minutes + Int(((value.location.x - midpoint) / tickSpacing).rounded()))
                         } else {
                             settle(projectedTranslation: value.predictedEndTranslation.width)
@@ -190,8 +182,6 @@ struct TimerDurationRuler: View {
         }
     }
 
-    /// `focus` is 1 for the bar right over the pointer and fades out one tick away, so the glow
-    /// slides between bars while the ruler moves.
     private func tick(_ value: Int, focus: CGFloat) -> some View {
         let isMajor = value % 5 == 0
         return VStack(spacing: compact ? 3 : 5) {
@@ -217,7 +207,6 @@ struct TimerDurationRuler: View {
         min(range.upperBound, max(range.lowerBound, value))
     }
 
-    /// Follows a drag or scroll that has moved the ruler's content by `translation` points.
     private func track(_ translation: CGFloat) {
         let start = dragStartMinutes ?? minutes
         if dragStartMinutes == nil { dragStartMinutes = minutes }
@@ -229,7 +218,6 @@ struct TimerDurationRuler: View {
         }
     }
 
-    /// Past either end the content stretches with resistance instead of sliding freely.
     private func rubberBanded(_ offset: CGFloat) -> CGFloat {
         let free = tickSpacing / 2
         guard abs(offset) > free else { return offset }
@@ -244,7 +232,6 @@ struct TimerDurationRuler: View {
         settle(on: start + Int((-projectedTranslation / tickSpacing).rounded()))
     }
 
-    /// Snaps the bar nearest the pointer under it, after moving to `target` when given.
     private func settle(on target: Int? = nil) {
         let next = clamped(target ?? minutes)
         if next != minutes {
@@ -259,8 +246,6 @@ struct TimerDurationRuler: View {
     }
 }
 
-/// Two-finger scrolls on either axis and mouse-wheel clicks over the ruler slide it, without
-/// pressing. While it takes them the notch's own swipe gestures leave them alone.
 private struct TimerRulerScrollCapture: NSViewRepresentable {
     let onScroll: (CGFloat) -> Void
     let onScrollEnd: () -> Void
@@ -292,16 +277,13 @@ private final class TimerRulerScrollView: NSView, NotchScrollClaiming {
 
     private var monitor: Any?
     private var isTracking = false
-    /// The last gesture lifted here, so its momentum is ours even if it starts late.
     private var ownsMomentum = false
     private var didScroll = false
     private var isHorizontal: Bool?
     private var lastEventTime: CFTimeInterval = 0
     private var pendingEnd: DispatchWorkItem?
 
-    /// How long a lifted gesture waits for momentum before the ruler snaps.
     private static let momentumWait: TimeInterval = 0.06
-    /// A gesture that stops sending events (its window lost them) is over.
     private static let staleGesture: CFTimeInterval = 0.5
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -343,7 +325,6 @@ private final class TimerRulerScrollView: NSView, NotchScrollClaiming {
             finishGesture()
         }
         if ownsMomentum, !event.momentumPhase.isEmpty, isFresh { return true }
-        // Only a gesture that starts here; momentum or a scroll that slid in belongs elsewhere.
         guard event.momentumPhase.isEmpty,
               event.phase.isEmpty || !event.phase.isDisjoint(with: [.began, .mayBegin]),
               isEffectivelyVisible else { return false }
@@ -365,7 +346,6 @@ private final class TimerRulerScrollView: NSView, NotchScrollClaiming {
         let dy = event.scrollingDeltaY
 
         guard event.hasPreciseScrollingDeltas else {
-            // A wheel click is one minute; faster spins move more.
             let delta = abs(dx) > abs(dy) ? dx : dy
             guard delta != 0 else { return }
             let steps = max(1, Int(abs(delta).rounded()))

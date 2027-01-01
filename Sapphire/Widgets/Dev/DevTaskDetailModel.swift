@@ -1,10 +1,3 @@
-//
-//  DevTaskDetailModel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import Combine
 import Foundation
@@ -60,8 +53,6 @@ final class DevTaskDetailModel: ObservableObject {
 
     func refreshSoon() { refreshToken &+= 1 }
 
-    // MARK: - Capabilities
-
     var canSend: Bool {
         guard let detail, detail.isAlive, let host = detail.host else { return false }
         if detail.agent?.isDesktopHosted == true { return false }
@@ -79,8 +70,6 @@ final class DevTaskDetailModel: ObservableObject {
         if let host = detail.host, host.isEditor { return String(localized: "Runs in \(host.name)'s terminal — type there") }
         return String(localized: "\(task.title) isn't running in a terminal Sapphire can reach")
     }
-
-    // MARK: - Actions
 
     func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)

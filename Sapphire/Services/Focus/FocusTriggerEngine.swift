@@ -1,9 +1,3 @@
-//
-//  FocusTriggerEngine.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import Foundation
 import Combine
 
@@ -13,6 +7,7 @@ final class FocusTriggerEngine {
 
     private var cancellables = Set<AnyCancellable>()
     private var lastTriggeredProfileID: UUID?
+    private var lastSystemFocusID: String?
     private var suppressing = false
     private var suppressUntil = Date.distantPast
 
@@ -27,17 +22,12 @@ final class FocusTriggerEngine {
     func start() {
         guard cancellables.isEmpty else { return }
 
+        lastSystemFocusID = FocusModeManager.shared.currentStatus.isActive
+            ? FocusModeManager.shared.currentStatus.identifier : nil
         FocusModeManager.shared.$currentStatus
             .removeDuplicates()
             .sink { [weak self] status in
                 self?.handleSystemFocus(status)
-            }
-            .store(in: &cancellables)
-
-        NotificationCenter.default.publisher(for: .focusProfilesDidChange)
-            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
-            .sink { [weak self] _ in
-                self?.handleSystemFocus(FocusModeManager.shared.currentStatus)
             }
             .store(in: &cancellables)
     }
@@ -46,27 +36,15 @@ final class FocusTriggerEngine {
         cancellables.removeAll()
     }
 
-    func handlePeerSystemFocus(active: Bool) {
-        guard !isSuppressed else { return }
-        let store = FocusProfileStore.shared
-        let matches = store.profiles.filter { $0.triggers.syncPeerSystemFocus }
-        guard !matches.isEmpty else { return }
-        let profile = matches.first(where: { $0.id == store.activeProfileID })
-            ?? matches.sorted(by: { $0.name < $1.name }).first!
-        if active {
-            activate(profile, reason: "peer-system-focus")
-        } else if FocusSessionManager.shared.isSessionActive,
-                  store.activeProfileID == profile.id,
-                  lastTriggeredProfileID == profile.id {
-            deactivate(reason: "peer-system-focus-off")
-        }
-    }
-
     private func handleSystemFocus(_ status: FocusStatus) {
+        let previousID = lastSystemFocusID
+        lastSystemFocusID = status.isActive ? status.identifier : nil
         guard !isSuppressed else { return }
         let store = FocusProfileStore.shared
 
         if status.isActive {
+            guard previousID != status.identifier,
+                  !FocusProfileTriggers.isDoNotDisturb(identifier: status.identifier, name: status.name) else { return }
             let match = store.profiles.first { profile in
                 let ids = Set(profile.triggers.macOSFocusModeIDs)
                 let names = Set(profile.triggers.macOSFocusModeNames.map { $0.lowercased() })

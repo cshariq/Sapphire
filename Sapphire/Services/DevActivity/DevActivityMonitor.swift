@@ -1,10 +1,3 @@
-//
-//  DevActivityMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import Combine
 import Foundation
 import SwiftUI
@@ -95,8 +88,6 @@ final class DevActivityMonitor: ObservableObject {
         installEnvironmentObservers()
     }
 
-    // MARK: - Environment
-
     private func installEnvironmentObservers() {
         let workspace = NSWorkspace.shared.notificationCenter
         observe(workspace, NSWorkspace.screensDidSleepNotification) { $0.displaysAsleep = true }
@@ -131,8 +122,6 @@ final class DevActivityMonitor: ObservableObject {
     private var isWanted: Bool {
         isShownInNotch || settings.current.caffeinateAutoDuringTasks
     }
-
-    // MARK: - Lifecycle
 
     func start() {
         guard !hasStarted else { return }
@@ -198,8 +187,6 @@ final class DevActivityMonitor: ObservableObject {
         }
     }
 
-    // MARK: - Scanning
-
     private func scan() {
         guard hasStarted else { return }
         let wanted = isWanted
@@ -234,8 +221,6 @@ final class DevActivityMonitor: ObservableObject {
             }
         }
     }
-
-    // MARK: - Publishing
 
     private func publish(_ scanned: [DevActivityScanEngine.RawTask]) {
         let now = Date()

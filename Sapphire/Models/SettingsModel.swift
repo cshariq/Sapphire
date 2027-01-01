@@ -1,9 +1,3 @@
-//
-//  SettingsModel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-22
-
 import SwiftUI
 import AppKit
 import Combine
@@ -35,7 +29,6 @@ struct FloatingIslandStyle: Codable, Equatable {
     var openCornerRadius: CGFloat = 36
     var openPadding: CGFloat = 14
     var openTopPadding: CGFloat = 8
-    /// Wraps the home widgets onto rows instead of one long row.
     var stackedWidgets: Bool = false
 
     static let legacyDefault: FloatingIslandStyle = {
@@ -202,7 +195,6 @@ public enum StatType: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Animation Configuration
 enum AnimationProfile: String, Codable, CaseIterable, Identifiable {
     case snappy, fluid, bouncy, calm, custom
     var id: String { self.rawValue }
@@ -284,7 +276,6 @@ enum ReleaseChannel: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - Customizable Configuration
 struct CustomizableNotchConfiguration: Codable, Equatable {
     var universalWidth: CGFloat = 195
     var universalHeight: CGFloat = 32
@@ -503,6 +494,60 @@ enum SnapWindowAnimation: String, Codable, CaseIterable, Identifiable {
         case .smooth: return String(localized: "Windows glide into their zone with a short eased animation.")
         }
     }
+}
+
+enum BiometricAuthMethod: String, Codable, CaseIterable, Identifiable {
+    case faceID
+    case touchID
+    case both
+
+    var id: String { rawValue }
+    var usesFaceID: Bool { self != .touchID }
+    var usesTouchID: Bool { self != .faceID }
+}
+
+enum FaceIDConfirmKey: String, Codable, CaseIterable, Identifiable {
+    case returnKey
+    case space
+    case either
+
+    var id: String { rawValue }
+    var acceptsReturn: Bool { self != .space }
+    var acceptsSpace: Bool { self != .returnKey }
+
+    var keyNames: String {
+        switch self {
+        case .returnKey: String(localized: "Return")
+        case .space: String(localized: "Space")
+        case .either: String(localized: "Return or Space")
+        }
+    }
+
+    var wireName: String {
+        switch self {
+        case .returnKey: "return"
+        case .space: "space"
+        case .either: "either"
+        }
+    }
+}
+
+enum FaceIDStatusDisplay: String, Codable, CaseIterable, Identifiable {
+    case notch
+    case popup
+    case both
+
+    var id: String { rawValue }
+    var showsNotch: Bool { self != .popup }
+    var showsPopup: Bool { self != .notch }
+}
+
+enum FaceUnlockAnimationStyle: String, Codable, CaseIterable, Identifiable {
+    case original
+    case animated
+    case full
+
+    var id: String { rawValue }
 }
 
 enum FaceIDIlluminationLevel: String, Codable, CaseIterable, Identifiable {
@@ -954,8 +999,6 @@ extension Settings {
     }
 }
 
-// MARK: - Swipe Action Customization
-
 enum NotesSwipeAction: String, Codable, CaseIterable, Identifiable {
     case toggleDone, copy, delete, none
     var id: String { rawValue }
@@ -1002,8 +1045,6 @@ struct SwipeActionSettings: Codable, Equatable {
     var fileDropLeading: FileDropSwipeAction = .share
     var fileDropTrailing: FileDropSwipeAction = .delete
 }
-
-// MARK: - DMG Installer
 
 enum DMGInstallLocation: String, Codable, CaseIterable, Identifiable {
     case systemApplications
@@ -1074,13 +1115,13 @@ enum ShortcutIdentifier {
     static let menuBarToggleAlwaysHidden = "menuBarToggleAlwaysHidden"
     static let menuBarSearch = "menuBarSearch"
     static let menuBarZenMode = "menuBarZenMode"
+    static let terminal = "terminal"
 
     static func snapZone(layoutID: UUID, zoneID: UUID) -> String { "snapZone:\(layoutID.uuidString):\(zoneID.uuidString)" }
     static func plane(_ planeID: UUID) -> String { "plane:\(planeID.uuidString)" }
     static func dockLayouts(_ presetID: UUID) -> String { "dockLayouts:\(presetID.uuidString)" }
 }
 
-// MARK: - Main Settings Struct
 struct Settings: Codable, Equatable {
     var animationProfile: AnimationProfile = .fluid
     var customAnimationConfiguration: CustomizableAnimationConfiguration = .init()
@@ -1159,8 +1200,6 @@ struct Settings: Codable, Equatable {
     var systemEnhancePasteAsPlainStripListMarkers: Bool = false
     var systemEnhancePasteAsPlainShortcut: KeyboardShortcut = KeyboardShortcut(key: "V", modifiers: [.command, .option, .shift])
 
-    // MARK: - Hinge-driven desktop animation
-
     var systemEnhanceHingeAnimationEnabled: Bool = false
     var systemEnhanceHingeAnimationActivationAngle: Double = 90
     var systemEnhanceHingeAnimationIntensity: Double = 1
@@ -1171,8 +1210,6 @@ struct Settings: Codable, Equatable {
             || systemEnhancePasteAsPlainStripEmojis
             || systemEnhancePasteAsPlainStripListMarkers
     }
-
-    // MARK: - Dock clicks (Vorssaint-style)
 
     var systemEnhanceDockClicksEnabled: Bool = false
     var systemEnhanceDockClickActionRaw: String = "minimize"
@@ -1187,12 +1224,8 @@ struct Settings: Codable, Equatable {
         return systemEnhanceDockClicksSelectedApps.contains(bundleIdentifier)
     }
 
-    // MARK: - DockLayouts (Dock layout presets)
-
     var dockLayoutsEnabled: Bool = false
     var dockLayoutsPresets: [DockLayout] = []
-
-    // MARK: - Media Optimizer (image/video/audio compression & OCR)
 
     var mediaToolsAutoOptimizeClipboard: Bool = false
     var mediaToolsImageQuality: Double = 0.75
@@ -1202,12 +1235,8 @@ struct Settings: Codable, Equatable {
     var mediaToolsOCRShortcutEnabled: Bool = false
     var mediaToolsOCRShortcut: KeyboardShortcut = KeyboardShortcut(key: "T", modifiers: [.control, .shift])
 
-    // MARK: - Quit on close (Vorssaint-style)
-
     var systemEnhanceAutoQuitEnabled: Bool = false
     var systemEnhanceAutoQuitExcludedApps: [String] = []
-
-    // MARK: - Quit & close protection (Vorssaint-style)
 
     var systemEnhanceQuitProtectionEnabled: Bool = false
     var systemEnhanceQuitProtectionModeRaw: String = "hold"
@@ -1222,8 +1251,6 @@ struct Settings: Codable, Equatable {
     var systemEnhanceQuitProtectionCloseDoublePressInterval: Double = 0.5
     var systemEnhanceQuitProtectionShowHUD: Bool = true
 
-    // MARK: - Green button maximize (Vorssaint-style)
-
     var systemEnhanceGreenMaximizeEnabled: Bool = false
     var systemEnhanceGreenMaximizeExcludedApps: [String] = []
 
@@ -1232,8 +1259,6 @@ struct Settings: Codable, Equatable {
     var hapticFeedbackEnabled: Bool = true
     var googleAnalyticsEnabled: Bool = true
     var hideFromScreenSharing: Bool = false
-    /// Seamless mode: present Sapphire to other apps as a background system process rather than a
-    /// separate app window. Debug-gated in the UI and off by default; see SeamlessModeManager.
     var seamlessModeEnabled: Bool = false
     var notchDisplayTarget: NotchDisplayTarget = .allDisplays
     var floatingIslandOnNotchlessDisplays: Bool = true
@@ -1250,6 +1275,11 @@ struct Settings: Codable, Equatable {
     var caffeinateEnabled: Bool = true
     var notesIconEnabled: Bool = true
     var clipboardIconEnabled: Bool = true
+    var terminalIconEnabled: Bool = false
+    var terminalPanelSize: TerminalPanelSize = .standard
+    var terminalFontSize: Double = TerminalConfiguration.defaultFontSize
+    var terminalUsesGhosttyConfig: Bool = true
+    var terminalShortcut: KeyboardShortcut = KeyboardShortcut(key: "", modifiers: [])
     var fileShelfIconEnabled: Bool = true
     var focusSessionIconEnabled: Bool = true
     var batteryEstimatorEnabled: Bool = true
@@ -1273,17 +1303,13 @@ struct Settings: Codable, Equatable {
     var updateAvailableNotificationsEnabled: Bool = true
     var showUpdateAvailableLiveActivity: Bool = true
 
-    // MARK: - Installed app updates (Latest-style)
-
     var installedAppUpdatesEnabled: Bool = false
     var installedAppUpdateNotificationsEnabled: Bool = false
-    var notchButtonOrder: [NotchButtonType] = [.settings, .fileShelf, .notes, .clipboard, .intelligence, .focusSession, .spacer, .continuity, .battery, .multiAudio, .caffeine, .pin]
+    var notchButtonOrder: [NotchButtonType] = [.settings, .fileShelf, .notes, .clipboard, .terminal, .intelligence, .focusSession, .spacer, .continuity, .battery, .multiAudio, .caffeine, .pin]
     var notchBarSpacerWidth: CGFloat = NotchBarSpacerPolicy.automaticWidth
     var circleToSearchEnabled: Bool = true
     var circleToSearchShortcut: KeyboardShortcut = KeyboardShortcut(key: "C", modifiers: [.control, .shift])
     var circleToSearchBrowserEngine: CircleSearchBrowserEngine = .google
-
-    // MARK: - Per-display resolution helpers
 
     func resolvedNotchWidth(forDisplayID displayID: String?) -> CGFloat {
         if let override = DisplaySettingsKey.value(in: perDisplayNotchSize, for: displayID),
@@ -1424,7 +1450,6 @@ struct Settings: Codable, Equatable {
         return defaultFullScreenBehavior
     }
 
-    // MARK: - Legacy migration shims (read-only computed, not persisted)
     var geminiEnabled: Bool { intelligenceEnabled }
     var geminiApiKey: String {
         get { APIKeyManager.shared.geminiAPIKey }
@@ -1469,26 +1494,18 @@ struct Settings: Codable, Equatable {
     var clipboardPickerEnabled: Bool = false
     var clipboardPickerShortcut: KeyboardShortcut = KeyboardShortcut(key: "V", modifiers: [.command, .shift])
 
-    // MARK: - Auto-clear clipboard (Vorssaint-style)
-
     var clipboardAutoClearEnabled: Bool = false
     var clipboardAutoClearInterval: Double = 30
     var clipboardAutoClearOnSleep: Bool = true
     var clipboardAutoClearOnLock: Bool = true
 
-    // MARK: - Clean URL (Vorssaint-style)
-
     var clipboardCleanURLEnabled: Bool = false
     var clipboardCleanURLAutoClean: Bool = true
     var clipboardCleanURLCustomParams: [String] = []
 
-    // MARK: - Finder cut & paste (Vorssaint-style)
-
     var clipboardFinderCutPasteEnabled: Bool = false
     var clipboardFinderPasteImagesAsPNG: Bool = true
     var clipboardFinderF2RenameEnabled: Bool = false
-
-    // MARK: - Text snippets (Vorssaint-style)
 
     var snippetsEnabled: Bool = false
     var snippetsExpandAfterSpace: Bool = true
@@ -1513,11 +1530,8 @@ struct Settings: Codable, Equatable {
     var mouseButton5ModifiedAction: MouseButtonAction = .none
     var mouseModifierButtonEnabled: Bool = false
     var mouseModifierButtonNumber: Int = 3
-    /// Recorded hotkeys for buttons set to Run Hotkey, keyed by `MouseButtonHotkeySlot`.
     var mouseButtonHotkeys: [String: KeyboardShortcut] = [:]
     var mouseModifierSelection: MouseModifierSelection = .default
-
-    // MARK: - Vorssaint-style mouse & keyboard additions
 
     var mouseFocusFollowsEnabled: Bool = false
     var mouseFocusFollowsDelay: Double = 0.5
@@ -1538,8 +1552,6 @@ struct Settings: Codable, Equatable {
     var mouseSmoothScrollResponse: Double = 0.5
     var superKeyExcludedAppBundleIDs: [String] = []
     var keyboardDebounceKeyIntervals: [String: Double] = [:]
-
-    // MARK: - Monitoring (Vorssaint-style)
 
     var monitoringMenuBarReadoutsEnabled: Bool = false
     var monitoringReadoutShowCPU: Bool = true
@@ -1587,9 +1599,7 @@ struct Settings: Codable, Equatable {
     var remindersLiveActivityEnabled: Bool = true
     var timersLiveActivityEnabled: Bool = true
     var batteryLiveActivityEnabled: Bool = true
-    /// Battery activity when power is connected but the Mac isn't drawing a charge (full, adapter too weak, optimized charging).
     var batteryPluggedInActivityEnabled: Bool = true
-    /// Battery activity when the battery actually starts charging, including after a "Plugged In" activity on the same connection.
     var batteryChargingActivityEnabled: Bool = true
     var eyeBreakLiveActivityEnabled: Bool = false
     var desktopLiveActivityEnabled: Bool = true
@@ -1790,6 +1800,7 @@ struct Settings: Codable, Equatable {
     }
 
     var swipeActionSettings: SwipeActionSettings = .init()
+    var gaming: GamingOptions = .init()
     var swipeToDismissLiveActivity: Bool = true
     var fullScreenActivityVisibility: FullScreenActivityVisibility = .showAll
     var hideNotchInFullScreen: Bool = false
@@ -1931,7 +1942,6 @@ struct Settings: Codable, Equatable {
     var snapZoneShortcuts: [SnapZoneShortcut] = []
     var planes: [Plane] = []
 
-    // MARK: - Fractal Windows
     var fractalWindowsEnabled: Bool = false
     var fractalAutoDockNewWindows: Bool = false
     var fractalKeyboardNavigation: Bool = true
@@ -1944,12 +1954,7 @@ struct Settings: Codable, Equatable {
     var fractalGap: Double = 10
     var fractalExcludedApps: [String] = []
 
-    // MARK: - Per-shortcut disabling (Keyboard Shortcuts page)
-
     var disabledShortcutIDs: Set<String> = []
-    /// Master switch for everything that changes how the battery charges (charge limit, sailing,
-    /// heat protection, discharge, calibration, MagSafe LED). Off leaves charging to macOS; battery
-    /// stats, widgets and notifications keep working.
     var batteryManagementEnabled: Bool = false
     var batteryChargeLimit: Int = 100
     var lowBatteryNotificationPercentage: Int = 20
@@ -1999,6 +2004,8 @@ struct Settings: Codable, Equatable {
     var bluetoothUnlockUseContinuityPhone: Bool = true
     var bluetoothUnlockContinuityPeerID: String? = nil
     var bluetoothUnlockRequirePhoneUnlocked: Bool = false
+    var continuityUnlockRequireApproval: Bool = false
+    var continuityUnlockLockWhenAway: Bool = true
     var faceIDUnlockEnabled: Bool = false
     var faceIDLocationPolicy: FaceIDLocationPolicy = .everywhere
     var faceIDAllowedWiFiNetworks: [String] = []
@@ -2008,8 +2015,16 @@ struct Settings: Codable, Equatable {
     var faceIDAntiSpoofAcceptThreshold: Double = 0.50
     var faceIDMismatchTimeout: Double = 30.0
     var faceIDKeepModelsInMemory: Bool = true
-    /// Face ID authenticates as usual but waits for a key press before typing the password.
     var faceIDRequireKeyToUnlock: Bool = false
+    var faceIDRequireKeyForSudo: Bool = false
+    var faceIDRequireKeyForPrompts: Bool = false
+    var faceIDStatusDisplay: FaceIDStatusDisplay = .both
+    var faceUnlockAnimation: FaceUnlockAnimationStyle = .original
+    var faceIDSystemPromptsEnabled: Bool = false
+    var passwordPromptAuthMethod: BiometricAuthMethod = .both
+    var faceIDConfirmKey: FaceIDConfirmKey = .either
+    var preferSystemTouchID: Bool = true
+    var faceIDSudoEnabled: Bool = false
     var faceIDIlluminateInDark: Bool = true
     var faceIDIlluminationLevel: FaceIDIlluminationLevel = .full
     var faceIDIlluminationRing: Bool = true
@@ -2037,13 +2052,13 @@ struct Settings: Codable, Equatable {
     var nearbyShareDownloadLocationPath: String = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first!.path
     var nearbyShareOpenOnClick: Bool = true
 
-    // MARK: Android ⇄ Mac Continuity (see Sapphire/Services/Continuity)
     var continuityEnabled: Bool = false
     var continuityClipboardSync: Bool = true
     var continuityClipboardImages: Bool = true
     var continuityClipboardFiles: Bool = true
     var continuityNotifications: Bool = true
     var continuityNotificationsAsBanners: Bool = false
+    var continuityQuietNotificationsDuringDND: Bool = true
     var continuityNotificationsGeneral: Bool = false
     var continuityNotificationsSystem: Bool = false
     var continuityExternalLiveActivities: Bool = true
@@ -2078,7 +2093,7 @@ struct Settings: Codable, Equatable {
     var continuityAudioCast: Bool = true
     var continuityWidgets: Bool = true
     var continuitySMS: Bool = false
-    var continuityHotspotDataLink: Bool = false
+    var continuityDirectWiFi: Bool = true
     var continuityPhotoAutoSync: Bool = true
     var continuityPhotoAutoAlbumId: String = ""
     var continuityFinderPhotoAlbum: Bool = false
@@ -2119,8 +2134,6 @@ struct Settings: Codable, Equatable {
     var caffeinateWhileOnACPower: Bool = false
     var caffeinateWhileExternalDisplay: Bool = false
     var caffeinatePauseTriggersWhenLocked: Bool = false
-
-    // MARK: - Developer Activity
 
     var devActivityEnabled: Bool = false
     var devActivityKinds: Set<String> = ["ai", "build", "command"]
@@ -2253,7 +2266,6 @@ struct SettingsBackupDocument: FileDocument {
         )
     }
 
-    // Unknown keys fall back to defaults, so without this any JSON file would import as a full reset.
     private static func sharesSettingsKeys(_ data: Data) -> Bool {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let known = SettingsPersistence.encodeToDictionary(Settings()) else { return false }
@@ -2329,8 +2341,6 @@ enum ControlItemIconStyle: String, Codable, CaseIterable, Identifiable {
         return symbolName(isHidden: false)
     }
 }
-
-// MARK: - Settings Persistence Helpers
 
 enum SettingsPersistence {
     static let payloadKey = "sapphire.settings.payload"
@@ -2413,8 +2423,6 @@ enum SettingsPersistence {
         return decodeFromDictionary(settingsDictionary).map { ($0, true) }
     }
 
-    // MARK: - Tolerant decoding
-
     private static func decodeDictionaryTolerantly(_ dictionary: [String: Any]) -> Settings? {
         var dictionary = dictionary
         if dictionary["systemEnhanceDockClicksAllAppsEnabled"] == nil,
@@ -2426,8 +2434,6 @@ enum SettingsPersistence {
         migrateLockScreenGlassStyle(in: &dictionary)
         migrateFullScreenVisibility(in: &dictionary)
         migrateMusicWidgetVisibility(in: &dictionary)
-        // Existing widths are in points. Keep them unchanged on each screen
-        // until the user edits the new pixel-based slider.
         if dictionary["waveformBarThickness"] != nil, dictionary["waveformBarThicknessUsesPixels"] == nil {
             dictionary["waveformBarThicknessUsesPixels"] = false
         }
@@ -2500,7 +2506,6 @@ enum SettingsPersistence {
         dictionary["clipboardHistoryRetentionVersion"] = 1
     }
 
-    /// Glow used to come only with the Adaptive style; keep White and Color HUDs unlit until the user turns it on.
     private static func migrateHUDGlow(in dictionary: inout [String: Any]) {
         guard dictionary["hudGlowEnabled"] == nil, let style = dictionary["hudVisualStyle"] as? String else { return }
         dictionary["hudGlowEnabled"] = style == HUDVisualStyle.adaptive.rawValue
@@ -2635,7 +2640,6 @@ struct EventHandlingSettingsSnapshot {
     let mouseModifierButtonEnabled: Bool
     let mouseModifierButtonNumber: Int
     let mouseButtonHotkeys: [String: KeyboardShortcut]
-    /// Key codes for `mouseButtonHotkeys`, resolved off the event tap (layout lookups are main-thread only).
     let mouseButtonHotkeyKeyCodes: [String: UInt16]
     let mouseModifierSelection: MouseModifierSelection
     let mouseExtraClickFilterEnabled: Bool
@@ -2789,7 +2793,6 @@ struct EventHandlingSettingsSnapshot {
         mouseModifierButtonNumber = settings.mouseModifierButtonNumber
         mouseButtonHotkeys = settings.mouseButtonHotkeys
         let hotkeys = settings.mouseButtonHotkeys
-        // Settings are written on the main thread; layout lookups must happen there.
         mouseButtonHotkeyKeyCodes = hotkeys.isEmpty || !Thread.isMainThread ? [:] : MainActor.assumeIsolated {
             hotkeys.compactMapValues { KeyCodeTranslator.shared.keyCode(for: $0.key) }
         }
@@ -2838,7 +2841,6 @@ struct EventHandlingSettingsSnapshot {
     }
 }
 
-// MARK: - SettingsModel Class
 final class SettingsModel: ObservableObject {
     static let shared = SettingsModel()
 
@@ -2897,7 +2899,6 @@ final class SettingsModel: ObservableObject {
         }
     }
 
-    // MARK: High-frequency runtime state
     private static let brightnessKey = "runtime.brightness"
     static let animationProfileKey = "sapphire.settings.animationProfile"
     private static let notchNavigationStackKey = "runtime.lastNotchNavigationStack"
@@ -3067,8 +3068,6 @@ final class SettingsModel: ObservableObject {
         adoptCurrentFloatingIslandStyle(&settings)
     }
 
-    /// Liquid Glass used to default to Frosted with a warm tint. Anything still on that exact pair was never
-    /// customised, so it moves to the current default (HUD, no tint).
     static func adoptHUDLiquidGlassDefaults(_ settings: inout Settings) {
         let legacyMaterial = LiquidGlassOptions.legacyDefaultMaterial
         let legacyTint = LiquidGlassOptions.legacyDefaultTintHex
@@ -3159,8 +3158,6 @@ final class SettingsModel: ObservableObject {
             defaults.set(true, forKey: "hingeAnimationDuoTuningV2")
         }
 
-        // The hinge renderer now frosts from the top edge with a cubic falloff and Intensity sets how far the panel
-        // dims, so values tuned against the old full-screen blur no longer mean the same thing.
         if defaults.object(forKey: "hingeAnimationFrostV3") == nil {
             let fresh = Settings()
             loaded.systemEnhanceHingeAnimationIntensity = fresh.systemEnhanceHingeAnimationIntensity
@@ -3187,7 +3184,22 @@ final class SettingsModel: ObservableObject {
             defaults.set(true, forKey: "liquidGlassHUDDefaultsV1")
         }
 
-        // 3.6: Snap Zones no longer open on every window drag by default; dragging a window to the notch still opens them.
+        if defaults.object(forKey: "lockScreenConfirmOffDefaultV1") == nil {
+            loaded.faceIDRequireKeyToUnlock = false
+            defaults.set(true, forKey: "lockScreenConfirmOffDefaultV1")
+        }
+
+        if defaults.object(forKey: "passwordPromptBothDefaultV1") == nil {
+            loaded.passwordPromptAuthMethod = .both
+            defaults.set(true, forKey: "passwordPromptBothDefaultV1")
+        }
+
+        if defaults.object(forKey: "faceIDConfirmContextsV1") == nil {
+            loaded.faceIDRequireKeyForSudo = loaded.faceIDRequireKeyToUnlock
+            loaded.faceIDRequireKeyForPrompts = loaded.faceIDRequireKeyToUnlock
+            defaults.set(true, forKey: "faceIDConfirmContextsV1")
+        }
+
         if defaults.object(forKey: "snapWindowDragOffByDefaultV1") == nil {
             loaded.snapOnWindowDragEnabled = false
             defaults.set(true, forKey: "snapWindowDragOffByDefaultV1")
@@ -3328,7 +3340,12 @@ final class SettingsModel: ObservableObject {
             print("[SettingsModel] Failed to encode settings payload.")
             return false
         }
-        let payload = SettingsPayloadFormat.stamped(encoded)
+        let payload = SettingsPayloadFormat.stamped(
+            SettingsPayloadFormat.carryingUnknownEntries(
+                from: defaults.data(forKey: SettingsPersistence.payloadKey),
+                into: encoded
+            )
+        )
         if payload != lastWrittenPayload {
             defaults.set(payload, forKey: SettingsPersistence.payloadKey)
             lastWrittenPayload = payload
@@ -3363,8 +3380,6 @@ final class SettingsModel: ObservableObject {
         defer { persistenceStateLock.unlock() }
         return pendingSave != nil || lastPersistedRevision != revision
     }
-
-    // MARK: Newer-schema hold and other running copies
 
     private func noteUserChangeWhileHoldingNewerPayload() {
         guard isHoldingNewerPayload else { return }
@@ -3483,8 +3498,6 @@ final class SettingsModel: ObservableObject {
         }
     }
 }
-
-// MARK: - Supporting Enums and Structs
 
 private extension Array where Element: Equatable {
     func deduplicated() -> [Element] {
@@ -3900,17 +3913,18 @@ enum GeneralSettingType: String, CaseIterable, Identifiable, Equatable {
 }
 
 enum NotchButtonType: String, Codable, Identifiable, Equatable {
-    case settings, fileShelf, notes, clipboard, intelligence, intelligenceLive, focusSession, caffeine, spacer, multiAudio, continuity, battery, pin
+    case settings, fileShelf, notes, clipboard, terminal, intelligence, intelligenceLive, focusSession, caffeine, spacer, multiAudio, continuity, battery, pin
     var id: String { self.rawValue }
 
     static let allCases: [NotchButtonType] = [
-        .settings, .fileShelf, .notes, .clipboard, .intelligence,
+        .settings, .fileShelf, .notes, .clipboard, .terminal, .intelligence,
         .focusSession, .caffeine, .spacer, .multiAudio, .continuity, .battery, .pin,
     ]
 
     var displayName: String {
         switch self {
         case .settings: String(localized: "Settings"); case .fileShelf: String(localized: "File Shelf"); case .notes: String(localized: "Notes"); case .clipboard: String(localized: "Clipboard")
+        case .terminal: String(localized: "Terminal")
         case .intelligence: String(localized: "Blip"); case .intelligenceLive: String(localized: "Gemini");
         case .focusSession: String(localized: "Focus");
         case .caffeine: String(localized: "Caffeinate"); case .spacer: String(localized: "Spacer");
@@ -3921,6 +3935,7 @@ enum NotchButtonType: String, Codable, Identifiable, Equatable {
     var systemImage: String {
         switch self {
         case .settings: "gearshape"; case .fileShelf: "tray.full"; case .notes: "note.text"; case .clipboard: "list.clipboard"
+        case .terminal: "terminal"
         case .intelligence: "sparkle"; case .intelligenceLive: "waveform";
         case .focusSession: "moon.fill";
         case .caffeine: "cup.and.saucer"; case .spacer: "space";
@@ -4108,7 +4123,7 @@ extension UTType {
 }
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case overview, general, systemEnhance, apps, storage, widgets, liveActivities, appActivities, fileProgress, appearance, lockScreen, bluetoothUnlock, shortcuts, keyboardShortcuts, snapZones, fractalWindows, audio, battery, bluetooth, hud, notifications, nearbyShare, continuity, fileShelf, notes, clipboard, emoji, mouse, monitoring, devActivity, archives, mirror, caffeine, music, weather, calendar, eyeBreak, focusSession, appLock, intelligence, sports, finance, dockLayouts, mediaOptimizer, about
+    case overview, general, systemEnhance, apps, storage, widgets, liveActivities, appActivities, fileProgress, appearance, lockScreen, bluetoothUnlock, shortcuts, keyboardShortcuts, snapZones, fractalWindows, audio, battery, bluetooth, hud, gaming, notifications, nearbyShare, continuity, fileShelf, notes, clipboard, emoji, mouse, monitoring, devActivity, archives, mirror, caffeine, music, weather, calendar, eyeBreak, focusSession, appLock, intelligence, sports, finance, dockLayouts, mediaOptimizer, about
 
     var id: String { self.rawValue }
 
@@ -4146,7 +4161,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         return !SubscriptionAccess.hasAccess(to: requiredPremiumFeature)
     }
 
-    // Stable English metadata used by the settings assistant protocol.
     var englishShortDescription: String {
         switch self {
         case .overview: "Ask about any setting, get suggestions, and change the most-used settings."
@@ -4169,6 +4183,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: "Battery widgets, history, charging preferences, and power-related controls."
         case .bluetooth: "Bluetooth device integrations, visibility, and connection behavior."
         case .hud: "Heads-up display overlays for volume, brightness, keyboard, and media feedback."
+        case .gaming: "What the notch shows while a game runs, and what swipes on it do."
         case .notifications: "Choose which system notifications Sapphire mirrors or enhances."
         case .nearbyShare: "Nearby sharing preferences, transfers, and device discovery options."
         case .continuity: "Pair an Android phone for clipboard, notifications, media, battery, and Instant Hotspot."
@@ -4219,6 +4234,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: String(localized: "Battery widgets, history, charging preferences, and power-related controls.")
         case .bluetooth: String(localized: "Bluetooth device integrations, visibility, and connection behavior.")
         case .hud: String(localized: "Heads-up display overlays for volume, brightness, keyboard, and media feedback.")
+        case .gaming: String(localized: "What the notch shows while a game runs, and what swipes on it do.")
         case .notifications: String(localized: "Choose which system notifications Sapphire mirrors or enhances.")
         case .nearbyShare: String(localized: "Nearby sharing preferences, transfers, and device discovery options.")
         case .continuity: String(localized: "Pair an Android phone for clipboard, notifications, media, battery, and Instant Hotspot.")
@@ -4270,6 +4286,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: ["battery", "charging", "power", "history"]
         case .bluetooth: ["bluetooth", "devices", "connections"]
         case .hud: ["hud", "overlay", "volume", "brightness", "media", "pill", "position", "edge", "side"]
+        case .gaming: GamingOptions.searchTerms + ["game", "games", "gaming", "fps", "frames", "stats", "swipe", "gesture", "desktop", "do not disturb", "quiet"]
         case .notifications: ["notifications", "alerts", "imessage", "facetime", "airdrop"]
         case .nearbyShare: ["nearby", "share", "drop", "transfer"]
         case .continuity: ["android", "continuity", "phone", "kde connect", "handoff", "universal clipboard", "instant hotspot", "notification mirroring", "phone link"]
@@ -4299,8 +4316,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Extra comma-separated search terms for the current language. The English value is the
-    /// section label, so English search behaves exactly as `searchTokens` alone.
     var localizedSearchKeywords: [String] {
         let keywords: String = switch self {
         case .overview: String(localized: "settings.search.keywords.overview", defaultValue: "Overview")
@@ -4323,6 +4338,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: String(localized: "settings.search.keywords.battery", defaultValue: "Battery")
         case .bluetooth: String(localized: "settings.search.keywords.bluetooth", defaultValue: "Bluetooth")
         case .hud: String(localized: "settings.search.keywords.hud", defaultValue: "HUD")
+        case .gaming: String(localized: "settings.search.keywords.gaming", defaultValue: "Gaming")
         case .notifications: String(localized: "settings.search.keywords.notifications", defaultValue: "Notifications")
         case .nearbyShare: String(localized: "settings.search.keywords.neardrop", defaultValue: "Nearby Share")
         case .continuity: String(localized: "settings.search.keywords.continuity", defaultValue: "Continuity")
@@ -4365,7 +4381,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .clipboard: return [.accessibility]
         case .emoji: return [.accessibility]
         case .mouse: return [.accessibility]
-        // Full Disk Access is only needed for the file tools on protected paths, so it's recommended, not required — Blip unlocks without it.
         case .intelligence: return [.accessibility, .screenRecording]
         default: return []
         }
@@ -4393,6 +4408,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: "Battery"
         case .bluetooth: "Bluetooth"
         case .hud: "HUD"
+        case .gaming: "Gaming"
         case .notifications: "Notifications"
         case .nearbyShare: "Nearby Share"
         case .continuity: "Continuity"
@@ -4423,19 +4439,19 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .overview: String(localized: "Overview"); case .general: String(localized: "General"); case .systemEnhance: String(localized: "System Enhance"); case .apps: String(localized: "Apps"); case .storage: String(localized: "Storage"); case .widgets: String(localized: "Widgets"); case .liveActivities: String(localized: "Live Activities"); case .appActivities: String(localized: "App Activities"); case .fileProgress: String(localized: "File Progress"); case .appearance: String(localized: "Appearance"); case .lockScreen: String(localized: "Lock Screen"); case .bluetoothUnlock: String(localized: "Authentication"); case .shortcuts: String(localized: "Shortcuts"); case .keyboardShortcuts: String(localized: "Keyboard Shortcuts"); case .snapZones: String(localized: "Snap Zones"); case .fractalWindows: String(localized: "Fractal Windows"); case .audio: String(localized: "Audio"); case .battery: String(localized: "Battery"); case .bluetooth: String(localized: "Bluetooth"); case .hud: String(localized: "HUD"); case .notifications: String(localized: "Notifications"); case .nearbyShare: String(localized: "Nearby Share"); case .continuity: String(localized: "Continuity"); case .fileShelf: String(localized: "File Shelf"); case .notes: String(localized: "Notes");        case .clipboard: String(localized: "Clipboard"); case .emoji: String(localized: "Emoji"); case .mouse: String(localized: "Mouse"); case .monitoring: String(localized: "Monitoring"); case .devActivity: String(localized: "Dev Activity"); case .archives: String(localized: "Archives & DMG"); case .mirror: String(localized: "Mirror"); case .caffeine: String(localized: "Caffeinate"); case .music: String(localized: "Music"); case .weather: String(localized: "Weather");        case .calendar: String(localized: "Calendar"); case .eyeBreak: String(localized: "Eye Break"); case .focusSession: String(localized: "Focus Sessions"); case .appLock: String(localized: "App Lock"); case .intelligence: String(localized: "Blip"); case .sports: String(localized: "Sports"); case .finance: String(localized: "Finance"); case .dockLayouts: String(localized: "Dock"); case .mediaOptimizer: String(localized: "Media Optimizer"); case .about: String(localized: "About")
+        case .overview: String(localized: "Overview"); case .general: String(localized: "General"); case .systemEnhance: String(localized: "System Enhance"); case .apps: String(localized: "Apps"); case .storage: String(localized: "Storage"); case .widgets: String(localized: "Widgets"); case .liveActivities: String(localized: "Live Activities"); case .appActivities: String(localized: "App Activities"); case .fileProgress: String(localized: "File Progress"); case .appearance: String(localized: "Appearance"); case .lockScreen: String(localized: "Lock Screen"); case .bluetoothUnlock: String(localized: "Authentication"); case .shortcuts: String(localized: "Shortcuts"); case .keyboardShortcuts: String(localized: "Keyboard Shortcuts"); case .snapZones: String(localized: "Snap Zones"); case .fractalWindows: String(localized: "Fractal Windows"); case .audio: String(localized: "Audio"); case .battery: String(localized: "Battery"); case .bluetooth: String(localized: "Bluetooth"); case .hud: String(localized: "HUD"); case .gaming: String(localized: "Gaming"); case .notifications: String(localized: "Notifications"); case .nearbyShare: String(localized: "Nearby Share"); case .continuity: String(localized: "Continuity"); case .fileShelf: String(localized: "File Shelf"); case .notes: String(localized: "Notes");        case .clipboard: String(localized: "Clipboard"); case .emoji: String(localized: "Emoji"); case .mouse: String(localized: "Mouse"); case .monitoring: String(localized: "Monitoring"); case .devActivity: String(localized: "Dev Activity"); case .archives: String(localized: "Archives & DMG"); case .mirror: String(localized: "Mirror"); case .caffeine: String(localized: "Caffeinate"); case .music: String(localized: "Music"); case .weather: String(localized: "Weather");        case .calendar: String(localized: "Calendar"); case .eyeBreak: String(localized: "Eye Break"); case .focusSession: String(localized: "Focus Sessions"); case .appLock: String(localized: "App Lock"); case .intelligence: String(localized: "Blip"); case .sports: String(localized: "Sports"); case .finance: String(localized: "Finance"); case .dockLayouts: String(localized: "Dock"); case .mediaOptimizer: String(localized: "Media Optimizer"); case .about: String(localized: "About")
         }
     }
 
     var systemImage: String {
         switch self {
-        case .overview: "sparkles"; case .general: "gear"; case .systemEnhance: "macwindow.on.rectangle"; case .apps: "square.stack.3d.up.fill"; case .storage: "internaldrive.fill"; case .widgets: "square.grid.2x2.fill"; case .liveActivities: "timer"; case .appActivities: "video.bubble.fill"; case .fileProgress: "arrow.down.circle.fill"; case .appearance: "paintpalette"; case .lockScreen: "lock.fill"; case .bluetoothUnlock: "lock.laptopcomputer"; case .shortcuts: "square.grid.3x1.below.line.grid.1x2"; case .keyboardShortcuts: "keyboard"; case .snapZones: "uiwindow.split.2x1"; case .fractalWindows: "square.split.diagonal.2x2.fill"; case .audio: "waveform"; case .battery: "battery.100"; case .bluetooth: "macbook.and.ipad"; case .hud: "macwindow.on.rectangle"; case .notifications: "bell"; case .nearbyShare: "shareplay"; case .continuity: "iphone.gen3.radiowaves.left.and.right"; case .fileShelf: "tray.full.fill"; case .notes: "note.text";        case .clipboard: "list.clipboard"; case .emoji: "face.smiling"; case .mouse: "computermouse.fill"; case .monitoring: "gauge.with.dots.needle.50percent"; case .devActivity: "hammer.circle.fill"; case .archives: "archivebox.fill"; case .mirror: "camera.fill"; case .caffeine: "cup.and.saucer.fill"; case .music: "music.note"; case .weather: "cloud.sun.fill";        case .calendar: "calendar"; case .eyeBreak: "eye.fill"; case .focusSession: "moon.fill"; case .appLock: "lock.shield.fill"; case .intelligence: "sparkle"; case .sports: "sportscourt"; case .finance: "chart.line.uptrend.xyaxis"; case .dockLayouts: "dock.rectangle"; case .mediaOptimizer: "photo"; case .about: "info.circle"
+        case .overview: "sparkles"; case .general: "gear"; case .systemEnhance: "macwindow.on.rectangle"; case .apps: "square.stack.3d.up.fill"; case .storage: "internaldrive.fill"; case .widgets: "square.grid.2x2.fill"; case .liveActivities: "timer"; case .appActivities: "video.bubble.fill"; case .fileProgress: "arrow.down.circle.fill"; case .appearance: "paintpalette"; case .lockScreen: "lock.fill"; case .bluetoothUnlock: "lock.laptopcomputer"; case .shortcuts: "square.grid.3x1.below.line.grid.1x2"; case .keyboardShortcuts: "keyboard"; case .snapZones: "uiwindow.split.2x1"; case .fractalWindows: "square.split.diagonal.2x2.fill"; case .audio: "waveform"; case .battery: "battery.100"; case .bluetooth: "macbook.and.ipad"; case .hud: "macwindow.on.rectangle"; case .gaming: "gamecontroller.fill"; case .notifications: "bell"; case .nearbyShare: "shareplay"; case .continuity: "iphone.gen3.radiowaves.left.and.right"; case .fileShelf: "tray.full.fill"; case .notes: "note.text";        case .clipboard: "list.clipboard"; case .emoji: "face.smiling"; case .mouse: "computermouse.fill"; case .monitoring: "gauge.with.dots.needle.50percent"; case .devActivity: "hammer.circle.fill"; case .archives: "archivebox.fill"; case .mirror: "camera.fill"; case .caffeine: "cup.and.saucer.fill"; case .music: "music.note"; case .weather: "cloud.sun.fill";        case .calendar: "calendar"; case .eyeBreak: "eye.fill"; case .focusSession: "moon.fill"; case .appLock: "lock.shield.fill"; case .intelligence: "sparkle"; case .sports: "sportscourt"; case .finance: "chart.line.uptrend.xyaxis"; case .dockLayouts: "dock.rectangle"; case .mediaOptimizer: "photo"; case .about: "info.circle"
         }
     }
 
     var iconBackgroundColor: Color {
         switch self {
-        case .overview: .purple; case .general: .black; case .systemEnhance: .blue; case .apps: .purple; case .storage: .orange; case .widgets: .gray; case .liveActivities: .cyan; case .appActivities: .green; case .fileProgress: .blue; case .appearance: .indigo; case .lockScreen: .red; case .bluetoothUnlock: .indigo; case .shortcuts: .orange; case .keyboardShortcuts: .purple; case .snapZones: .blue; case .fractalWindows: .orange; case .audio: .red; case .battery: .green; case .bluetooth: .blue; case .hud: .indigo; case .notifications: .red; case .nearbyShare: .blue; case .continuity: .green; case .fileShelf: .orange; case .notes: .yellow;        case .clipboard: .mint; case .emoji: .indigo; case .mouse: .teal; case .monitoring: .green; case .devActivity: .purple; case .archives: .brown; case .mirror: .indigo; case .caffeine: .brown; case .music: .pink; case .weather: .blue;        case .calendar: .red; case .eyeBreak: .teal; case .focusSession: .purple; case .appLock: .red; case .intelligence: .mint; case .sports: .green; case .finance: .green; case .dockLayouts: .cyan; case .mediaOptimizer: .orange; case .about: .blue
+        case .overview: .purple; case .general: .black; case .systemEnhance: .blue; case .apps: .purple; case .storage: .orange; case .widgets: .gray; case .liveActivities: .cyan; case .appActivities: .green; case .fileProgress: .blue; case .appearance: .indigo; case .lockScreen: .red; case .bluetoothUnlock: .indigo; case .shortcuts: .orange; case .keyboardShortcuts: .purple; case .snapZones: .blue; case .fractalWindows: .orange; case .audio: .red; case .battery: .green; case .bluetooth: .blue; case .hud: .indigo; case .gaming: .orange; case .notifications: .red; case .nearbyShare: .blue; case .continuity: .green; case .fileShelf: .orange; case .notes: .yellow;        case .clipboard: .mint; case .emoji: .indigo; case .mouse: .teal; case .monitoring: .green; case .devActivity: .purple; case .archives: .brown; case .mirror: .indigo; case .caffeine: .brown; case .music: .pink; case .weather: .blue;        case .calendar: .red; case .eyeBreak: .teal; case .focusSession: .purple; case .appLock: .red; case .intelligence: .mint; case .sports: .green; case .finance: .green; case .dockLayouts: .cyan; case .mediaOptimizer: .orange; case .about: .blue
         }
     }
 
@@ -4461,6 +4477,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .battery: return [Color(hue: 0.36, saturation: 0.44, brightness: 0.84), Color(hue: 0.36, saturation: 0.58, brightness: 0.58)]
         case .bluetooth: return [.blue, .cyan]
         case .hud: return [.indigo, .cyan]
+        case .gaming: return [Color(hue: 0.07, saturation: 0.58, brightness: 0.94), Color(hue: 0.02, saturation: 0.62, brightness: 0.70)]
         case .notifications: return [.red, .pink]
         case .nearbyShare: return [Color(hue: 0.56, saturation: 0.44, brightness: 0.88), Color(hue: 0.56, saturation: 0.58, brightness: 0.62)]
         case .continuity: return [Color(hue: 0.38, saturation: 0.42, brightness: 0.84), Color(hue: 0.38, saturation: 0.56, brightness: 0.58)]

@@ -1,10 +1,3 @@
-//
-//  FocusNotificationSuppressor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Foundation
 import AppKit
 
@@ -24,7 +17,6 @@ final class FocusNotificationSuppressor {
 
     private static let originalFlagsKey = "FocusNotificationSuppressor.originalFlags"
 
-    // Persisted so a crash or quit mid-session can't leave the user's notification settings stripped for good.
     private var originalFlags: [String: Int] = UserDefaults.standard.dictionary(forKey: originalFlagsKey) as? [String: Int] ?? [:] {
         didSet { UserDefaults.standard.set(originalFlags, forKey: Self.originalFlagsKey) }
     }
@@ -81,8 +73,6 @@ final class FocusNotificationSuppressor {
         reloadNotificationCenter()
         print("[FocusNotificationSuppressor] Restored notification settings")
     }
-
-    // MARK: - ncprefs plumbing
 
     private func readAppsArray() -> [[String: Any]]? {
         guard let apps = CFPreferencesCopyAppValue("apps" as CFString, prefsDomain as CFString) as? [[String: Any]] else {

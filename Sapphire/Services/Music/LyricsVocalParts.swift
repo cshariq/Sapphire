@@ -1,9 +1,3 @@
-//
-//  LyricsVocalParts.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-13
-
 import Foundation
 
 enum LyricsVocalParts {

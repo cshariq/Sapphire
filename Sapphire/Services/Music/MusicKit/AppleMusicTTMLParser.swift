@@ -1,9 +1,3 @@
-//
-//  AppleMusicTTMLParser.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-13
-
 import Foundation
 
 final class AppleMusicTTMLParser: NSObject, XMLParserDelegate {
@@ -40,8 +34,6 @@ final class AppleMusicTTMLParser: NSObject, XMLParserDelegate {
         }
         return total
     }
-
-    // MARK: - Parsing state
 
     private struct Piece {
         var text: String

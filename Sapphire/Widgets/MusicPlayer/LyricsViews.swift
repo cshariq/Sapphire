@@ -1,14 +1,6 @@
-//
-//  LyricsViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import SwiftUI
 import AppKit
 import Combine
-
-// MARK: - Consolidated from LyricsView.swift
 
 struct WordSyncedLyricText: View {
     let lyric: LyricLine
@@ -57,8 +49,6 @@ struct WordSyncedLyricText: View {
         }
     }
 }
-
-// MARK: - Compact Karaoke Ticker (Live Activity bottom bar)
 
 struct KaraokeLyricTicker: View {
     let lyric: LyricLine
@@ -869,9 +859,6 @@ struct LyricsView: View {
     }
 }
 
-// MARK: - Consolidated from LyricsDetachedWindowView.swift
-
-// MARK: - Window Accessor Helper
 struct WindowAccessor: NSViewRepresentable {
     var onChange: (NSWindow) -> Void
 
@@ -894,11 +881,9 @@ struct LyricsDetachedWindowView: View {
 
     var body: some View {
         ZStack {
-            // MARK: - Apple TV Ambient Background (Micro-Blur optimized)
             LyricsDetachedAmbientBackground()
 
             VStack(spacing: 0) {
-                // MARK: - Top Window Controls (Invisible Drag Area)
                 HStack(spacing: 14) {
                     HStack(spacing: 8) {
                         Circle().fill(Color(nsColor: .systemRed)).frame(width: 12, height: 12)
@@ -915,7 +900,6 @@ struct LyricsDetachedWindowView: View {
                 .frame(height: 30)
                 .background(Color.clear)
 
-                // MARK: - Middle Content (Art + Lyrics)
                 HStack(alignment: .center, spacing: 60) {
                     LyricsDetachedLeftPane()
                         .frame(width: 320)
@@ -927,7 +911,6 @@ struct LyricsDetachedWindowView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 40)
 
-                // MARK: - Bottom Player Controls (Scrubber & Buttons)
                 LyricsDetachedBottomBar()
                     .padding(.horizontal, 60)
                     .padding(.bottom, 30)
@@ -994,7 +977,6 @@ private struct LyricsDetachedAmbientBackground: View {
     }
 }
 
-// MARK: - Left Pane (Artwork & Text)
 private struct LyricsDetachedLeftPane: View {
     var musicManager: MusicManager { .shared }
 
@@ -1122,7 +1104,6 @@ private struct SongCreditsFooter: View {
     }
 }
 
-// MARK: - Right Pane (Lyrics)
 private struct LyricsDetachedRightPane: View {
     var musicManager: MusicManager { .shared }
 
@@ -1270,7 +1251,6 @@ private struct LyricsDetachedRightPane: View {
     }
 }
 
-// MARK: - Bottom Pane (Scrubber & Playback)
 private struct LyricsDetachedBottomBar: View {
     var musicManager: MusicManager { .shared }
     @ObservedSettings var settings: SettingsObserver

@@ -1,14 +1,6 @@
-//
-//  SettingsStorage.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-
 import AppKit
 import Combine
 import Foundation
-
-// MARK: - Publish after store
 
 @propertyWrapper
 struct StoredThenPublished<Value> {
@@ -54,8 +46,6 @@ struct StoredThenPublished<Value> {
     }
 }
 
-// MARK: - Payload format
-
 enum SettingsPayloadFormat {
     static let currentSchemaVersion = 2
     static let schemaVersionKey = "settingsSchemaVersion"
@@ -70,6 +60,24 @@ enum SettingsPayloadFormat {
         }
         stamped.append(payload.dropFirst())
         return stamped
+    }
+
+    static let knownSettingsKeys: Set<String> = Set(Mirror(reflecting: Settings()).children.compactMap(\.label))
+
+    static func carryingUnknownEntries(from stored: Data?, into encoded: Data) -> Data {
+        guard let stored,
+              let previous = try? JSONSerialization.jsonObject(with: stored) as? [String: Any] else { return encoded }
+        let unknown = previous.filter { key, _ in
+            key != schemaVersionKey
+                && !knownSettingsKeys.contains(key)
+                && !SettingsPersistence.legacyAPIKeyUserDefaultsKeys.contains(key)
+        }
+        guard !unknown.isEmpty,
+              var current = try? JSONSerialization.jsonObject(with: encoded) as? [String: Any] else { return encoded }
+        for (key, value) in unknown where current[key] == nil {
+            current[key] = value
+        }
+        return (try? JSONSerialization.data(withJSONObject: current, options: [.sortedKeys])) ?? encoded
     }
 
     static func schemaVersion(of payload: Data) -> Int? {
@@ -88,8 +96,6 @@ enum SettingsPayloadFormat {
         return (object[schemaVersionKey] as? NSNumber)?.intValue
     }
 }
-
-// MARK: - Launch policy
 
 struct SettingsLoadAssessment: Equatable {
     var loadedFromPayload: Bool
@@ -122,8 +128,6 @@ struct SettingsLaunchPlan: Equatable {
         )
     }
 }
-
-// MARK: - Raw payload backups
 
 enum SettingsPayloadBackups {
     static let directoryName = "SettingsBackups"
@@ -196,8 +200,6 @@ enum SettingsPayloadBackups {
     }
 }
 
-// MARK: - Dock layout presets file
-
 enum DockLayoutPresetFile {
     static let fileName = "DockLayoutPresets.json"
 
@@ -263,8 +265,6 @@ enum DockLayoutPresetFile {
         return file + payload.filter { !fileIDs.contains($0.id) }
     }
 }
-
-// MARK: - Multiple running copies
 
 enum SettingsWriterElection {
     static func isWriter(

@@ -3,7 +3,6 @@ import Darwin
 import Foundation
 import OSLog
 
-/// Preserves download quarantine when the public archive extractor places its output.
 enum QuarantineAttribute {
     private static let name = "com.apple.quarantine"
     private static let logger = Logger(subsystem: "com.cshariq.sapphire", category: "ArchiveQuarantine")
@@ -35,7 +34,6 @@ enum QuarantineAttribute {
     private static func read(from url: URL) -> Data? {
         url.withUnsafeFileSystemRepresentation { path in
             guard let path else { return nil }
-            // Extraction opens the source target, so inherit that target's quarantine.
             let length = getxattr(path, name, nil, 0, 0, 0)
             guard length >= 0 else {
                 if errno != ENOATTR {
@@ -60,7 +58,6 @@ enum QuarantineAttribute {
         url.withUnsafeFileSystemRepresentation { path in
             guard let path else { return }
             let result = value.withUnsafeBytes { bytes in
-                // A link inside an archive must never change the linked file's attributes.
                 setxattr(path, name, bytes.baseAddress, bytes.count, 0, XATTR_NOFOLLOW)
             }
             if result != 0 {

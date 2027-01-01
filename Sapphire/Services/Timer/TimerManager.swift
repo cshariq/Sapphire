@@ -1,16 +1,7 @@
-//
-//  TimerManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-27
-//
-
 import Foundation
 import Combine
 import AppKit
 import UserNotifications
-
-// MARK: - Main TimerManager Class
 
 enum ActiveTimerType {
     case none, stopwatch, system
@@ -205,8 +196,6 @@ class TimerManager: ObservableObject {
         alarmSound?.stop()
         alarmSound?.loops = false
     }
-
-    // MARK: - Sapphire-Owned Timers
 
     @discardableResult
     func startSapphireTimer(duration: TimeInterval, label: String? = nil) -> String? {
@@ -421,8 +410,6 @@ class TimerManager: ObservableObject {
         activeTimers.removeAll { !validIDs.contains($0.id) }
         selectTimerToDisplay()
     }
-
-    // MARK: - System (Clock app) monitoring
 
     private static let logStreamWrapperScript = """
     stream_pid=$$
@@ -747,8 +734,6 @@ class TimerManager: ObservableObject {
         scheduleNextCompletionTimer()
         updateLogStreamDemand()
     }
-
-    // MARK: - Sapphire Timer Completion
 
     private func checkSapphireTimerCompletion() {
         var didFinishTimer = false

@@ -94,6 +94,10 @@ Sapphire.xcodeproj/xcuserdata/Shariq.xcuserdatad/xcschemes/xcschememanagement.pl
 /SapphireTests/ClipboardPickerPositioningTests.swift
 /SapphireTests/ContinuityStatusProtocolTests.swift
 /SapphireTests/SystemEnhanceWindowFeaturesTests.swift
+/SapphireTests/SystemEnhanceHingeAnimationTests.swift
+/SapphireTests/InputParityLogicTests.swift
+/SapphireTests/ContinuityAdvertisementTests.swift
+/SapphireTests/TimerCoordinatorTests.swift
 Sapphire/Services/FaceID/Models/PassiveLiveness_v4_ANE.mlmodelc/
 *.mlmodelkey
 
@@ -111,6 +115,10 @@ SapphireVM/.build/
 /FractalLab/
 /Sapphire/App Settings/FractalWindowsSettingsView.swift
 /SapphireShare/
+
+# Private: gaming features. Public builds use Sapphire/Stubs/Gaming.swift instead.
+/Sapphire/Services/Gaming/
+/SapphireTests/Gaming/
 
 # Local Claude Code / editor config
 /.claude/

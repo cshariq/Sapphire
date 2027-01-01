@@ -1,10 +1,3 @@
-//
-//  DebugMode.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-20.
-//
-
 import SwiftUI
 
 final class DebugMode: ObservableObject {

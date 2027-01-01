@@ -59,6 +59,83 @@ final class MixerSupportTests: XCTestCase {
         XCTAssertEqual(LookaheadLimiter.softKnee(-10, ceiling: 0.97), -LookaheadLimiter.softKnee(10, ceiling: 0.97))
     }
 
+    func testLimiterHoldsTheMaximumAppBoostWithoutClipping() {
+        let limiter = LookaheadLimiter(sampleRate: 48000, lookaheadSeconds: 0.002)
+        let frames = 48000
+        let gain = PerAppAudioController.maxVolume
+        var buffer = (0..<frames).map { frame -> Float in
+            let time = Float(frame) / 48000
+            return gain * (0.6 * sinf(2 * .pi * 90 * time) + 0.3 * sinf(2 * .pi * 1700 * time))
+        }
+        buffer.withUnsafeMutableBufferPointer { limiter.process($0.baseAddress!, frames: frames, channels: 1) }
+        XCTAssertLessThanOrEqual(buffer.map(abs).max() ?? 0, 1.0)
+        let atCeiling = buffer.filter { abs($0) > limiter.ceiling + 1e-4 }.count
+        XCTAssertEqual(atCeiling, 0, "the limiter should turn the boost down, not lean on the soft clip")
+    }
+
+    // MARK: App volume scale
+
+    private func drivenRMS(gain: Float, drive: Float) -> (rms: Double, peak: Float) {
+        let limiter = LookaheadLimiter(sampleRate: 48000, lookaheadSeconds: 0.002)
+        limiter.drive = drive
+        var sum = 0.0, peak: Float = 0, count = 0
+        for block in 0..<100 {
+            let level: Float = block % 20 < 14 ? gain : 0.02
+            var samples = [Float](repeating: 0, count: 1024)
+            for frame in 0..<512 {
+                let t = Float(block * 512 + frame) / 48000
+                let value = level * 0.6 * (sinf(2 * .pi * 220 * t) + 0.6 * sinf(2 * .pi * 1370 * t))
+                samples[frame * 2] = value
+                samples[frame * 2 + 1] = -value
+            }
+            samples.withUnsafeMutableBufferPointer { limiter.process($0.baseAddress!, frames: 512, channels: 2) }
+            for sample in samples { peak = max(peak, abs(sample)); sum += Double(sample * sample); count += 1 }
+        }
+        return ((sum / Double(count)).squareRoot(), peak)
+    }
+
+    func testDriveIsNeutralUpToTheStandardMaximum() {
+        XCTAssertEqual(LookaheadLimiter.drive(forGain: 0), 1)
+        XCTAssertEqual(LookaheadLimiter.drive(forGain: Float(AppVolumeLimit.standard)), 1)
+        XCTAssertGreaterThan(LookaheadLimiter.drive(forGain: 12), 1)
+    }
+
+    func testDriveKeepsGettingLouderWithoutPassingTheCeiling() {
+        var previous = drivenRMS(gain: 6, drive: 1).rms
+        for gain: Float in [12, 25, 50, 100] {
+            let result = drivenRMS(gain: gain, drive: LookaheadLimiter.drive(forGain: gain))
+            XCTAssertGreaterThan(result.rms, previous)
+            XCTAssertLessThanOrEqual(result.peak, 0.9701)
+            previous = result.rms
+        }
+    }
+
+    func testAppVolumeLimitStaysInRange() {
+        XCTAssertEqual(AppVolumeLimit.clamped(.nan), AppVolumeLimit.standard)
+        XCTAssertEqual(AppVolumeLimit.clamped(1000), AppVolumeLimit.range.upperBound)
+        XCTAssertEqual(AppVolumeLimit.clamped(0), AppVolumeLimit.range.lowerBound)
+        XCTAssertEqual(AppVolumeLimit.rounded(24.8), 25)
+    }
+
+    func testAppVolumeScaleKeepsNormalVolumeOnTheFirstHalf() {
+        for position in stride(from: 0.0, through: 1.0, by: 0.05) {
+            XCTAssertEqual(AppVolumeScale.volume(at: position), position, accuracy: 1e-9)
+        }
+        XCTAssertEqual(AppVolumeScale.volume(at: 2), Double(PerAppAudioController.maxVolume), accuracy: 1e-6)
+        XCTAssertEqual(AppVolumeScale.volume(at: 5), Double(PerAppAudioController.maxVolume), accuracy: 1e-6)
+        XCTAssertEqual(AppVolumeScale.volume(at: -1), 0)
+    }
+
+    func testAppVolumeScaleRoundTripsAndOnlyRises() {
+        var previous = -1.0
+        for position in stride(from: 0.0, through: 2.0, by: 0.01) {
+            let volume = AppVolumeScale.volume(at: position)
+            XCTAssertGreaterThan(volume, previous)
+            XCTAssertEqual(AppVolumeScale.position(of: volume), position, accuracy: 1e-6)
+            previous = volume
+        }
+    }
+
     // MARK: Ramp
 
     func testGainRampIsLinearAcrossTheBuffer() {

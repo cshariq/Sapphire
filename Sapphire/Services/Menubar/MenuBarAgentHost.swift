@@ -1,10 +1,3 @@
-//
-//  MenuBarAgentHost.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 import ApplicationServices
 
@@ -16,8 +9,6 @@ enum MenuBarAgentHost {
     }
 
     nonisolated static var isActive: Bool { agentPID != nil }
-
-    // MARK: - Drawn items
 
     struct DrawnItem: Equatable {
         let ownerPID: pid_t
@@ -71,8 +62,6 @@ enum MenuBarAgentHost {
         }
         return labelled
     }
-
-    // MARK: - Primary action
 
     @MainActor
     static func attachPrimaryAction(to button: NSStatusBarButton, target: AnyObject, action: Selector) -> Bool {

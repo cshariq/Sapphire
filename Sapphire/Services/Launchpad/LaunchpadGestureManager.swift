@@ -1,10 +1,3 @@
-//
-//  LaunchpadGestureManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-16.
-//
-
 import AppKit
 import Combine
 import SwiftUI
@@ -45,9 +38,6 @@ class LaunchpadGestureManager: ObservableObject {
         ) { [weak self, weak window] event in
             guard let self, let window else { return event }
             _ = self.handle(event: event, in: window)
-            // Observation must not consume the event. Search, folder contents,
-            // buttons, and native SwiftUI gestures still need the same mouse
-            // event after Launchpad updates its custom paging/drag state.
             return event
         }
     }

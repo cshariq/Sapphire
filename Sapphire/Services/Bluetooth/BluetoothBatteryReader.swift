@@ -1,16 +1,8 @@
-//
-//  BluetoothBatteryReader.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import Foundation
 @preconcurrency import CoreBluetooth
 import IOBluetooth
 import IOKit
 import OSLog
-
-// MARK: - Concurrency helpers
 
 final class OneShotContinuation<Value: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
@@ -47,8 +39,6 @@ final class SingleFlight<Value: Sendable> {
         return value
     }
 }
-
-// MARK: - Reader
 
 @MainActor
 class BluetoothBatteryReader: NSObject, ObservableObject {
@@ -101,8 +91,6 @@ class BluetoothBatteryReader: NSObject, ObservableObject {
         lastSlowRefresh = Date()
         logger.debug("BluetoothBatteryReader completed with \(results) results")
     }
-
-    // MARK: IORegistry (cheap path)
 
     struct IORegistryBatteryReading: Sendable, Equatable {
         let address: String
@@ -169,8 +157,6 @@ class BluetoothBatteryReader: NSObject, ObservableObject {
     nonisolated static func normalizedAddress(_ address: String) -> String {
         address.replacingOccurrences(of: "-", with: ":").uppercased()
     }
-
-    // MARK: Bluetooth plist
 
     private struct PlistBatteryReading: Sendable {
         let deviceID: String
@@ -240,8 +226,6 @@ class BluetoothBatteryReader: NSObject, ObservableObject {
         }
         return applied
     }
-
-    // MARK: system_profiler (slow fallback)
 
     struct SystemProfilerBattery: Sendable, Equatable {
         let name: String
@@ -332,8 +316,6 @@ class BluetoothBatteryReader: NSObject, ObservableObject {
         return applied
     }
 
-    // MARK: GATT (slow fallback)
-
     private func applyGATTReadings(_ readings: [GATTBatteryReadSession.Reading]) -> Int {
         let now = Date().timeIntervalSince1970
         var applied = 0
@@ -361,8 +343,6 @@ class BluetoothBatteryReader: NSObject, ObservableObject {
         return applied
     }
 }
-
-// MARK: - GATT read session
 
 private final class GATTBatteryReadSession: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate, @unchecked Sendable {
     struct Reading: Sendable {

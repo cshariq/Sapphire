@@ -1,10 +1,3 @@
-//
-//  AudioModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import Foundation
 
 enum AudioEQ {
@@ -79,14 +72,9 @@ enum AudioEQ {
     }
 }
 
-/// How the EQ makes room for its boosts so they can't clip.
 enum EQHeadroomMode: String, CaseIterable, Identifiable {
-    /// A fixed pre-cut equal to the curve's biggest boost. Never moves, so the level never rides.
     case fixed
-    /// The same fixed pre-cut, shared by every app on the device, with the device's own output volume
-    /// raised by that amount so the track plays as loud as it did without the EQ.
     case raiseOutputVolume
-    /// No pre-cut; boosts shrink (and only then the level drops) when a peak would pass full scale.
     case adaptive
 
     static let defaultsKey = "SapphireEQHeadroomMode"

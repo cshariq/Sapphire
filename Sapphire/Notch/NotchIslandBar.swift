@@ -1,10 +1,3 @@
-//
-//  NotchIslandBar.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import SwiftUI
 import AppKit
 
@@ -59,6 +52,7 @@ enum NotchIslandBar {
         case .fileShelf, .fileActionPreview: return .button(.fileShelf)
         case .notesPlayer: return .button(.notes)
         case .clipboardPlayer: return .button(.clipboard)
+        case .terminal: return .button(.terminal)
         case .focusSessionDetailView: return .button(.focusSession)
         case .multiAudio: return .button(.multiAudio)
         case .continuityDetail: return .button(.continuity)
@@ -73,6 +67,7 @@ enum NotchIslandBar {
         case .fileShelf: return .fileShelf
         case .notes: return .notesPlayer
         case .clipboard: return .clipboardPlayer
+        case .terminal: return .terminal
         case .focusSession: return .focusSessionDetailView
         case .multiAudio: return .multiAudio
         case .continuity: return .continuityDetail
@@ -87,6 +82,7 @@ enum NotchIslandBar {
         case .fileShelf: return settings.fileShelfIconEnabled
         case .notes: return settings.notesIconEnabled
         case .clipboard: return settings.clipboardIconEnabled
+        case .terminal: return settings.terminalIconEnabled
         case .intelligence: return settings.intelligenceEnabled
         case .intelligenceLive, .spacer: return false
         case .focusSession: return settings.focusSessionIconEnabled
@@ -100,7 +96,7 @@ enum NotchIslandBar {
 
     private static let dropOrder: [NotchButtonType] = [
         .pin, .caffeine, .battery, .continuity, .settings, .intelligence,
-        .multiAudio, .focusSession, .clipboard, .notes, .fileShelf,
+        .multiAudio, .focusSession, .terminal, .clipboard, .notes, .fileShelf,
     ]
 
     private static func tidySeparators(_ items: [Item]) -> [Item] {
@@ -117,8 +113,6 @@ enum NotchIslandBar {
         return tidy
     }
 }
-
-// MARK: - View
 
 struct NotchIslandBarView: View {
     let items: [NotchIslandBar.Item]
@@ -169,14 +163,14 @@ struct NotchIslandBarView: View {
                 .frame(width: 1, height: 16)
                 .frame(width: NotchIslandBar.separatorWidth)
         case .back:
-            NotchIslandBarButton(systemName: "chevron.left", isSelected: false, help: "Back") {
+            NotchIslandBarButton(systemName: "chevron.left", isSelected: false, help: String(localized: "Back")) {
                 if NotchBackRouter.shared.handleBack() { return }
                 if context.navigationStack.wrappedValue.count > 1 {
                     context.navigationStack.wrappedValue.removeLast()
                 }
             }
         case .home:
-            NotchIslandBarButton(systemName: "house.fill", isSelected: selection == .home, help: "Home") {
+            NotchIslandBarButton(systemName: "house.fill", isSelected: selection == .home, help: String(localized: "Home")) {
                 context.navigationStack.wrappedValue = [.defaultWidgets]
             }
         case .button(let type):
@@ -258,7 +252,7 @@ private struct NotchIslandBarTypeButton: View {
     var body: some View {
         switch type {
         case .settings:
-            NotchIslandBarButton(systemName: "gearshape.fill", isSelected: false, help: "Settings") {
+            NotchIslandBarButton(systemName: "gearshape.fill", isSelected: false, help: String(localized: "Settings")) {
                 (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
             }
         case .intelligence:
@@ -273,7 +267,7 @@ private struct NotchIslandBarTypeButton: View {
                 systemName: caffeineManager.isActive ? "cup.and.heat.waves.fill" : "cup.and.heat.waves",
                 isSelected: false,
                 activeTint: caffeineManager.isActive ? Color.orange : nil,
-                help: caffeineManager.isActive ? "Keep Awake: On" : "Keep Awake"
+                help: caffeineManager.isActive ? String(localized: "Keep Awake: On") : String(localized: "Keep Awake")
             ) {
                 NotchCaffeinateHoldMenu.shared.toggleUnlessHeld(caffeineManager)
             }
@@ -283,7 +277,7 @@ private struct NotchIslandBarTypeButton: View {
                 systemName: context.isPinned.wrappedValue ? "pin.fill" : "pin",
                 isSelected: false,
                 activeTint: context.isPinned.wrappedValue ? Color.white : nil,
-                help: context.isPinned.wrappedValue ? "Unpin" : "Pin Open"
+                help: context.isPinned.wrappedValue ? String(localized: "Unpin") : String(localized: "Pin Open")
             ) {
                 context.isPinned.wrappedValue.toggle()
                 context.onPin(context.isPinned.wrappedValue)
@@ -295,7 +289,7 @@ private struct NotchIslandBarTypeButton: View {
                     .dimmedBatteryCase(batterySymbol != "battery.100percent")
             }
         case .continuity:
-            NotchIslandBarButton(systemName: "iphone", isSelected: isSelected, help: "Phone") {
+            NotchIslandBarButton(systemName: "iphone", isSelected: isSelected, help: String(localized: "Phone")) {
                 open(.continuity)
             }
         default:
@@ -310,6 +304,7 @@ private struct NotchIslandBarTypeButton: View {
         case .fileShelf: return "tray.full.fill"
         case .notes: return "note.text"
         case .clipboard: return "list.clipboard.fill"
+        case .terminal: return "terminal.fill"
         case .focusSession: return "moon.fill"
         case .multiAudio: return "hifispeaker.2.fill"
         default: return "circle"

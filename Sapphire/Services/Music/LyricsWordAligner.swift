@@ -1,9 +1,3 @@
-//
-//  LyricsWordAligner.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import Foundation
 
 struct RecognizedWord: Equatable, Sendable {
@@ -96,8 +90,6 @@ enum LyricsWordAligner {
         )
     }
 
-    // MARK: - Tokens
-
     static func tokenize(_ text: String) -> [String] {
         var tokens: [String] = []
         var current = ""
@@ -143,8 +135,6 @@ enum LyricsWordAligner {
             }
         }
     }
-
-    // MARK: - Matching
 
     private struct Pair {
         let word: Int
@@ -210,8 +200,6 @@ enum LyricsWordAligner {
         }
         return 1 - Double(previous[b.count]) / Double(max(a.count, b.count))
     }
-
-    // MARK: - Timing
 
     private static func assignTimes(
         tokens: [String],

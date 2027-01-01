@@ -1,10 +1,3 @@
-//
-//  MenuBarInteractionManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08
-//
-
 import Cocoa
 import Combine
 import os
@@ -19,13 +12,11 @@ final class MenuBarInteractionManager {
         let showOnScroll: Bool
     }
 
-    // MARK: - Monitors
     private var clickToken: UUID?
     private var hoverProbe: MenuBarHoverProbe?
     private var hoverRevealTimer: Timer?
     private var scrollTapToken: GlobalEventTap.Token?
 
-    // MARK: - State
     public var isMonitoring = false
     private var suspension = MenuBarSuspensionSources()
     private var isSuspended: Bool { suspension.isSuspended }
@@ -111,8 +102,6 @@ final class MenuBarInteractionManager {
         return (NSApp.delegate as? AppDelegate)?.statusBarController?.isZenModeActive != true
     }
 
-    // MARK: - Click Monitoring
-
     private func startClickMonitoring() {
         guard clickToken == nil else { return }
 
@@ -160,8 +149,6 @@ final class MenuBarInteractionManager {
             && abs(location.x - last.location.x) <= 6
             && abs(location.y - last.location.y) <= 6
     }
-
-    // MARK: - Hover Monitoring
 
     private func startHoverMonitoring() {
         guard hoverProbe == nil else { return }
@@ -216,8 +203,6 @@ final class MenuBarInteractionManager {
 
         showHiddenItems()
     }
-
-    // MARK: - Scroll / Swipe Monitoring
 
     private func startScrollMonitoring() {
         guard scrollTapToken == nil else { return }
@@ -286,8 +271,6 @@ final class MenuBarInteractionManager {
             }
         }
     }
-
-    // MARK: - Helpers
 
     private func isLocationInMenuBar(_ loc: CGPoint) -> Bool {
         guard let s = NSScreen.screens.first(where: { NSMouseInRect(loc, $0.frame, false) }) else { return false }

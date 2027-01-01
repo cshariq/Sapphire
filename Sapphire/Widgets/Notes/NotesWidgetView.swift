@@ -1,9 +1,3 @@
-//
-//  NotesWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import SwiftUI
 import AppKit
 
@@ -302,8 +296,6 @@ private struct InNotchNoteEditor: View {
         }
     }
 
-    // The editor holds keyboard focus for as long as it's open, so typing, copy and paste
-    // reach the note whichever field is active, instead of the app that was in front.
     private func takeKeyboardFocus() {
         DispatchQueue.main.async {
             (NSApp.delegate as? AppDelegate)?.makeNotchWindowFocusable(textViewBox.textView?.window)

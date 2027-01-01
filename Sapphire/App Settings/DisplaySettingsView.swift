@@ -1,9 +1,3 @@
-//
-//  DisplaySettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-
 import AppKit
 import SwiftUI
 
@@ -88,8 +82,6 @@ struct DisplaySettingsView: View {
     }
 }
 
-// MARK: - Software dimming
-
 struct SoftwareDimmingRows: View {
     private struct Row: Identifiable, Equatable {
         let id: CGDirectDisplayID
@@ -128,8 +120,6 @@ struct SoftwareDimmingRows: View {
         if newRows != rows { rows = newRows }
     }
 }
-
-// MARK: - Full screen
 
 private struct FullScreenBehaviorEditor: View {
     @Binding var visibility: FullScreenActivityVisibility
@@ -204,8 +194,6 @@ private struct FullScreenSelectedActivitiesCard: View {
         )
     }
 }
-
-// MARK: - Per display
 
 private struct PerDisplaySettingsCard: View {
     @EditingSettings var settings: SettingsEditingSession
@@ -534,8 +522,6 @@ private struct PerDisplaySettingsCard: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 }
-
-// MARK: - Floating island preview
 
 private struct FloatingIslandPreview: View {
     let config: ResolvedNotchConfiguration

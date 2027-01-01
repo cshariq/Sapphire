@@ -1,9 +1,3 @@
-//
-//  PremiumFeatureViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-
 #if !SAPPHIRE_FULL_BUILD
 import SwiftUI
 
@@ -47,6 +41,7 @@ struct ArchivesAndDMGInstallerSettingsView: View { var body: some View { Premium
 struct AppLockSettingsView: View { var body: some View { PremiumUnavailableView(title: String(localized: "App Lock")) } }
 struct DockLayoutsSettingsView: View { var body: some View { PremiumUnavailableView(title: String(localized: "Dock Layouts")) } }
 struct MediaOptimizerSettingsView: View { var body: some View { PremiumUnavailableView(title: String(localized: "Media Optimizer")) } }
+struct GamingSettingsView: View { var body: some View { PremiumUnavailableView(title: String(localized: "Gaming")) } }
 struct FractalWindowsSettingsView: View { var body: some View { PremiumUnavailableView(title: String(localized: "Fractal Windows")) } }
 
 struct SEQuitProtectionRulesView: View {

@@ -12,6 +12,7 @@ import XCTest
 
 final class LifecycleRobustnessTests: XCTestCase {
 
+#if !PUBLIC_BUILD
     // MARK: - Window registry demand
 
     func testWindowRegistryRunsOnlyWithAConsumerAndAccessibility() {
@@ -31,6 +32,7 @@ final class LifecycleRobustnessTests: XCTestCase {
         XCTAssertFalse(demand.release(.windowSwitcher), "releasing an unheld consumer changes nothing")
         XCTAssertFalse(demand.shouldRun(accessibilityGranted: true))
     }
+#endif
 
     // MARK: - System mutation journal
 
@@ -228,6 +230,7 @@ final class LifecycleRobustnessTests: XCTestCase {
         XCTAssertTrue(slots.isEmpty, "cancelled commands don't linger")
     }
 
+#if !PUBLIC_BUILD
     // MARK: - Services registration
 
     func testServicesAreReRegisteredOnlyWhenTheyChange() {
@@ -242,4 +245,5 @@ final class LifecycleRobustnessTests: XCTestCase {
         XCTAssertTrue(ServicesRegistrationFingerprint.needsUpdate(stored: nil, current: a))
         XCTAssertTrue(ServicesRegistrationFingerprint.needsUpdate(stored: a, current: nil))
     }
+#endif
 }

@@ -1,9 +1,3 @@
-//
-//  WidgetLayoutPolicy.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import AppKit
 
 enum WidgetLayoutPolicy {
@@ -67,10 +61,6 @@ enum WidgetLayoutPolicy {
         return total
     }
 
-    // MARK: Optical insets (floating island)
-
-    /// Side padding a widget carries inside its own frame. The island trims it at a row's ends so the card's
-    /// left and right margins match its top and bottom ones.
     static func builtInSidePadding(for widget: WidgetType) -> CGFloat {
         switch widget {
         case .weather, .focusSession, .timer: return 10
@@ -78,8 +68,6 @@ enum WidgetLayoutPolicy {
         }
     }
 
-    /// Empty space a widget usually leaves above and below its content (minimum-height frames, centred content).
-    /// These are measured estimates; widgets not listed are treated as filling their frame.
     static func builtInVerticalSlack(for widget: WidgetType) -> CGFloat {
         switch widget {
         case .battery, .storage, .weather, .timer: return 6
@@ -92,11 +80,8 @@ enum WidgetLayoutPolicy {
         widgets.map(builtInVerticalSlack(for:)).min() ?? 0
     }
 
-    // MARK: Rows (floating island)
-
     static let islandRowWidthLimit: CGFloat = 640
 
-    /// A single-row island keeps to about half the display, so it reads as an island rather than a second menu bar.
     static let islandSingleRowDisplayFraction: CGFloat = 0.55
     static let islandSingleRowMaximumAspect: CGFloat = 7
     static let islandSingleRowBaseHeight: CGFloat = 110
@@ -107,7 +92,6 @@ enum WidgetLayoutPolicy {
         return max(360, width * islandSingleRowDisplayFraction)
     }
 
-    /// Extra vertical padding that keeps a long single row from looking like a thin ribbon.
     static func islandSingleRowExtraPadding(for widgets: [WidgetType], showDividers: Bool) -> CGFloat {
         let width = totalWidth(for: widgets, showDividers: showDividers)
         let wanted = (width / islandSingleRowMaximumAspect - islandSingleRowBaseHeight) / 2
@@ -116,7 +100,6 @@ enum WidgetLayoutPolicy {
     static let rowSpacing: CGFloat = 14
     static let maximumRows = 3
 
-    /// Splits the widgets into rows of similar width, keeping their order. A menu that fits the limit stays one row.
     static func rows(for widgets: [WidgetType], maxRowWidth: CGFloat, showDividers: Bool) -> [[WidgetType]] {
         guard maxRowWidth > 0, widgets.count > 1 else { return widgets.isEmpty ? [] : [widgets] }
         let total = totalWidth(for: widgets, showDividers: showDividers)

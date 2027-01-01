@@ -1,16 +1,7 @@
-//
-//  NowPlayingAdapterIO.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import AppKit
 import Darwin
 import Foundation
 import ImageIO
-
-// MARK: - Stream parsing
 
 final class NowPlayingStreamParser: @unchecked Sendable {
     enum ArtworkUpdate {
@@ -27,7 +18,6 @@ final class NowPlayingStreamParser: @unchecked Sendable {
     struct Event: @unchecked Sendable {
         let metadata: [String: Any]
         let artwork: ArtworkUpdate
-        // "diff": false carries the whole now-playing state; the adapter sends one on every track change.
         let isSnapshot: Bool
     }
 
@@ -99,8 +89,6 @@ final class NowPlayingStreamParser: @unchecked Sendable {
     }
 }
 
-// MARK: - Command channel
-
 final class AdapterCommandChannel: @unchecked Sendable {
     private struct Server {
         let token: UInt64
@@ -141,8 +129,6 @@ final class AdapterCommandChannel: @unchecked Sendable {
             self.closeServer()
         }
     }
-
-    // MARK: Dispatch
 
     private func pump() {
         guard inFlight == nil, let command = pending.dequeue() else { return }
@@ -200,8 +186,6 @@ final class AdapterCommandChannel: @unchecked Sendable {
         idleClose = item
         queue.asyncAfter(deadline: .now() + Self.idleTimeout, execute: item)
     }
-
-    // MARK: Server
 
     private func sendThroughServer(_ command: AdapterCommand) -> UInt64? {
         guard let server = ensureServer() else { return nil }
@@ -287,8 +271,6 @@ final class AdapterCommandChannel: @unchecked Sendable {
         }
         finishInFlight()
     }
-
-    // MARK: One-shot fallback
 
     private func runOneShot(_ command: AdapterCommand, generation: UInt64) -> Bool {
         guard let paths = NativeMediaController.cachedPaths else { return false }

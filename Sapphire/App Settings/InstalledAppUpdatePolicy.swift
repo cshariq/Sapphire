@@ -1,13 +1,4 @@
-//
-//  InstalledAppUpdatePolicy.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import Foundation
-
-// MARK: - Scheduling, announcements, skips
 
 enum InstalledAppUpdatePolicy {
     enum CheckScope: Equatable {
@@ -138,8 +129,6 @@ enum InstalledAppUpdatePolicy {
     }
 }
 
-// MARK: - Persisted check results
-
 struct InstalledAppUpdateCacheRecord: Codable, Equatable {
     enum Kind: String, Codable {
         case upToDate
@@ -212,8 +201,6 @@ struct InstalledAppUpdateCacheRecord: Codable, Equatable {
     }
 }
 
-// MARK: - Batch updates
-
 enum InstalledAppBatchUpdatePlanner {
     enum Route: Equatable {
         case homebrew(token: String, requiresAdministrator: Bool)
@@ -271,8 +258,6 @@ enum InstalledAppBatchUpdatePlanner {
         return plan
     }
 }
-
-// MARK: - Homebrew invocation
 
 enum HomebrewCaskPrivilege {
     static func requiresAdministrator(artifacts: [Any]) -> Bool {

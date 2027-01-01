@@ -1,15 +1,7 @@
-//
-//  OnboardingView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-09.
-//
-
 import SwiftUI
 import AVKit
 import ServiceManagement
 
-// MARK: - Main Onboarding View
 struct OnboardingView: View {
     enum OnboardingStep {
         case welcome, permissions, helperInstallation, privacyPolicy, musicChoice, spotifySetup, batterySetup, corePreferences, lockScreenSetup, subscriptionOverview, finish
@@ -259,6 +251,9 @@ private struct HelperInstallationStepView: View {
     }
 
     private var stepGuidance: String {
+        if helperManager.lastIssue == .recordDamaged {
+            return String(localized: "Resetting the helper didn’t fix it (SAP-H4). Click Instructions to see how to clear macOS’s record of the helper.")
+        }
         switch helperManager.status {
         case .requiresApproval:
             return String(localized: "System Settings should be open. Under Allow in the Background, turn on both Sapphire and Sapphire Helper, then return here.")
@@ -930,7 +925,9 @@ private struct PermissionRowView: View {
             let status = manager.status(for: permission.type)
             switch status {
             case .granted: Image(systemName: "checkmark.circle.fill").font(.title2).foregroundColor(.green)
-            case .denied: Image(systemName: "xmark.circle.fill").font(.title2).foregroundColor(.red)
+            case .denied:
+                Button("Open Settings") { manager.openSettings(for: permission.type) }.buttonStyle(.bordered)
+                Image(systemName: "xmark.circle.fill").font(.title2).foregroundColor(.red)
             case .notRequested:
                 Button(action: { manager.requestPermission(permission.type) }) {
                     Text("Request")

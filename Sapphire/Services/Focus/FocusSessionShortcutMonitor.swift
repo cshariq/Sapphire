@@ -1,10 +1,3 @@
-//
-//  FocusSessionShortcutMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Foundation
 import Carbon.HIToolbox
 import Combine
@@ -45,8 +38,6 @@ final class FocusSessionShortcutMonitor {
         }
     }
 
-    // MARK: - Registration
-
     private func updateRegistration(using settings: RegistrationSettings) {
         let shortcut = settings.shortcut
         let hasValidShortcut = !shortcut.key.isEmpty
@@ -84,8 +75,6 @@ final class FocusSessionShortcutMonitor {
             hotKeyRef = nil
         }
     }
-
-    // MARK: - Event handler
 
     private func installEventHandler() {
         var eventType = EventTypeSpec(

@@ -1,15 +1,8 @@
-//
-//  MusicSpectrum.swift
-//  Sapphire
-//
-
 import Accelerate
 import AVFoundation
 import Combine
 import os
 
-/// The tap lends us its buffers only for the duration of the callback. Keep just
-/// the latest window, skipping a write if the analysis queue is taking a snapshot.
 final class MusicSpectrumAnalyzer {
     private static let size = 2048
     private struct Window {
@@ -63,10 +56,7 @@ final class MusicSpectrumAnalyzer {
         }
     }
 
-    /// Called only on the analysis queue, at display cadence. Decay on missing
-    /// callbacks too, so a stalled player cannot leave the bars frozen at a peak.
     func nextLevels(lowPower: Bool = false) -> [Float] {
-        // Preserve the same decay time when rendering every other frame.
         let release: Float = lowPower ? 1 - 0.64 * 0.64 : 0.36
         let rate = input.withLock { samples -> Double in
             guard samples.hasNewSamples else { return 0 }
@@ -91,7 +81,6 @@ final class MusicSpectrumAnalyzer {
                         energy += mirror
                     }
                 }
-                // Hann-windowed stereo power, scaled so a full-scale sine is 0 dB.
                 let db = 10 * log10f(max(energy * (8.0 / 3.0) / Float(Self.size * Self.size), 1e-10))
                 smooth(bar, target: Self.level(forDecibels: db), release: release)
                 start = end
@@ -103,8 +92,6 @@ final class MusicSpectrumAnalyzer {
     }
 
     static func level(forDecibels db: Float) -> Float {
-        // Reserve full height for 0 dBFS peaks. The curve leaves headroom
-        // for transients even in tracks with a loud, sustained bass line.
         guard db.isFinite else { return 0 }
         let normalized = min(1, max(0, (db + 52) / 52))
         return normalized * normalized
@@ -116,8 +103,6 @@ final class MusicSpectrumAnalyzer {
     }
 
     private func transform() {
-        // Pack L and R into one complex FFT. Summing the energy of opposite
-        // bins cancels the cross terms, preserving even out-of-phase stereo.
         let n = vDSP_Length(Self.size)
         real.withUnsafeMutableBufferPointer { re in
             imaginary.withUnsafeMutableBufferPointer { im in
@@ -131,8 +116,6 @@ final class MusicSpectrumAnalyzer {
     }
 }
 
-/// All visible copies of the current player's waveform share one unmuted tap.
-/// Releasing the last view stops capture, including when playback is paused.
 @MainActor
 final class MusicSpectrum {
     struct Request: Equatable {
@@ -163,7 +146,6 @@ final class MusicSpectrum {
     nonisolated static func framesPerSecond(lowPower: Bool) -> Int { lowPower ? 15 : 30 }
 
     let request: Request
-    // Only the layer views subscribe. No frame data participates in SwiftUI observation.
     let frames = CurrentValueSubject<[Float], Never>([])
     private let worker = Worker()
     private var powerObserver: AnyCancellable?
@@ -180,8 +162,6 @@ final class MusicSpectrum {
             .sink { [weak worker] lowPower in
                 queue.async { [weak worker] in worker?.setLowPower(lowPower) }
             }
-        // Metadata can precede Core Audio registration. Don't open a tap for
-        // transient views that have already left the screen by the deadline.
         queue.asyncAfter(deadline: .now() + .milliseconds(150)) { [weak worker, weak self] in
             worker?.start(request, queue: queue) { [weak self] frame in
                 guard let self, self.frames.value != frame else { return }
@@ -195,7 +175,6 @@ final class MusicSpectrum {
         Self.queue.async { worker.stop() }
     }
 
-    /// Confined to the analysis queue, including cancellation and changes in cadence.
     private final class Worker: @unchecked Sendable {
         private var lowPower = false
         private var stopped = false
@@ -217,7 +196,6 @@ final class MusicSpectrum {
 
             let timer = DispatchSource.makeTimerSource(queue: queue)
             self.timer = timer
-            // Skip stale work instead of queueing frames when the UI is busy.
             let ready = DispatchSemaphore(value: 1)
             timer.setEventHandler { [weak self] in
                 guard let self, !self.stopped, ready.wait(timeout: .now()) == .success else { return }

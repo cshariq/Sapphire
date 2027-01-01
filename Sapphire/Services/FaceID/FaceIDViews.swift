@@ -1,9 +1,3 @@
-//
-//  FaceIDViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import SwiftUI
 import AVFoundation
 
@@ -105,7 +99,6 @@ private final class FaceIDPulseRingView: NSView {
     }
 }
 
-// MARK: - Camera Live View
 struct CameraView: NSViewRepresentable {
     var cameraController: CameraController
 
@@ -129,7 +122,6 @@ struct CameraView: NSViewRepresentable {
     }
 }
 
-// MARK: - FaceID Registration View
 struct FaceIDRegistrationView: View {
     @ObservedObject var cameraController: CameraController
     @Environment(\.presentationMode) var presentationMode
@@ -230,9 +222,9 @@ struct FaceIDRegistrationView: View {
                     } else {
                         VStack(spacing: 16) {
                             HStack(spacing: 10) {
-                                poseIndicator(label: "Front", key: "center")
-                                poseIndicator(label: "Left", key: "left")
-                                poseIndicator(label: "Right", key: "right")
+                                poseIndicator(label: String(localized: "Front"), key: "center")
+                                poseIndicator(label: String(localized: "Left"), key: "left")
+                                poseIndicator(label: String(localized: "Right"), key: "right")
                             }
 
                             Text(instructionText)
@@ -242,10 +234,12 @@ struct FaceIDRegistrationView: View {
                                 .minimumScaleFactor(0.7)
                                 .frame(height: 50)
                                 .transition(.opacity)
+
+                            captureControls
                         }
                     }
                 }
-                .frame(height: 150)
+                .frame(height: 200)
                 Spacer()
             }
             .padding()
@@ -270,6 +264,41 @@ struct FaceIDRegistrationView: View {
         }
     }
 
+    private var captureControls: some View {
+        VStack(spacing: 10) {
+            if cameraController.isManualCapture {
+                Button(action: cameraController.capturePose) {
+                    Text("Capture")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundColor(.black)
+                        .padding(.horizontal, 28)
+                        .frame(height: 32)
+                        .background(Capsule().fill(Color.white))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.defaultAction)
+                .disabled(cameraController.isCapturing)
+                .opacity(cameraController.isCapturing ? 0.5 : 1)
+            }
+
+            Button(action: { cameraController.setManualCapture(!cameraController.isManualCapture) }) {
+                Text(cameraController.isManualCapture ? "Use Automatic Capture" : "Capture Manually")
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.75))
+                    .padding(.horizontal, 14)
+                    .frame(height: 26)
+                    .background(Capsule().fill(Color.white.opacity(0.12)))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(cameraController.isCapturing)
+        }
+        .frame(height: 68, alignment: .top)
+        .opacity(cameraController.appState == .registering(.scanning) ? 1 : 0)
+        .disabled(cameraController.appState != .registering(.scanning))
+    }
+
     @ViewBuilder
     private func poseIndicator(label: String, key: String) -> some View {
         let captured = cameraController.registrationPoseCaptured.contains(key)
@@ -284,7 +313,6 @@ struct FaceIDRegistrationView: View {
     }
 }
 
-// MARK: - FaceID Unlock View Animation
 struct FaceIDUnlockView: View {
     @State private var isUnlocked = false
 

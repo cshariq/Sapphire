@@ -1,9 +1,3 @@
-//
-//  FirebaseBootstrap.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import FirebaseAppCheck
 import FirebaseCore
 import FirebaseFirestore

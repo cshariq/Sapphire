@@ -1,9 +1,3 @@
-//
-//  MenuBarHoverProbe.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import AppKit
 
 @MainActor
@@ -44,8 +38,6 @@ final class MenuBarHoverProbe {
         teardownWindows()
         onHoverChange = nil
     }
-
-    // MARK: - Windows
 
     private var builtRects: [CGRect] = []
 
@@ -115,8 +107,6 @@ final class MenuBarHoverProbe {
         )
     }
 
-    // MARK: - Crossings
-
     private func handleCrossing(for tracker: HoverTrackingView) {
         guard exitPoll == nil else { return }
         let wasHovering = isHovering
@@ -132,8 +122,6 @@ final class MenuBarHoverProbe {
         guard wasHovering != isHovering else { return }
         onHoverChange?(isHovering)
     }
-
-    // MARK: - Exit polling
 
     private func startExitPoll() {
         guard exitPoll == nil else { return }

@@ -1,10 +1,3 @@
-//
-//  AudioOutputSwitcher.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import AppKit
 import Combine
 import CoreAudio
@@ -77,8 +70,6 @@ final class AudioOutputSwitcher: ObservableObject {
         updateHeadphoneMonitoring()
     }
 
-    // MARK: - Device snapshots
-
     func devicesDidChange(_ snapshot: MixerDeviceSnapshot) {
         lastSnapshot = snapshot
         guard lowerVolumeOnHeadphoneDisconnect else { return }
@@ -93,8 +84,6 @@ final class AudioOutputSwitcher: ObservableObject {
             monitor.stop()
         }
     }
-
-    // MARK: - Actions
 
     func cycleOutput() {
         let audio = MultiAudioManager.shared
@@ -113,8 +102,6 @@ final class AudioOutputSwitcher: ObservableObject {
     func toggleMicrophoneMute() {
         MicrophoneUsageManager.shared.toggleMute()
     }
-
-    // MARK: - Hotkeys
 
     private func updateHotkeys() {
         var triggers: [AudioHotkeyTable.Trigger: AudioHotkeyTable.Action] = [:]
@@ -170,8 +157,6 @@ final class AudioOutputSwitcher: ObservableObject {
     }
 }
 
-// MARK: - Hotkey table
-
 final class AudioHotkeyTable: @unchecked Sendable {
     enum Action: Sendable { case cycleOutput, toggleMicMute }
 
@@ -207,8 +192,6 @@ final class AudioHotkeyTable: @unchecked Sendable {
         return result
     }
 }
-
-// MARK: - Headphone disconnect
 
 private final class HeadphoneDisconnectMonitor: @unchecked Sendable {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Sapphire", category: "HeadphoneDisconnect")
@@ -312,8 +295,6 @@ private final class HeadphoneDisconnectMonitor: @unchecked Sendable {
         AudioObjectRemovePropertyListenerBlock(listener.deviceID, &address, queue, listener.block)
         dataSourceListener = nil
     }
-
-    // MARK: HAL reads
 
     private static func outputState(deviceID: AudioDeviceID, uid: String) -> HeadphoneDisconnectPolicy.OutputState {
         let name = CoreAudioDevices.name(of: deviceID) ?? ""

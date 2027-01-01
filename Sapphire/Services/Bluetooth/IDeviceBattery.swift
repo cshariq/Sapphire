@@ -1,10 +1,3 @@
-//
-//  IDeviceBattery.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2024/2/6.
-//
-
 import Foundation
 
 final class IDeviceBattery {

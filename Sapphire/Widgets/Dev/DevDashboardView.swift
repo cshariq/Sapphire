@@ -1,10 +1,3 @@
-//
-//  DevDashboardView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import SwiftUI
 
@@ -79,8 +72,6 @@ struct DevDashboardView: View {
         return tab.title
     }
 
-    // MARK: - Activity
-
     private var selectedTask: DevTask? {
         if let selectedTaskID, let task = monitor.tasks.first(where: { $0.id == selectedTaskID }) { return task }
         return monitor.tasks.first
@@ -138,8 +129,6 @@ struct DevDashboardView: View {
     }
 }
 
-// MARK: - Task list
-
 private struct DevTaskListRow: View {
     let task: DevTask
     let isSelected: Bool
@@ -169,8 +158,6 @@ private struct DevTaskListRow: View {
         )
     }
 }
-
-// MARK: - Task detail
 
 private enum DevDetailSection: String, CaseIterable, Hashable {
     case conversation, output, processes
@@ -211,8 +198,6 @@ struct DevTaskDetailPane: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: task.id) { await model.track(task) }
     }
-
-    // MARK: Header
 
     private var header: some View {
         HStack(spacing: 8) {
@@ -277,8 +262,6 @@ struct DevTaskDetailPane: View {
         .frame(height: 20)
     }
 
-    // MARK: Content
-
     @ViewBuilder
     private var content: some View {
         if model.detail == nil {
@@ -334,8 +317,6 @@ struct DevTaskDetailPane: View {
         }
         return String(localized: "\(host.name) doesn't let other apps read its tabs. Send input below or open it to see the output.")
     }
-
-    // MARK: Footer
 
     private var footer: some View {
         HStack(spacing: 6) {
@@ -421,8 +402,6 @@ struct DevTaskDetailPane: View {
     }
 }
 
-// MARK: - Transcript
-
 private struct DevTranscriptView: View {
     let messages: [DevAgentMessage]
     let tint: Color
@@ -484,8 +463,6 @@ private struct DevTranscriptView: View {
     }
 }
 
-// MARK: - Processes & output
-
 private struct DevProcessList: View {
     let processes: [DevProcessSnapshot]
 
@@ -539,8 +516,6 @@ struct DevMonospaceLog: View {
         }
     }
 }
-
-// MARK: - Usage
 
 private struct DevUsageGrid: View {
     @ObservedObject private var usage = DevUsageMonitor.shared
@@ -664,8 +639,6 @@ private struct DevSparkBars: View {
         .help("Last 7 days")
     }
 }
-
-// MARK: - Terminal
 
 private struct DevTerminalPanel: View {
     @ObservedObject private var runner = DevCommandRunner.shared
@@ -877,8 +850,6 @@ private struct DevRunChip: View {
         .background(Capsule().fill(Color.white.opacity(isSelected ? 0.15 : 0.06)))
     }
 }
-
-// MARK: - Shared pieces
 
 struct DevToolGlyph: View {
     let tool: DevTool

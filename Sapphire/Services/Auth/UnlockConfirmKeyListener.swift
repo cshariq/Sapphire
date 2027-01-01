@@ -1,39 +1,20 @@
-//
-//  UnlockConfirmKeyListener.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-11-13
-//
-
 import Carbon.HIToolbox
 import CoreGraphics
 import Foundation
 import IOKit.hid
 
-/// Reports a key press on the lock screen, used to confirm a Face ID match.
-///
-/// The lock screen's password field turns on Secure Event Input, which hides almost every key from
-/// other apps: event taps and `NSEvent` monitors get nothing, IOHIDManager gets only stray releases,
-/// and the window server's key-state table masks every key except Return and keypad Enter. What
-/// still moves for any key is the window server's "seconds since last key down", but only in
-/// ~0.5 s steps and without saying which key. So:
-/// - Return / keypad Enter confirm on release, read from the key-state table.
-/// - Any other key (Space, a letter) confirms when the last-key-down time resets, about 0.5 s late.
-/// Both need Input Monitoring. The press itself reaches the login window first; the unlock clears
-/// whatever it typed into the password field.
 final class UnlockConfirmKeyListener {
     private static let returnKeyCodes: [CGKeyCode] = [
         CGKeyCode(kVK_Return),
         CGKeyCode(kVK_ANSI_KeypadEnter),
     ]
-    /// Fast enough to catch a quick Return tap (a press is held ~60 ms or more); runs only during the short confirm window.
     private static let pollInterval: DispatchTimeInterval = .milliseconds(8)
 
-    private let onConfirm: () -> Void
+    private let onConfirm: (_ isReturn: Bool) -> Void
+    private let accept: FaceIDConfirmKey
+    private var lastReturnSeen: CFAbsoluteTime = 0
     private var pollTimer: DispatchSourceTimer?
     private var hasFired = false
-    /// Return keys seen down. Keys already held when listening starts go in `heldAtStart` and are
-    /// ignored until released, so a held key can't confirm a match that came later.
     private var returnDown = Set<CGKeyCode>()
     private var heldAtStart = Set<CGKeyCode>()
     private var lastKeyDownAge: CFTimeInterval = 0
@@ -42,19 +23,18 @@ final class UnlockConfirmKeyListener {
         IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
     }
 
-    /// Shows the Input Monitoring prompt the first time; afterwards returns the current answer.
     @discardableResult
     static func requestPermission() -> Bool {
         IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
     }
 
-    init(onConfirm: @escaping () -> Void) {
+    init(accept: FaceIDConfirmKey = .either, onConfirm: @escaping (_ isReturn: Bool) -> Void) {
+        self.accept = accept
         self.onConfirm = onConfirm
     }
 
     deinit { stop() }
 
-    /// Starts polling on the main queue. Returns false without Input Monitoring.
     @discardableResult
     func start() -> Bool {
         guard pollTimer == nil else { return true }
@@ -86,25 +66,26 @@ final class UnlockConfirmKeyListener {
     private func poll() {
         guard !hasFired else { return }
 
+        let now = CFAbsoluteTimeGetCurrent()
         for key in Self.returnKeyCodes {
             if CGEventSource.keyState(.hidSystemState, key: key) {
+                lastReturnSeen = now
                 if !heldAtStart.contains(key) { returnDown.insert(key) }
             } else {
                 heldAtStart.remove(key)
-                if returnDown.remove(key) != nil { return fire() }
+                if returnDown.remove(key) != nil, accept.acceptsReturn { return fire(isReturn: true) }
             }
         }
 
-        // The age only grows between presses, so any drop means a new key went down.
         let age = Self.keyDownAge()
         defer { lastKeyDownAge = age }
-        if age < lastKeyDownAge { fire() }
+        if age < lastKeyDownAge, accept.acceptsSpace, now - lastReturnSeen > 0.7 { fire(isReturn: false) }
     }
 
-    private func fire() {
+    private func fire(isReturn: Bool) {
         guard !hasFired else { return }
         hasFired = true
         stop()
-        onConfirm()
+        onConfirm(isReturn)
     }
 }

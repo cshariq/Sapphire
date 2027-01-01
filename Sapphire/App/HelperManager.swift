@@ -1,10 +1,3 @@
-//
-//  HelperManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08.
-//
-
 import Foundation
 import ServiceManagement
 import AppKit
@@ -14,10 +7,19 @@ import OSLog
 private let helperLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Sapphire", category: "HelperManager")
 private let sapphireHelperPlistName = "com.shariq.sapphireHelper.plist"
 
-// MARK: - Error codes
+enum HelperLaunchReport {
+    static let resetCommand = "sfltool resetbtm"
+
+    static func showsUnusableRecord(_ report: String) -> Bool {
+        let lines = report.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+        let isRunning = lines.contains { $0.hasPrefix("pid = ") }
+        return !isRunning && lines.contains { $0.hasPrefix("last exit code = 78") }
+    }
+}
 
 enum HelperIssue: Equatable {
     case spawnFailed
+    case recordDamaged
     case needsApproval
     case notFound
 
@@ -26,6 +28,7 @@ enum HelperIssue: Equatable {
         case .spawnFailed: return "SAP-H1"
         case .needsApproval: return "SAP-H2"
         case .notFound: return "SAP-H3"
+        case .recordDamaged: return "SAP-H4"
         }
     }
 
@@ -34,6 +37,7 @@ enum HelperIssue: Equatable {
         case .spawnFailed: return String(localized: "Helper cannot start")
         case .needsApproval: return String(localized: "Login Items approval required")
         case .notFound: return String(localized: "Helper registration missing")
+        case .recordDamaged: return String(localized: "Helper record is damaged")
         }
     }
 
@@ -45,6 +49,8 @@ enum HelperIssue: Equatable {
             return String(localized: "Turn on Sapphire and Sapphire Helper in Login Items.")
         case .notFound:
             return String(localized: "macOS lost the helper (status 3). Reset the helper; Sapphire will relaunch if it stays stuck.")
+        case .recordDamaged:
+            return String(localized: "Resetting the helper didn’t fix it. Clear macOS’s record of the helper with a Terminal command.")
         }
     }
 
@@ -84,6 +90,20 @@ enum HelperIssue: Equatable {
 
             Click “Reset Helper” below. Sapphire will unregister the helper and register it again, then relaunch if the helper is still having issues.
             """)
+        case .recordDamaged:
+            return String(localized: """
+            Error code: SAP-H4
+
+            macOS has a damaged record of the helper, so “Reset Helper” can’t fix this on its own.
+
+            To clear the record:
+            1. Click “Copy Command” below. Open Terminal, paste the command and press Return. Enter your password if macOS asks.
+            2. Go to Sapphire Settings → Battery and click “Reset Helper”.
+            3. In System Settings → General → Login Items, turn on Sapphire under Allow in the Background.
+            4. If the helper still isn’t running, click “Reset Helper” once more.
+
+            This resets background permissions for every app on your Mac, so other apps may ask for approval again. If these steps don’t work, restart your Mac and repeat step 2.
+            """)
         }
     }
 }
@@ -120,7 +140,13 @@ struct HelperStatusBanner: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 8) {
-                if let issue = helperManager.lastIssue {
+                if helperManager.lastIssue == .recordDamaged {
+                    Button("Instructions") {
+                        HelperAlertPresenter.present(.recordDamaged)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                } else if let issue = helperManager.lastIssue {
                     Button("Instructions") {
                         HelperAlertPresenter.present(issue)
                     }
@@ -128,7 +154,13 @@ struct HelperStatusBanner: View {
                 }
 
                 if !helperManager.isRunning {
-                    if helperManager.status == .enabled {
+                    if helperManager.lastIssue == .recordDamaged {
+                        Button(helperManager.isResettingHelper ? "Resetting…" : "Reset Helper") {
+                            helperManager.resetOwnBackgroundActivity()
+                        }
+                        .disabled(helperManager.isResettingHelper)
+                        .buttonStyle(.bordered)
+                    } else if helperManager.status == .enabled {
                         Button(helperManager.isResettingHelper ? "Resetting…" : "Reset Helper") {
                             helperManager.resetOwnBackgroundActivity()
                         }
@@ -179,6 +211,7 @@ class HelperManager: ObservableObject {
 
     private var isRegistering = false
     private var healthCheckInFlight = false
+    private var recordIsDamaged = false
     private var connectionObservers: [NSObjectProtocol] = []
     private var lastHealthCheck = Date.distantPast
     private let healthCheckMinimumInterval: TimeInterval = 5
@@ -208,7 +241,7 @@ class HelperManager: ObservableObject {
     var bannerSymbol: String {
         if isRunning { return "checkmark.circle.fill" }
         switch lastIssue {
-        case .spawnFailed: return "exclamationmark.octagon.fill"
+        case .spawnFailed, .recordDamaged: return "exclamationmark.octagon.fill"
         case .needsApproval: return "exclamationmark.triangle.fill"
         case .notFound: return "arrow.triangle.2.circlepath.circle.fill"
         case nil: return "xmark.circle.fill"
@@ -218,7 +251,7 @@ class HelperManager: ObservableObject {
     var bannerColor: Color {
         if isRunning { return .green }
         switch lastIssue {
-        case .spawnFailed: return .red
+        case .spawnFailed, .recordDamaged: return .red
         case .needsApproval: return .yellow
         case .notFound: return .orange
         case nil: return .red
@@ -264,6 +297,11 @@ class HelperManager: ObservableObject {
         consecutiveMissedPings = 0
         isRunning = true
         refreshIssue()
+    }
+
+    nonisolated static func copyResetCommand(to pasteboard: NSPasteboard = .general) {
+        pasteboard.clearContents()
+        pasteboard.setString(HelperLaunchReport.resetCommand, forType: .string)
     }
 
     nonisolated static func relaunchApp() {
@@ -342,19 +380,48 @@ class HelperManager: ObservableObject {
     }
 
     nonisolated private static func unregisterDaemon() async -> String? {
-        await Task.detached(priority: .utility) {
-            let service = SMAppService.daemon(plistName: sapphireHelperPlistName)
-            do {
-                try service.unregister()
+        await Task.detached(priority: .utility) { unregisterDaemonNow() }.value
+    }
+
+    @discardableResult
+    nonisolated static func unregisterDaemonNow() -> String? {
+        let service = SMAppService.daemon(plistName: sapphireHelperPlistName)
+        do {
+            try service.unregister()
+            return nil
+        } catch {
+            let status = service.status
+            if status == .notRegistered || status == .notFound {
                 return nil
-            } catch {
-                let status = service.status
-                if status == .notRegistered || status == .notFound {
-                    return nil
-                }
-                return error.localizedDescription
             }
+            return error.localizedDescription
+        }
+    }
+
+    nonisolated private static func launchReport() async -> String {
+        await Task.detached(priority: .utility) {
+            let process = Process()
+            let output = Pipe()
+            process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
+            process.arguments = ["print", "system/com.shariq.sapphireHelper"]
+            process.standardOutput = output
+            process.standardError = FileHandle.nullDevice
+            do {
+                try process.run()
+            } catch {
+                return ""
+            }
+            let data = output.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return String(decoding: data, as: UTF8.self)
         }.value
+    }
+
+    private func checkForDamagedRecord() async {
+        guard status == .enabled, !isRunning else { return }
+        recordIsDamaged = HelperLaunchReport.showsUnusableRecord(await Self.launchReport())
+        helperLogger.info("[HelperManager] Helper still down after reinstall, damaged record=\(self.recordIsDamaged)")
+        refreshIssue()
     }
 
     func checkIfRunning(force: Bool = false) {
@@ -473,11 +540,21 @@ class HelperManager: ObservableObject {
 
         try? await Task.sleep(for: .milliseconds(800))
         _ = await submitRegistration()
-        _ = await refreshStatus()
-        refreshIssue()
+        let newStatus = await refreshStatus()
+
+        if newStatus == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+            return
+        }
 
         if await pingUntilRunning() {
             helperLogger.info("[HelperManager] Helper recovered after SMAppService reset")
+            return
+        }
+
+        await checkForDamagedRecord()
+        if recordIsDamaged {
+            presentIssue(.recordDamaged, force: true)
             return
         }
 
@@ -503,6 +580,7 @@ class HelperManager: ObservableObject {
 
         helperLogger.info("[HelperManager] register() status=\(String(describing: self.status)), bundle=\(Bundle.main.bundlePath, privacy: .public), forceReinstall=\(forceReinstall)")
 
+        var didReinstall = forceReinstall
         if forceReinstall {
             _ = await reinstallHelper()
         } else {
@@ -534,11 +612,15 @@ class HelperManager: ObservableObject {
             }
             helperLogger.info("[HelperManager] Running helper is an old build; reinstalling")
             _ = await reinstallHelper()
+            didReinstall = true
             if await pingUntilRunning(), await helperProtocolVersionMatches() {
                 return true
             }
         }
 
+        if didReinstall {
+            await checkForDamagedRecord()
+        }
         refreshIssue()
         if presentsUI, let issue = lastIssue {
             presentIssue(issue, force: userInitiated || issue == .notFound)
@@ -606,6 +688,9 @@ class HelperManager: ObservableObject {
     }
 
     private func refreshIssue() {
+        if isRunning || status != .enabled {
+            recordIsDamaged = false
+        }
         if isRunning {
             lastIssue = nil
             return
@@ -616,7 +701,7 @@ class HelperManager: ObservableObject {
         case .requiresApproval:
             lastIssue = .needsApproval
         case .enabled:
-            lastIssue = .spawnFailed
+            lastIssue = recordIsDamaged ? .recordDamaged : .spawnFailed
         case .notRegistered:
             lastIssue = nil
         @unknown default:
@@ -634,11 +719,11 @@ class HelperManager: ObservableObject {
 extension SMAppService.Status: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .notRegistered: return "Not Registered"
-        case .enabled: return "Enabled"
-        case .requiresApproval: return "Requires Approval"
-        case .notFound: return "Not Found"
-        @unknown default: return "Unknown"
+        case .notRegistered: return String(localized: "Not Registered")
+        case .enabled: return String(localized: "Enabled")
+        case .requiresApproval: return String(localized: "Requires Approval")
+        case .notFound: return String(localized: "Not Found")
+        @unknown default: return String(localized: "Unknown")
         }
     }
 }

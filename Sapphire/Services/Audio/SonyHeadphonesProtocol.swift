@@ -1,9 +1,3 @@
-//
-//  SonyHeadphonesProtocol.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-20
-
 import Foundation
 
 enum SonyMdrDataType: UInt8 {

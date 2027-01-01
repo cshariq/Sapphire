@@ -1,10 +1,3 @@
-//
-//  MenuBarSearchPanel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-//
-
 @preconcurrency import ApplicationServices
 import AppKit
 import SwiftUI
@@ -68,8 +61,6 @@ final class MenuBarSearchPanelController: ObservableObject {
         UserDefaults.standard.set(recentKeys, forKey: Self.recentsKey)
     }
 
-    // MARK: - Presentation
-
     func toggle() {
         isVisible ? close() : open()
     }
@@ -131,8 +122,6 @@ final class MenuBarSearchPanelController: ObservableObject {
         }
     }
 
-    // MARK: - Keyboard
-
     func moveSelection(by delta: Int) {
         let count = filteredEntries.count
         guard count > 0 else { return }
@@ -164,8 +153,6 @@ final class MenuBarSearchPanelController: ObservableObject {
             press()
         }
     }
-
-    // MARK: - Panel
 
     private func ensurePanel() {
         guard panel == nil else { return }
@@ -209,8 +196,6 @@ final class MenuBarSearchPanelController: ObservableObject {
         }
     }
 }
-
-// MARK: - View
 
 private struct MenuBarSearchView: View {
     @ObservedObject var controller: MenuBarSearchPanelController

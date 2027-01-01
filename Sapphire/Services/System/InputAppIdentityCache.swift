@@ -1,17 +1,5 @@
-//
-//  InputAppIdentityCache.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import AppKit
 
-/// pid → app identity and the frontmost pid, readable from any thread without
-/// LaunchServices. Event-tap handlers used `NSWorkspace.frontmostApplication` and
-/// `NSRunningApplication` getters per event; after any activation those are a
-/// synchronous LaunchServices XPC each (see nsrunningapplication-ls-fetch).
-/// Identities are captured once, from the workspace notifications' own instances.
 final class InputAppIdentityCache: @unchecked Sendable {
     static let shared = InputAppIdentityCache()
 
@@ -27,17 +15,12 @@ final class InputAppIdentityCache: @unchecked Sendable {
     private var observers: [NSObjectProtocol] = []
     private var isStarted = false
 
-    /// The instance from the latest activation notification. Its LaunchServices-backed
-    /// properties are already fetched, so reads are free; `NSWorkspace.frontmostApplication`
-    /// returns a fresh instance whose first `bundleIdentifier`/`processIdentifier` read is
-    /// another LaunchServices round trip (~2 ms each in this process).
     @MainActor private var activatedApplication: NSRunningApplication?
 
     let ownPID = getpid()
 
     private init() {}
 
-    /// Idempotent, callable from any thread. Seeds from the running apps off main.
     func start() {
         guard Thread.isMainThread else {
             DispatchQueue.main.async { self.start() }
@@ -90,8 +73,6 @@ final class InputAppIdentityCache: @unchecked Sendable {
         }
     }
 
-    // MARK: - Reads (any thread)
-
     var frontmost: (pid: pid_t, identity: Identity?) {
         lock.lock()
         defer { lock.unlock() }
@@ -102,17 +83,11 @@ final class InputAppIdentityCache: @unchecked Sendable {
         frontmost.identity?.bundleID
     }
 
-    /// Main-thread stand-in for `NSWorkspace.shared.frontmostApplication` that reuses the
-    /// activation notification's instance. Synchronous observers of the same activation
-    /// notification may run before this cache records it, so they should read the
-    /// notification's own instance instead.
     @MainActor
     var frontmostApplication: NSRunningApplication? {
         activatedApplication ?? NSWorkspace.shared.frontmostApplication
     }
 
-    /// The bundle ID for `pid`, or nil if unknown yet. A miss schedules a one-off
-    /// lookup on main, so the next event for that app resolves.
     func bundleID(forPID pid: pid_t) -> String? {
         guard pid > 0 else { return nil }
         lock.lock()
@@ -137,8 +112,6 @@ final class InputAppIdentityCache: @unchecked Sendable {
         }
         return nil
     }
-
-    // MARK: - Updates (main)
 
     @MainActor
     private func record(_ app: NSRunningApplication, activated: Bool) {

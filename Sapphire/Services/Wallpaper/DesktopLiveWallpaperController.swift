@@ -1,10 +1,3 @@
-//
-//  DesktopLiveWallpaperController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15.
-//
-
 import AppKit
 
 @MainActor
@@ -80,8 +73,6 @@ final class DesktopLiveWallpaperController {
         tearDownWindows()
         stopObservingScreens()
     }
-
-    // MARK: - Windows
 
     private func reconcileWindows() {
         guard media != nil else { return }
@@ -185,8 +176,6 @@ final class DesktopLiveWallpaperController {
         }
     }
 
-    // MARK: - Coverage
-
     private func startCoverageMonitoring() {
         guard coverageChangeToken == nil else { return }
         coverageChangeToken = SystemWindowChangeMonitor.shared.subscribe { [weak self] in
@@ -266,8 +255,6 @@ final class DesktopLiveWallpaperController {
             stopObservingScreens()
         }
     }
-
-    // MARK: - Screens
 
     private func startObservingScreens() {
         guard screenObserver == nil else { return }

@@ -1,10 +1,3 @@
-//
-//  KeyboardShortcutManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-11.
-//
-
 import AppKit
 import Combine
 import Carbon.HIToolbox
@@ -19,6 +12,8 @@ class KeyboardShortcutManager {
         var dockLayoutsEnabled: Bool
         var dockLayoutsPresets: [DockLayout]
         var disabledShortcutIDs: Set<String>
+        var terminalIconEnabled: Bool
+        var terminalShortcut: KeyboardShortcut
 
         init(_ settings: Settings) {
             planes = settings.planes
@@ -26,6 +21,8 @@ class KeyboardShortcutManager {
             dockLayoutsEnabled = settings.dockLayoutsEnabled
             dockLayoutsPresets = settings.dockLayoutsPresets
             disabledShortcutIDs = settings.disabledShortcutIDs
+            terminalIconEnabled = settings.terminalIconEnabled
+            terminalShortcut = settings.terminalShortcut
         }
 
         func isEnabled(_ identifier: String) -> Bool {

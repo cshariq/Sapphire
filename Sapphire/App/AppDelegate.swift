@@ -1,10 +1,3 @@
-//
-//  AppDelegate.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04
-//
-
 import Cocoa
 import SwiftUI
 import Combine
@@ -13,6 +6,7 @@ import NearbyShare
 import ApplicationServices
 import IOBluetooth
 import ServiceManagement
+import IOKit.pwr_mgt
 import Network
 import os.log
 
@@ -29,8 +23,18 @@ final class LockScreenState: ObservableObject {
     @Published var isFaceIDEnabled: Bool = false
     @Published var isBluetoothUnlockEnabled: Bool = false
     @Published var faceIDRequiresPassword: Bool = false
-    /// Face ID matched; the lock opens on a key press (Face ID ▸ Confirm with a Key).
     @Published var faceIDAwaitingConfirmation: Bool = false
+    @Published var isFaceIDRecognized: Bool = false
+    @Published var faceIDMissCount: Int = 0
+
+    var faceUnlockPhase: FaceUnlockPhase {
+        if isUnlocked { return .unlocked }
+        if isFaceIDRecognized { return .recognized }
+        if faceIDAwaitingConfirmation { return .awaitingKey }
+        guard isFaceIDEnabled else { return .hidden }
+        if faceIDRequiresPassword { return .rejected }
+        return isAuthenticating ? .scanning : .hidden
+    }
 }
 
 final class DynamicFocusWindow: NSPanel, NSWindowDelegate {
@@ -164,12 +168,9 @@ final class DynamicFocusWindow: NSPanel, NSWindowDelegate {
 
     private var contentPressDragChangeCount: Int?
 
-    /// A left press that landed on the notch is still down and hasn't become a drag-and-drop
-    /// session, so a slider dragged past the panel's edge keeps it open.
     var isHoldingContentPress: Bool {
         guard let changeCount = contentPressDragChangeCount else { return false }
         guard NSEvent.pressedMouseButtons & 1 != 0 else {
-            // The release went somewhere else (a drag session ate it).
             contentPressDragChangeCount = nil
             return false
         }
@@ -380,6 +381,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     private lazy var lockScreenState = LockScreenState()
+    private lazy var faceUnlockExpansion = FaceUnlockExpansion { [weak self] expanded in
+        guard let self else { return }
+        self.liveActivityManager.setLockScreenShowsFace(expanded && self.settingsModel.current.faceUnlockAnimation == .full)
+    }
     private lazy var caffeineManager = CaffeineManager.shared
 
     private var cancellables = Set<AnyCancellable>()
@@ -418,7 +423,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         intelligenceVM: intelligenceViewModel
     )
 
-    // MARK: - Lifecycle
+    override init() {
+        super.init()
+        SapphireUninstaller.removeDrivesAndExitIfAsked()
+    }
 
     func unregisterHelper() {
         do {
@@ -459,6 +467,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             name: .sapphireHelperConnectionLost,
             object: nil
         )
+        lockScreenState.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.syncFaceUnlockExpansion() }
+            .store(in: &cancellables)
         SapphireAnalytics.scheduleBootstrap(after: 8)
         if launchMode == .normal {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -482,9 +494,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             SapphireBrowserIntegration.shared.start()
         }
         SandboxIntegration.shared.start()
+        GameLink.shared.start()
+        GameMusicLink.shared.start()
         _ = FocusProfileStore.shared
         FocusTriggerEngine.shared.start()
         CaffeineManager.shared.bootstrap()
+        SystemPromptFaceIDManager.shared.start()
+        ContinuityUnlockController.shared.start()
+        DispatchQueue.global(qos: .utility).async {
+            UpdateChecker.removeLeftoverStagedUpdates(nextTo: Bundle.main.bundleURL)
+        }
+        SudoFaceIDServer.shared.start()
 
         NearbyConnectionManager.shared.deviceDisplayName = settingsModel.current.nearbyShareDeviceDisplayName
         observeSettings()
@@ -533,7 +553,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     private func observeSettings() {
         settingsModel.$settings
-            .map { [$0.faceIDKeepModelsInMemory, $0.faceIDUnlockEnabled, $0.hasRegisteredFaceID] }
+            .map {
+                [$0.faceIDKeepModelsInMemory, $0.faceIDUnlockEnabled, $0.hasRegisteredFaceID,
+                 $0.faceIDSystemPromptsEnabled && $0.passwordPromptAuthMethod.usesFaceID, $0.faceIDSudoEnabled]
+            }
             .dropFirst()
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -766,8 +789,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         scheduleAllocatorRelief()
     }
 
-    // MARK: - Onboarding
-
     func showOnboardingWindow() {
         SapphireAnalytics.logEvent("onboarding_started")
 
@@ -894,6 +915,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         systemEnhanceContextMenu.installIfNeeded()
         systemEnhanceHingeAnimation.start()
         DockLayoutsManager.shared.start()
+        NotchTerminalManager.shared.start()
         FractalAppHooks.bootstrapMainApp(openSettings: { [weak self] pane in
             self?.openSettingsWindow()
             NotificationCenter.default.post(name: NSNotification.Name("SapphireSelectSection"), object: SettingsSection.fractalWindows.rawValue)
@@ -1012,7 +1034,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         _ = settingsModel
         _ = batteryMonitor
         _ = batteryManager
-        // Charge limit, heat protection and scheduled tasks run from these; they used to start only with the Settings window.
         _ = powerStateController
         _ = scheduleManager
     }
@@ -1034,8 +1055,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             _ = await self.batteryManager.getBatteryTemperature()
         }
     }
-
-    // MARK: - Session Observers
 
     private func setupSessionObservers() {
         guard !sessionObserversInstalled else { return }
@@ -1202,14 +1221,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // MARK: - Lock Screen
-
     @objc private func screenIsLocked() {
         isScreenLocked = true
+        authManager.screenDidLock()
+        NotchTerminalManager.shared.screenLockChanged(true)
         lockScreenState.isUnlocked = false
         lockScreenState.isAuthenticating = false
         lockScreenState.faceIDRequiresPassword = false
         lockScreenState.faceIDAwaitingConfirmation = false
+        lockScreenState.isFaceIDRecognized = false
         lockScreenState.isCaffeineActive = caffeineManager.isActive
         lockScreenState.isFaceIDEnabled = settingsModel.current.faceIDUnlockEnabled &&
                                           settingsModel.current.hasRegisteredFaceID &&
@@ -1217,6 +1237,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
         lockScreenState.isBluetoothUnlockEnabled = settingsModel.current.bluetoothUnlockEnabled
 
+        syncFaceUnlockExpansion()
         if settingsModel.current.lockScreenLiveActivityEnabled {
             liveActivityManager.startLockScreenActivity()
         }
@@ -1340,6 +1361,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     @objc private func screenIsUnlocked() {
+        let wasLocked = isScreenLocked
+        isScreenLocked = false
+        authManager.abandonPasswordEntry()
+
         lockScreenManager.hideAndDestroyWindows()
 
         LiveWallpaperManager.shared.screenDidUnlock()
@@ -1348,16 +1373,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
         authManager.purgeFaceIDAfterUnlock()
 
-        guard isScreenLocked else { return }
-        isScreenLocked = false
+        guard wasLocked else {
+            authManager.cancelPendingPasswordInjection(reason: "screen unlocked")
+            return
+        }
+        NotchTerminalManager.shared.screenLockChanged(false)
         isAuthenticating = false
         lockScreenState.isUnlocked = true
         lockScreenState.isAuthenticating = false
         lockScreenState.faceIDRequiresPassword = false
         lockScreenState.faceIDAwaitingConfirmation = false
+        lockScreenState.isFaceIDRecognized = false
 
         authManager.cancelPendingPasswordInjection(reason: "screen unlocked")
 
+        syncFaceUnlockExpansion()
         liveActivityManager.finishLockScreenActivity()
 
         for window in notchWindows {
@@ -1393,9 +1423,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             lockScreenState.isUnlocked = false
             lockScreenState.isAuthenticating = false
             lockScreenState.faceIDRequiresPassword = false
+            lockScreenState.faceIDAwaitingConfirmation = false
+            lockScreenState.isFaceIDRecognized = false
             lockScreenState.isCaffeineActive = caffeineManager.isActive
             lockScreenState.isFaceIDEnabled = true
             lockScreenState.isBluetoothUnlockEnabled = settingsModel.current.bluetoothUnlockEnabled
+            syncFaceUnlockExpansion()
             liveActivityManager.startLockScreenActivity()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 self.lockScreenState.isAuthenticating = true
@@ -1403,10 +1436,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         } else {
             lockScreenState.isUnlocked = true
             lockScreenState.isAuthenticating = false
+            lockScreenState.isFaceIDRecognized = false
+            syncFaceUnlockExpansion()
             liveActivityManager.finishLockScreenActivity()
         }
     }
+
+    func debugFaceIDMiss() { lockScreenState.faceIDMissCount += 1 }
     #endif
+
+    private func syncFaceUnlockExpansion() {
+        faceUnlockExpansion.update(lockScreenState.faceUnlockPhase)
+    }
+
+    func setFaceIDRecognized(_ recognized: Bool) {
+        guard lockScreenState.isFaceIDRecognized != recognized else { return }
+        lockScreenState.isFaceIDRecognized = recognized
+    }
+
+    func noteFaceIDMiss() {
+        guard isScreenLocked else { return }
+        lockScreenState.faceIDMissCount += 1
+    }
 
     func markFaceIDRequiresPassword() {
         lockScreenState.faceIDRequiresPassword = true
@@ -1423,14 +1474,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
                                           authManager.isFaceIDAllowedAtCurrentLocation()
     }
 
-    // MARK: - Activation Policy
-
     private func transitionToAgentApp() {
         guard NSApp.activationPolicy() != .accessory else { return }
         NSApp.setActivationPolicy(.accessory)
     }
-
-    // MARK: - Termination
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
@@ -1456,6 +1503,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         NearbyConnectionManager.shared.becomeInvisible()
         continuityManager.stop()
         SandboxIntegration.shared.stop()
+        GameMusicLink.shared.stop()
+        GameLink.shared.stop()
+        NotchTerminalManager.shared.shutdown()
         BatteryManager.shared.stopSleepBatteryLogging()
         cleanupNotchWindow()
         FractalAppHooks.willTerminate()
@@ -1467,6 +1517,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
                 AppSystemTeardown.restoreManagedSystemState(reason: "app-quit")
             }
         }
+        SapphireUninstaller.unregisterServicesIfRemoving()
 
         NSAppleEventManager.shared().removeEventHandler(
             forEventClass: AEEventClass(kInternetEventClass),
@@ -1502,8 +1553,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         notchWindows.removeAll()
     }
 
-    // MARK: - File Handling (DMG Installer & Archives)
-
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !Self.isRunningUnitTests else { return }
         if !isMainAppRunning, let other = DefaultFileHandler.otherRunningInstance(), let otherURL = other.bundleURL {
@@ -1527,8 +1576,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // MARK: - URL Handling
-
     @objc func handleGetURL(event: NSAppleEventDescriptor!, withReplyEvent: NSAppleEventDescriptor!) {
         guard
             let urlString = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue,
@@ -1539,6 +1586,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             let focus = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first { $0.name == "id" }?.value.flatMap(Int.init)
             continuityManager.openWidgets(focus: focus)
+            return
+        }
+        if url.host?.lowercased() == "settings" {
+            let name = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first { $0.name == "section" }?.value
+            openSettingsWindow()
+            if let name, let section = SettingsSection(rawValue: name) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    NotificationCenter.default.post(name: NSNotification.Name("SapphireSelectSection"), object: section.rawValue)
+                }
+            }
             return
         }
         if url.host?.lowercased() == "fractal" {
@@ -1567,16 +1625,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         isPresentingSapphireVMLaunchFailure = true
 
         HelperAlertPresenter.presentModal(
-            messageText: "Sapphire VM Isn’t Available",
-            informativeText: "Sapphire couldn’t open this virtual machine link. Make sure the standalone Sapphire VM app is installed, then try again.",
+            messageText: String(localized: "Sapphire VM Isn’t Available"),
+            informativeText: String(localized: "Sapphire couldn’t open this virtual machine link. Make sure the standalone Sapphire VM app is installed, then try again."),
             alertStyle: .warning,
             buttonTitles: ["OK"]
         ) { [weak self] _ in
             self?.isPresentingSapphireVMLaunchFailure = false
         }
     }
-
-    // MARK: - Status Bar Item (Launchpad / Main Toggle)
 
     private func statusItemPreferredPositionKey(for autosaveName: String) -> String {
         "NSStatusItem Preferred Position \(autosaveName)"
@@ -1598,7 +1654,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
                 statusItem?.button?.image = NSImage(
                     systemSymbolName: "square.grid.3x3.fill",
-                    accessibilityDescription: "Sapphire Launchpad"
+                    accessibilityDescription: String(localized: "Sapphire Launchpad")
                 )
                 let menu = NSMenu()
                 menu.addItem(NSMenuItem(title: String(localized: "Show Launchpad"), action: #selector(showLaunchpadAction), keyEquivalent: ""))
@@ -1654,8 +1710,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         launchpadWindowController = nil
         setupStatusBarItem()
     }
-
-    // MARK: - Notch Window
 
     private var isCreatingNotchWindow = false
     private var liveActivityStartTask: Task<Void, Never>?
@@ -1941,7 +1995,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         if NSApp.activationPolicy() != .accessory {
             NSApp.setActivationPolicy(.accessory)
         }
-        // If the user already clicked into another app, leave them there.
         let handedBack = NSApp.isActive && previouslyFrontmostApp?.activate(options: [.activateIgnoringOtherApps]) == true
         if didActivateForNotchFocus, !handedBack, NSApp.isActive {
             NSApp.deactivate()
@@ -1971,8 +2024,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     func detachAuxiliaryNotchWindow(_ window: NSWindow) {
         cgsSpace?.windows.remove(window)
     }
-
-    // MARK: - Settings Window
 
     func openSettingsWindow() {
         if let window = settingsWindow {
@@ -2113,8 +2164,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         transitionToAgentApp()
     }
 
-    // MARK: - Screen Parameters
-
     private var screenParametersDebounceTimer: Timer?
     private var notchScreenRefreshRetryWorkItem: DispatchWorkItem?
 
@@ -2137,8 +2186,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     private func resyncNotchWindowsToDisplays() {
         guard isMainAppRunning else { return }
-        // One lookup per screen: `displayID` rebuilds the screen's description
-        // dictionary on every call, and this runs on each screen-change notification.
         let screens = Dictionary(NSScreen.screens.map { ($0.displayID, $0) }, uniquingKeysWith: { first, _ in first })
         for case let window as DynamicFocusWindow in notchWindows where window.displayID != 0 {
             if let screen = screens[window.displayID] {
@@ -2247,8 +2294,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         }
     }
 
-    // MARK: - Launch at Login
-
     private nonisolated static let launchAtLoginFirstCheck = OSAllocatedUnfairLock(initialState: true)
 
     private nonisolated static func toggleLaunchAtLogin(isOn: Bool) {
@@ -2270,10 +2315,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         model.settings = settings
     }
 
-    // MARK: - Window Sharing
-
     private func updateWindowSharing(hide: Bool) {
-        // Seamless mode keeps windows out of capture regardless of this preference.
         let sharingType = SeamlessModeManager.shared.sharingType(whenNotSeamless: hide)
         for window in notchWindows {
             window.sharingType = sharingType
@@ -2282,8 +2324,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         settingsWindow?.sharingType = sharingType
         lyricsWindow?.sharingType = sharingType
     }
-
-    // MARK: - Display Power Control
 
     @objc private func onDisplayWake() {
         if isScreenLocked && !isAuthenticating {
@@ -2295,10 +2335,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     func wakeDisplay() {
-        let task = Process()
-        task.launchPath = "/usr/bin/caffeinate"
-        task.arguments = ["-u", "-t", "1"]
-        try? task.run()
+        var activity = IOPMAssertionID(0)
+        guard IOPMAssertionDeclareUserActivity("Sapphire unlock" as CFString, kIOPMUserActiveLocal, &activity) == kIOReturnSuccess else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { IOPMAssertionRelease(activity) }
     }
 
     func sleepDisplay() {
@@ -2307,8 +2346,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         task.arguments = ["displaysleepnow"]
         try? task.run()
     }
-
-    // MARK: - Nearby Share Transfers
 
     func obtainUserConsent(for transfer: TransferMetadata, from device: RemoteDeviceInfo, fileURLs: [URL]) {
         DispatchQueue.main.async {
@@ -2327,8 +2364,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             self.liveActivityManager.finishNearbyTransfer(id: id, error: error)
         }
     }
-
-    // MARK: - Notifications
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
@@ -2384,8 +2419,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         completionHandler()
     }
 }
-
-// MARK: - Keyable window/panel base classes
 
 class KeyableWindow: NSWindow {
     override var canBecomeKey: Bool { true }

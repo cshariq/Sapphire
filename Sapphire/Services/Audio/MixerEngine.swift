@@ -1,17 +1,8 @@
-//
-//  MixerEngine.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import Foundation
 import CoreAudio
 import AudioToolbox
 import Darwin
 import OSLog
-
-// MARK: - Value types shared with the main actor
 
 struct AppTapParameters: Equatable {
     var volume: Float = 1
@@ -31,15 +22,17 @@ struct DeviceTapParameters: Equatable {
     var delay: Float = 0
     var eqGains: [Double] = AudioEQ.flat
     var bass: Double = 0
+    var protection = SpeakerProtectionLevel.standard
 
     init() {}
 
-    init(_ settings: AudioDeviceSettings) {
+    init(_ settings: AudioDeviceSettings, protection: SpeakerProtectionLevel) {
         volume = Float(settings.volume)
         balance = Float(settings.balance)
         delay = Float(settings.delay)
         eqGains = settings.customEQGains
         bass = settings.bassGain
+        self.protection = protection
     }
 }
 
@@ -70,8 +63,6 @@ struct MixerTapKey: Hashable, Comparable {
     }
 }
 
-// MARK: - Tap registry + live parameters
-
 final class MixerSharedState: @unchecked Sendable {
     private struct Curve: Hashable {
         var gains: [Double]
@@ -87,8 +78,6 @@ final class MixerSharedState: @unchecked Sendable {
     private var deviceTrims: [String: Double] = [:]
     private var peakBoostCache: [Curve: Double] = [:]
 
-    /// Each output's shared EQ pre-cut in dB whenever it changes (only non-empty in Raise Output Volume),
-    /// delivered off the lock on the calling thread.
     var onDeviceTrims: (@Sendable ([String: Double]) -> Void)?
 
     func setAppParameters(_ parameters: AppTapParameters, for bundleID: String) {
@@ -113,7 +102,6 @@ final class MixerSharedState: @unchecked Sendable {
         mutate { headroomMode = mode }
     }
 
-    /// Outputs audio is currently sent to; their trims hold steady while apps start and stop playing.
     func setActiveOutputs(_ uids: Set<String>) {
         mutate { activeOutputUIDs = uids }
     }
@@ -158,9 +146,6 @@ final class MixerSharedState: @unchecked Sendable {
         if let changedTrims { onDeviceTrims?(changedTrims) }
     }
 
-    /// In Raise Output Volume every app on an output shares the largest pre-cut any configured curve
-    /// there needs (whether or not that app is playing right now, so the trim, and the output volume
-    /// raised to match it, only move when an EQ is edited or audio switches outputs).
     private func refreshHeadroom() -> [String: Double]? {
         var trims: [String: Double] = [:]
         if headroomMode == .raiseOutputVolume {
@@ -227,10 +212,9 @@ final class MixerSharedState: @unchecked Sendable {
     private static func apply(_ parameters: DeviceTapParameters, to tap: AppTapController) {
         tap.updateDeviceControls(volume: parameters.volume, balance: parameters.balance, delay: parameters.delay)
         tap.updateDeviceEQ(gains: parameters.eqGains, bassGain: parameters.bass)
+        tap.updateSpeakerProtection(parameters.protection)
     }
 }
-
-// MARK: - Engine
 
 final class MixerEngine: @unchecked Sendable {
     let state = MixerSharedState()
@@ -290,8 +274,6 @@ final class MixerEngine: @unchecked Sendable {
         state.removeAll().forEach { $0.invalidate() }
     }
 
-    // MARK: Public API (any thread)
-
     func start() {
         queue.async { [self] in
             guard !isStarted else { return }
@@ -311,6 +293,10 @@ final class MixerEngine: @unchecked Sendable {
             }
             processListDirty = true
         }
+    }
+
+    func externalSourcesDidChange() {
+        queue.async { [self] in processListDirty = true }
     }
 
     func setFrontmostBundleID(_ bundleID: String?) {
@@ -410,8 +396,6 @@ final class MixerEngine: @unchecked Sendable {
         }
     }
 
-    // MARK: Build
-
     private func drain() {
         dispatchPrecondition(condition: .onQueue(queue))
         while true {
@@ -435,7 +419,8 @@ final class MixerEngine: @unchecked Sendable {
         if plan != lastPlan { failedOpen.removeAll() }
         lastPlan = plan
 
-        let groups = readAudibleProcessGroups()
+        var groups = readAudibleProcessGroups()
+        for source in MixerExternalSources.all where source.isActive { groups[source.bundleID] = [] }
         processListDirty = false
         onActiveBundles?(Set(groups.keys))
 
@@ -443,6 +428,7 @@ final class MixerEngine: @unchecked Sendable {
         for (bundleID, objectIDs) in groups {
             let route = plan.routes[bundleID]
             let needsTap = plan.tapAllAudibleApps
+                || MixerExternalSources.isExternal(bundleID)
                 || plan.adjustedBundleIDs.contains(bundleID)
                 || MixerRouting.routeRequiresTap(route: route, availableUIDs: availableOutputUIDs, globalOutputUIDs: plan.globalOutputUIDs)
             guard needsTap else { continue }
@@ -483,7 +469,11 @@ final class MixerEngine: @unchecked Sendable {
         let sampleRate = Self.nominalSampleRate(deviceID)
         let tap: AppTapController
         do {
-            tap = try AppTapController(bundleID: key.bundleID, processObjectIDs: processObjectIDs, targetDeviceUID: key.deviceUID, sampleRate: sampleRate)
+            if let source = MixerExternalSources.source(for: key.bundleID) {
+                tap = try AppTapController(bundleID: key.bundleID, input: .external(source), targetDeviceUID: key.deviceUID, sampleRate: sampleRate)
+            } else {
+                tap = try AppTapController(bundleID: key.bundleID, processObjectIDs: processObjectIDs, targetDeviceUID: key.deviceUID, sampleRate: sampleRate)
+            }
         } catch {
             logger.error("Could not tap \(key.bundleID, privacy: .public) → \(key.deviceUID, privacy: .public): \(error.localizedDescription, privacy: .public)")
             return false
@@ -504,8 +494,6 @@ final class MixerEngine: @unchecked Sendable {
         watchdog[key] = health
         return true
     }
-
-    // MARK: Watchdog
 
     private func updateWatchdogTimer() {
         let shouldRun = !isSleeping && !state.allTaps().isEmpty
@@ -547,8 +535,6 @@ final class MixerEngine: @unchecked Sendable {
         }
         updateWatchdogTimer()
     }
-
-    // MARK: Listeners
 
     private func installSystemListeners() {
         let system = AudioObjectID(kAudioObjectSystemObject)
@@ -610,8 +596,6 @@ final class MixerEngine: @unchecked Sendable {
         }
     }
 
-    // MARK: Device scan
-
     private func scheduleRescan() {
         guard !isRescanScheduled else { return }
         isRescanScheduled = true
@@ -663,8 +647,6 @@ final class MixerEngine: @unchecked Sendable {
         if changedAvailability { processListDirty = true }
         onDevices?(snapshot)
     }
-
-    // MARK: Process groups
 
     private func readAudibleProcessGroups() -> [String: [AudioObjectID]] {
         let objectIDs = Self.processObjectList()
@@ -729,8 +711,6 @@ final class MixerEngine: @unchecked Sendable {
         }
         return nil
     }
-
-    // MARK: HAL helpers (call on `queue`)
 
     private static func address(_ selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
         AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)

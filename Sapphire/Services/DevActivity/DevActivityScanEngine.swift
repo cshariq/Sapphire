@@ -1,10 +1,3 @@
-//
-//  DevActivityScanEngine.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import Darwin
 import Foundation
 
@@ -263,8 +256,6 @@ nonisolated final class DevActivityScanEngine: @unchecked Sendable {
         }
     }
 
-    // MARK: - Process-tree helpers
-
     private func identifier(for process: DevProcess) -> String {
         "\(process.pid)-\(Int(process.startedAt.timeIntervalSince1970))"
     }
@@ -345,8 +336,6 @@ nonisolated final class DevActivityScanEngine: @unchecked Sendable {
         }
         return nil
     }
-
-    // MARK: - Labelling
 
     private func title(for process: DevProcess, rule: DevToolRule) -> String {
         switch rule.kind {

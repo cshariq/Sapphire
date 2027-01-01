@@ -1,10 +1,3 @@
-//
-//  SettingsComponents.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-10.
-//
-
 import SwiftUI
 import AppKit
 
@@ -39,8 +32,6 @@ struct InfoContainer: View {
         .roundedCard(fill: color.opacity(0.15), cornerRadius: 16, stroke: color.opacity(0.5))
     }
 }
-
-// MARK: - Row Building Blocks
 
 struct SettingsSwitch: View {
     let title: Text
@@ -158,8 +149,6 @@ extension Binding where Value == CGFloat {
         )
     }
 }
-
-// MARK: - Rows
 
 struct IconToggleRow: View {
     let systemImage: String

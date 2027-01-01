@@ -1,9 +1,3 @@
-//
-//  SettingsAssistant.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-26
-
 import Combine
 import Foundation
 #if canImport(FoundationModels)
@@ -231,8 +225,6 @@ final class SettingsAssistant: ObservableObject {
         \(find(query, limit: 8))
         """
     }
-
-    // MARK: - Tool actions
 
     func find(_ query: String, limit: Int = 6) -> String {
         let matches = SettingsIndex.search(query, limit: limit)

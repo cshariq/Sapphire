@@ -1,10 +1,3 @@
-//
-//  MenuBarSectionStore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 
 extension Notification.Name {
@@ -151,14 +144,10 @@ final class MenuBarSectionStore {
         UserDefaults.standard.set(names, forKey: Self.namesKey)
     }
 
-    // MARK: - Keys
-
     nonisolated static func key(for app: NSRunningApplication?) -> String? {
         app?.bundleIdentifier
     }
 }
-
-// MARK: - Learning sections from the bar
 
 enum MenuBarSectionClassifier {
     struct Placement: Equatable {

@@ -1,10 +1,3 @@
-//
-//  LiveActivityComponents.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-06.
-//
-
 import SwiftUI
 import AppKit
 import Symbols
@@ -375,7 +368,6 @@ struct FileProgressLiveActivityView {
         }
 
         return HStack(spacing: 8) {
-            // Capped so a long file name scrolls instead of stretching the notch to its full width.
             VStack(alignment: .leading, spacing: 1) {
                 MarqueeText(
                     Text(fileName)
@@ -512,7 +504,6 @@ private struct CompactArtworkFrame: ViewModifier {
             .frame(width: Self.side, height: Self.side)
             .clipShape(shape)
             .overlay {
-                // Keep dark artwork distinct from the island without tinting the image.
                 shape.strokeBorder(
                     LinearGradient(colors: [.white.opacity(0.12), .white.opacity(0.055)],
                                    startPoint: .top, endPoint: .bottom),
@@ -691,8 +682,6 @@ struct NowPlayingTextView: View {
             .opacity(1)
     }
 }
-
-// MARK: - Activity View Components
 
 struct AudioSwitchActivityView {
     static func left(for event: AudioSwitchEvent) -> some View {
@@ -905,8 +894,6 @@ struct FilledBatteryIcon: View {
 }
 
 extension View {
-    /// Draws a battery symbol's case one level dimmer than its charge, like the macOS menu bar.
-    /// Pass false for single-layer symbols (a full battery, a leaf), which would otherwise dim entirely.
     func dimmedBatteryCase(_ isEnabled: Bool = true) -> some View {
         symbolRenderingMode(.palette)
             .foregroundStyle(isEnabled ? HierarchicalShapeStyle.secondary : .primary, .primary)
@@ -1267,9 +1254,9 @@ struct UpdateAvailableWidgetView: View {
                 Text("How to update")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.white.opacity(0.9))
-                stepRow(number: 1, text: "Open the About page in Settings")
-                stepRow(number: 2, text: "Click \"Download Update\"")
-                stepRow(number: 3, text: "Click \"Install and Relaunch\"")
+                stepRow(number: 1, text: String(localized: "Open the About page in Settings"))
+                stepRow(number: 2, text: String(localized: "Click \"Download Update\""))
+                stepRow(number: 3, text: String(localized: "Click \"Install and Relaunch\""))
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1776,7 +1763,7 @@ struct NotificationLiveActivityView: View {
 struct AudioMessageView: View {
     let attachment: MessageAttachment
     @Binding var playbackState: NotificationLiveActivityView.AudioPlaybackState
-    private var buttonLabel: String { switch playbackState { case .idle: "Play Audio Message"; case .playing: "Playing..."; case .finished: "Playback Finished" } }
+    private var buttonLabel: String { switch playbackState { case .idle: String(localized: "Play Audio Message"); case .playing: String(localized: "Playing..."); case .finished: String(localized: "Playback Finished") } }
     private var buttonIcon: String { switch playbackState { case .idle: "play.circle.fill"; case .playing: "stop.circle.fill"; case .finished: "checkmark.circle.fill" } }
     var body: some View {
         Button(action: { if playbackState == .idle { iMessageActionManager.shared.playAudio(at: attachment.localURL); playbackState = .playing } }) {
@@ -1790,7 +1777,6 @@ struct AudioMessageView: View {
     }
 }
 
-// MARK: - Lock Screen Auth Activity
 private struct AnimatedLockIcon: View {
     @EnvironmentObject var lockScreenState: LockScreenState
 
@@ -1837,12 +1823,11 @@ private struct LockScreenStatusIndicatorView: View {
                     }
 
                     else if state.faceIDAwaitingConfirmation {
-                        // Recognized; a key press unlocks.
                         Image(systemName: "return")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(.green)
                             .transition(.opacity.combined(with: .scale))
-                            .help("Face recognized. Press Return or any key to unlock.")
+                            .help("Face recognized. Press \(SettingsModel.shared.current.faceIDConfirmKey.keyNames) to unlock.")
                     }
 
                     else if state.isAuthenticating, !state.faceIDRequiresPassword {
@@ -1869,41 +1854,97 @@ private struct LockScreenStatusIndicatorView: View {
     }
 }
 
-struct LockScreenLiveActivityView {
-    static func left() -> some View {
-        AnimatedLockIcon()
+private struct FaceUnlockLockIcon: View {
+    @EnvironmentObject var lockScreenState: LockScreenState
+
+    private var phase: FaceUnlockPhase {
+        let phase = lockScreenState.faceUnlockPhase
+        return phase == .hidden && lockScreenState.faceIDRequiresPassword ? .rejected : phase
     }
 
-    static func right() -> some View {
-        LockScreenStatusIndicatorView()
+    var body: some View {
+        FaceUnlockLock(phase: phase, attempt: lockScreenState.faceIDMissCount)
+            .help(lockScreenState.faceIDRequiresPassword ? "Face ID locked — unlock with your password" : "")
+    }
+}
+
+private struct FaceUnlockStatusView: View {
+    @EnvironmentObject var lockScreenState: LockScreenState
+
+    var body: some View {
+        let state = lockScreenState
+        let phase = state.faceUnlockPhase
+        HStack(spacing: 8) {
+            if state.isCaffeineActive, !phase.showsRing {
+                Image(systemName: "cup.and.heat.waves.fill")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .transition(.opacity)
+            }
+            if state.isFaceIDEnabled || phase != .hidden {
+                FaceUnlockGlyph(phase: phase, attempt: state.faceIDMissCount)
+                    .help(phase == .awaitingKey ? "Face recognized. Press \(SettingsModel.shared.current.faceIDConfirmKey.keyNames) to unlock." : "")
+            } else if state.isBluetoothUnlockEnabled, state.isAuthenticating, !state.isCaffeineActive {
+                Image(systemName: "key.sensor.tag.radiowaves.left.and.right.fill")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: phase.showsRing)
+    }
+}
+
+private struct LockScreenActivityPiece<Original: View, Animated: View>: View {
+    @ObservedSettings private var settings: SettingsObserver
+    let style: FaceUnlockAnimationStyle?
+    let isHidden: Bool
+    @ViewBuilder let original: Original
+    @ViewBuilder let animated: Animated
+
+    var body: some View {
+        switch style ?? settings.settings.faceUnlockAnimation {
+        case .original: original
+        case .animated: animated
+        case .full:
+            ZStack {
+                if !isHidden { animated.transition(.opacity.combined(with: .scale(scale: 0.6))) }
+            }
+            .animation(.easeOut(duration: 0.18), value: isHidden)
+        }
+    }
+}
+
+struct LockScreenLiveActivityView {
+    static func left(style: FaceUnlockAnimationStyle? = nil, isHidden: Bool = false) -> some View {
+        LockScreenActivityPiece(style: style, isHidden: isHidden) { AnimatedLockIcon() } animated: { FaceUnlockLockIcon() }
+    }
+
+    static func right(style: FaceUnlockAnimationStyle? = nil, isHidden: Bool = false) -> some View {
+        LockScreenActivityPiece(style: style, isHidden: isHidden) { LockScreenStatusIndicatorView() } animated: { FaceUnlockStatusView() }
     }
 }
 
 private let capsLockBlue = NSColor(srgbRed: 0.36, green: 0.64, blue: 1.0, alpha: 1)
 
 private struct CapsLockAnimationView: View {
-    /// Target state: caps on = locked, caps off = unlocked.
     let isOn: Bool
     @State private var isLocked: Bool
 
     init(isOn: Bool) {
         self.isOn = isOn
-        // Start from the opposite state so the transition reads as locking/unlocking.
         _isLocked = State(initialValue: !isOn)
     }
 
     var body: some View {
         CapsLockSymbolView(isLocked: isLocked)
             .task(id: isOn) {
-                // onAppear fires before the notch finishes expanding, so the transition
-                // would run off-screen; wait until the island is visible.
                 try? await Task.sleep(for: .milliseconds(260))
                 isLocked = isOn
             }
     }
 }
 
-/// Hosts the layer-drawn padlock; nothing here lays out or draws per frame.
 private struct CapsLockSymbolView: NSViewRepresentable {
     let isLocked: Bool
 
@@ -1943,11 +1984,6 @@ private struct CapsLockSymbolView: NSViewRepresentable {
     }
 }
 
-/// Padlock glyph drawn with plain layers so locking and unlocking animate on the render
-/// server. The SF Symbols Magic Replace it stands in for is rendered in-process (RenderBox
-/// and Metal at display rate for ~0.6 s), which was most of the CPU cost of a Caps Lock
-/// toggle. The closed shackle is cut out of `lock.fill` and swung about its fixed leg, the
-/// way a real shackle turns, then seats onto the `lock.open.fill` artwork.
 private final class LockGlyphLayer: CALayer {
     private struct Art {
         let size: CGSize
@@ -1955,7 +1991,6 @@ private final class LockGlyphLayer: CALayer {
         let openBody: (image: CGImage, frame: CGRect)
         let closedShackle: (image: CGImage, frame: CGRect)
         let openShackle: (image: CGImage, frame: CGRect)
-        /// The tip of the open shackle's free leg, which hangs below the top of the body.
         let openTail: (image: CGImage, frame: CGRect)?
         let pivotLeg: (image: CGImage, frame: CGRect)?
         let pivotX: CGFloat
@@ -1968,8 +2003,6 @@ private final class LockGlyphLayer: CALayer {
         guard let closed = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: nil)?.withSymbolConfiguration(configuration),
               let open = NSImage(systemSymbolName: "lock.open.fill", accessibilityDescription: nil)?.withSymbolConfiguration(configuration)
         else { return nil }
-        // Both glyphs share one box so the pill never resizes; the body stays at the
-        // leading edge and the open shackle swings into the spare width.
         let size = CGSize(width: ceil(max(closed.size.width, open.size.width)), height: ceil(max(closed.size.height, open.size.height)))
         let scale = max(2, NSScreen.screens.map(\.backingScaleFactor).max() ?? 2)
         let width = Int(size.width * scale), height = Int(size.height * scale)
@@ -1993,7 +2026,6 @@ private final class LockGlyphLayer: CALayer {
         }
         guard let (closedImage, closedAlpha) = raster(closed), let (openImage, _) = raster(open) else { return nil }
 
-        // Opaque runs of one pixel row of the closed glyph (row 0 is the top).
         func runs(_ row: Int) -> [Range<Int>] {
             var found: [Range<Int>] = []
             var start: Int?
@@ -2006,12 +2038,10 @@ private final class LockGlyphLayer: CALayer {
         }
         let rowRuns = (0..<height).map(runs)
         let widest = rowRuns.map { $0.map(\.count).max() ?? 0 }.max() ?? 0
-        // The body starts at the first row that is one run nearly as wide as the glyph.
         guard widest > 0,
               let bodyTop = rowRuns.firstIndex(where: { $0.count == 1 && $0[0].count * 10 >= widest * 8 }),
               bodyTop > 0, bodyTop < height
         else { return nil }
-        // Rows where the shackle is two separate legs; the right one is the hinge.
         let legRows = (0..<bodyTop).filter { rowRuns[$0].count == 2 }
         guard let legTop = legRows.first, let hinge = rowRuns[bodyTop - 1].last ?? rowRuns[legTop].last else { return nil }
         let pivotColumn = (hinge.lowerBound + hinge.upperBound) / 2
@@ -2025,7 +2055,6 @@ private final class LockGlyphLayer: CALayer {
             )
             return (cropped, frame)
         }
-        // The open body is a hair wider than the closed one; past that is the free leg's tip.
         let bodyEnd = min(width, rowRuns[bodyTop][0].upperBound + Int(scale))
         guard let closedBody = piece(closedImage, columns: 0..<width, rows: bodyTop..<height),
               let openBody = piece(openImage, columns: 0..<bodyEnd, rows: bodyTop..<height),
@@ -2082,7 +2111,6 @@ private final class LockGlyphLayer: CALayer {
             set(layer, part)
             openGroup.addSublayer(layer)
         }
-        // Anchor the swinging shackle on its hinge leg so scaling x turns it about that leg.
         swing.contents = art.closedShackle.image
         swing.contentsGravity = .resize
         swing.bounds = CGRect(origin: .zero, size: art.closedShackle.frame.size)
@@ -2090,7 +2118,6 @@ private final class LockGlyphLayer: CALayer {
         swing.position = CGPoint(x: art.pivotX, y: art.closedShackle.frame.midY)
         swingGroup.addSublayer(swing)
         if let leg = art.pivotLeg {
-            // The hinge leg itself stays solid while the rest of the shackle turns edge-on.
             let legLayer = CALayer()
             set(legLayer, leg)
             swingGroup.addSublayer(legLayer)
@@ -2099,7 +2126,6 @@ private final class LockGlyphLayer: CALayer {
         mask = glyph
     }
 
-    /// Sets the resting look for `isLocked` with no animation.
     func apply(isLocked: Bool) {
         self.isLocked = isLocked
         CATransaction.begin()
@@ -2118,19 +2144,16 @@ private final class LockGlyphLayer: CALayer {
         swing.setValue(isLocked ? 1 : -1, forKeyPath: "transform.scale.x")
     }
 
-    /// The swing's turn about the hinge at `progress` 0...1 of an unlock, as an x scale.
     static func swingScale(at progress: Double) -> Double {
         let eased = progress * progress * (3 - 2 * progress)
         return cos(eased * .pi)
     }
 
-    /// How much of the swung closed shackle (versus the open artwork) shows at `progress` of an unlock.
     static func swingPresence(at progress: Double) -> Double {
         let t = min(1, max(0, (progress - 0.68) / 0.32))
         return 1 - t * t * (3 - 2 * t)
     }
 
-    /// Animates to `isLocked`; the tint follows as the shackle seats (locking) or lifts (unlocking).
     func setLocked(_ isLocked: Bool) {
         guard isLocked != self.isLocked else { return }
         self.isLocked = isLocked
@@ -2140,7 +2163,6 @@ private final class LockGlyphLayer: CALayer {
         setResting(isLocked: isLocked)
 
         let steps = 28
-        // Unlocking runs progress 0 -> 1; locking plays the same motion backwards.
         let progress = (0...steps).map { index -> Double in
             let t = Double(index) / Double(steps)
             return isLocked ? 1 - t : t
@@ -2156,14 +2178,12 @@ private final class LockGlyphLayer: CALayer {
         swing.add(keyframes("transform.scale.x", progress.map(Self.swingScale)), forKey: "lock.swing")
         swingGroup.add(keyframes("opacity", presence), forKey: "lock.presence")
         openGroup.add(keyframes("opacity", presence.map { 1 - $0 }), forKey: "lock.presence")
-        // The bodies are near identical; the one being left fades under the one arriving.
         let leaving = isLocked ? openBody : closedBody
         leaving.add(keyframes("opacity", (0...steps).map { 1 - Double($0) / Double(steps) }), forKey: "lock.body")
 
         let tint = CABasicAnimation(keyPath: "backgroundColor")
         tint.fromValue = shownColor
         tint.toValue = backgroundColor
-        // Locking: blue arrives as the shackle seats. Unlocking: blue leaves as it lifts.
         tint.beginTime = CACurrentMediaTime() + (isLocked ? 0.12 : 0)
         tint.duration = isLocked ? 0.32 : 0.24
         tint.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -2246,7 +2266,45 @@ struct CapsLockLiveActivityView {
     }
 }
 
-/// Shown while a window is dragged and Snap Zones only open from the notch.
+struct FaceIDPromptIcon: View {
+    @ObservedSettings private var settings: SettingsObserver
+    let state: FaceIDPromptBadge.State
+
+    var body: some View {
+        if settings.settings.faceUnlockAnimation != .original, let phase = state.facePhase {
+            FaceUnlockGlyph(phase: phase)
+        } else {
+            Image(systemName: state.symbol)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(state.tint)
+                .contentTransition(.symbolEffect(.replace))
+        }
+    }
+}
+
+struct FaceIDPromptActivityView {
+    @ViewBuilder
+    static func left(state: FaceIDPromptBadge.State, isHidden: Bool = false) -> some View {
+        if !isHidden {
+            FaceIDPromptIcon(state: state)
+                .animation(.easeInOut(duration: 0.2), value: state)
+                .accessibilityLabel(state.text)
+        }
+    }
+
+    @ViewBuilder
+    static func right(state: FaceIDPromptBadge.State, isHidden: Bool = false) -> some View {
+        if !isHidden {
+            Text(state.shortText)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(0.75))
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .animation(.easeInOut(duration: 0.2), value: state)
+        }
+    }
+}
+
 struct SnapDragHintActivityView {
     static func left() -> some View {
         SnapDragHintGlyph()
@@ -2260,7 +2318,6 @@ struct SnapDragHintActivityView {
     }
 }
 
-/// A window outline easing up into a notch pill.
 private struct SnapDragHintGlyph: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -2387,8 +2444,6 @@ struct CalibrationActivityView: View {
         }
     }
 }
-
-// MARK: - OTP / Parcel smart inbox live activities
 
 struct OTPLiveActivityView: View {
     @Environment(\.notchBandHeight) private var notchBandHeight

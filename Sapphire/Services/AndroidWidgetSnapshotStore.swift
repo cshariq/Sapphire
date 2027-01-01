@@ -1,10 +1,3 @@
-//
-//  AndroidWidgetSnapshotStore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-//
-
 import Foundation
 import CoreGraphics
 
@@ -107,8 +100,6 @@ struct AndroidWidgetCatalog: Codable, Sendable {
         slotAssignments = (try? c.decodeIfPresent([String: Int].self, forKey: .slotAssignments)) ?? [:]
         slotReleasedAt = (try? c.decodeIfPresent([String: Date].self, forKey: .slotReleasedAt)) ?? [:]
     }
-
-    // MARK: Gallery slots
 
     func instance(forSlot slot: Int) -> Int? {
         slotAssignments[String(slot)]
@@ -231,8 +222,6 @@ enum AndroidWidgetSnapshotStore {
     private static let catalogFilename = "catalog.json"
     private static let pendingFilename = "pending-adds.json"
     private static let displaysFilename = "displays.json"
-
-    // MARK: Catalog (app-owned)
 
     static func loadCatalog(fileManager: FileManager = .default) -> AndroidWidgetCatalog {
         guard let url = fileURL(catalogFilename, fileManager: fileManager),
@@ -375,8 +364,6 @@ enum AndroidWidgetSnapshotStore {
         return released
     }
 
-    // MARK: Pending adds (extension → app)
-
     static func requestProvider(
         _ provider: String,
         family: AndroidWidgetFamily? = nil,
@@ -405,8 +392,6 @@ enum AndroidWidgetSnapshotStore {
         savePendingAdds(remaining, fileManager: fileManager)
         return pending
     }
-
-    // MARK: Display sizes (extension → app)
 
     static func recordDisplay(
         instanceID: Int,
@@ -446,16 +431,12 @@ enum AndroidWidgetSnapshotStore {
             .map { CGSize(width: $0.widthPt, height: $0.heightPt) }
     }
 
-    // MARK: Notification
-
     static func postRequestNotification() {
         CFNotificationCenterPostNotification(
             CFNotificationCenterGetDarwinNotifyCenter(),
             CFNotificationName(requestNotification as CFString),
             nil, nil, true)
     }
-
-    // MARK: Files
 
     private static func sharedDirectory(fileManager: FileManager) -> URL? {
         guard let container = fileManager.containerURL(

@@ -1,10 +1,3 @@
-//
-//  FileProgressTracker.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-//
-
 import AppKit
 import Combine
 import SQLite3
@@ -72,8 +65,6 @@ final class FileProgressTracker: ObservableObject {
     private var store: [String: TrackedTransfer] = [:]
 
     private init() {}
-
-    // MARK: - Lifecycle
 
     func start() {
         guard !isRunning else { return }
@@ -209,8 +200,6 @@ final class FileProgressTracker: ObservableObject {
             completeTransfer(id: id, succeeded: done)
         }
     }
-
-    // MARK: - Published progress
 
     private var tokenToID: [String: String] = [:]
 
@@ -385,8 +374,6 @@ final class FileProgressTracker: ObservableObject {
         finish(id: id, succeeded: succeeded)
     }
 
-    // MARK: - Partial files (apps that don't publish progress)
-
     private let ioQueue = DispatchQueue(label: "com.sapphire.file-progress.io", qos: .utility)
     private var scanScheduled: Set<URL> = []
     private var rescanRequested: Set<URL> = []
@@ -516,8 +503,6 @@ final class FileProgressTracker: ObservableObject {
         samplePartial(id: id)
         scheduleHousekeeping()
     }
-
-    // MARK: - Housekeeping
 
     private func scheduleHousekeeping() {
         guard housekeepingTask == nil else { return }
@@ -663,8 +648,6 @@ final class FileProgressTracker: ObservableObject {
         schedulePublish()
     }
 
-    // MARK: - Finishing
-
     private func finish(id: String, succeeded: Bool) {
         schedulePublish()
         let settings = SettingsModel.shared.settings
@@ -697,8 +680,6 @@ final class FileProgressTracker: ObservableObject {
         }
     }
 
-    // MARK: - Actions
-
     func cancel(_ id: String) { published[id]?.cancel() }
     func pause(_ id: String) { published[id]?.pause() }
     func resume(_ id: String) { published[id]?.resume() }
@@ -716,8 +697,6 @@ final class FileProgressTracker: ObservableObject {
         guard let transfer = store[id], transfer.isFinished else { return reveal(id) }
         NSWorkspace.shared.open(transfer.fileURL)
     }
-
-    // MARK: - Helpers
 
     nonisolated static func finalURL(for url: URL) -> URL {
         FileProgressApp.partialExtensions.contains(url.pathExtension.lowercased())

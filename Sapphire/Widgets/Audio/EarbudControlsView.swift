@@ -1,9 +1,3 @@
-//
-//  EarbudControlsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import SwiftUI
 
 struct EarbudControlsView: View {
@@ -102,8 +96,6 @@ struct EarbudControlsView: View {
         }
     }
 
-    // MARK: - Header
-
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
@@ -172,8 +164,6 @@ struct EarbudControlsView: View {
         .background(Capsule().fill(Color.white.opacity(0.06)))
     }
 
-    // MARK: - Noise
-
     private var noiseSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("Noise Control")
@@ -221,8 +211,6 @@ struct EarbudControlsView: View {
         }
     }
 
-    // MARK: - EQ
-
     private var eqSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("Equalizer")
@@ -258,8 +246,6 @@ struct EarbudControlsView: View {
             }
         }
     }
-
-    // MARK: - Extras (compact, matches EQ chrome)
 
     private var extrasSection: some View {
         VStack(alignment: .leading, spacing: 8) {

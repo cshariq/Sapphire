@@ -1,10 +1,3 @@
-//
-//  TrackpadGestureMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-20.
-//
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -38,8 +31,6 @@ final class TrackpadGestureHandler {
     private let initialStabilizationPeriod: TimeInterval = 0.3
 
     private init() {}
-
-    // MARK: Clients
 
     func register(
         _ id: ClientID,
@@ -92,8 +83,6 @@ final class TrackpadGestureHandler {
         guard let activatedAt = client.activatedAt else { return true }
         return now - activatedAt < initialStabilizationPeriod
     }
-
-    // MARK: Monitors
 
     private func syncMonitors() {
         if activeOrder.isEmpty {
@@ -233,8 +222,6 @@ final class TrackpadGestureHandler {
         hasProcessedCurrentGesture = false
     }
 }
-/// Notch content that turns scrolls into a value of its own (the timer ruler) claims the
-/// scrolls over it, so they don't also open, switch or dismiss notch views.
 @MainActor
 protocol NotchScrollClaiming: NSView {
     func claimsScroll(_ event: NSEvent) -> Bool

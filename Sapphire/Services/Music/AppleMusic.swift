@@ -1,15 +1,6 @@
-//
-//  AppleMusic.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-//
-
 import Foundation
 import AppKit
 import MusicKit
-
-// MARK: - Apple Music (MusicKit + Music.app scripting + MediaRemote)
 
 @MainActor
 final class AppleMusicManager {
@@ -29,8 +20,6 @@ final class AppleMusicManager {
         musicKit.transport = mediaController
     }
 
-    // MARK: - Authorization
-
     var isMusicKitConfigured: Bool {
         let status = MusicAuthorization.currentStatus
         return status != .denied && status != .restricted
@@ -38,7 +27,6 @@ final class AppleMusicManager {
 
     var isMusicKitAuthorized: Bool { musicKit.isAuthorized }
 
-    /// Authorized and subscribed, so catalog search/playback works. Library-only accounts are false.
     var hasCatalogSubscription: Bool { musicKit.isAuthorized && musicKit.account.canPlayCatalogContent }
 
     func requestAuthorization() async {
@@ -55,8 +43,6 @@ final class AppleMusicManager {
     }
 
     var diagnosticsSummary: String { musicKit.diagnosticsSummary }
-
-    // MARK: - Source state
 
     var isInAppPlaybackActive: Bool { musicKit.isInAppPlaybackActive }
 
@@ -105,8 +91,6 @@ final class AppleMusicManager {
         return (scriptShuffle ?? (payloadShuffle == 1), scriptRepeat ?? fallbackRepeat)
     }
 
-    // MARK: - Transport (in-app player only; Music.app goes through MediaRemote)
-
     func play() { musicKit.inAppPlay() }
     func pause() { musicKit.inAppPause() }
     func nextTrack() { musicKit.inAppNext() }
@@ -129,8 +113,6 @@ final class AppleMusicManager {
         Task { _ = await musicApp.setRepeat(mode) }
     }
 
-    // MARK: - Favourite (love) / dislike
-
     func setLiked(isLiked: Bool) {
         cachedIsLiked = isLiked
     }
@@ -144,8 +126,6 @@ final class AppleMusicManager {
     func setDisliked(_ disliked: Bool) async -> Bool {
         await musicApp.setDisliked(disliked)
     }
-
-    // MARK: - Now playing enrichment
 
     func nowPlayingDetails(title: String, artist: String, album: String?, includeRelated: Bool) async -> AppleMusicNowPlayingDetails {
         let readsMusicApp = !musicKit.isInAppPlaybackActive
@@ -165,8 +145,6 @@ final class AppleMusicManager {
     func suggestedTracks(artistName: String) async -> [AppleMusicSong] {
         await musicKit.songsByArtist(named: artistName)
     }
-
-    // MARK: - Library
 
     func fetchPlaylists() -> [SpotifyPlaylist] {
         cachedPlaylists
@@ -268,8 +246,6 @@ final class AppleMusicManager {
         return ok
     }
 
-    // MARK: - Catalog
-
     func search(_ term: String) async -> AppleMusicSearchResults {
         await musicKit.search(term)
     }
@@ -322,8 +298,6 @@ final class AppleMusicManager {
         await musicKit.albumTracks(albumID: albumID)
     }
 
-    // MARK: - Personalization
-
     func recommendations() async -> [AppleMusicRecommendationShelf] {
         await musicKit.recommendations()
     }
@@ -343,8 +317,6 @@ final class AppleMusicManager {
     func latestReplay() async -> AppleMusicReplaySummary {
         await musicKit.replay()
     }
-
-    // MARK: - Playback
 
     let systemQueue = AppleMusicSystemQueue.shared
 
@@ -499,11 +471,11 @@ final class AppleMusicManager {
 
     func play(contextUri: String) async -> PlaybackResult {
         if let songID = parseAppleMusicSongURL(contextUri) {
-            return await play(songIDs: [songID]) ? .success : .failure(reason: "Could not play in Apple Music.")
+            return await play(songIDs: [songID]) ? .success : .failure(reason: String(localized: "Could not play in Apple Music."))
         }
         let results = await musicKit.search(contextUri, limit: 5)
         if let first = results.songs.first, await play(songIDs: [first.id]) { return .success }
-        return .failure(reason: "Could not play in Apple Music.")
+        return .failure(reason: String(localized: "Could not play in Apple Music."))
     }
 
     func parseAppleMusicSongURL(_ urlString: String) -> String? {
@@ -515,8 +487,6 @@ final class AppleMusicManager {
         }
         return url.pathComponents.last(where: { Int($0) != nil })
     }
-
-    // MARK: - Up Next
 
     struct QueueTrack: Identifiable, Equatable {
         enum Source: Equatable {
@@ -604,8 +574,6 @@ final class AppleMusicManager {
     func currentPlaylistName() -> String? {
         nil
     }
-
-    // MARK: - Reveal
 
     func revealCurrentTrack() {
         if musicKit.isInAppPlaybackActive {

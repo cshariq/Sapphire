@@ -1,10 +1,3 @@
-//
-//  MusicManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-05
-//
-
 import Foundation
 import AppKit
 import Combine
@@ -17,7 +10,6 @@ import ImageIO
 class MusicManager {
     static let shared = MusicManager()
 
-    // MARK: - Specialized Sub-Managers
     @ObservationIgnored lazy var appleMusic = AppleMusicManager.shared
     @ObservationIgnored lazy var airPlay = AirPlayManager.shared
     @ObservationIgnored lazy var spotifyAppleScript = SpotifyAppleScriptManager.shared
@@ -26,14 +18,12 @@ class MusicManager {
     @ObservationIgnored lazy var spotifyPrivateAPI = SpotifyPrivateAPIManager.shared
     @ObservationIgnored lazy var browserAppleScript = BrowserAppleScriptManager.shared
 
-    // MARK: - Proxied Authentication States
     var officialAPIHasKeys: Bool { spotifyOfficialAPI.hasApiKeys }
     var isOfficialAPIAuthenticated: Bool { spotifyOfficialAPI.isAuthenticated }
     var isTidalAPIAuthenticated: Bool { tidalAPI.isAuthenticated }
     var isPrivateAPIAuthenticated: Bool { spotifyPrivateAPI.isLoggedIn }
     var isPremiumUser: Bool { spotifyOfficialAPI.isPremiumUser }
 
-    // MARK: - Published UI State
     let playbackTimePublisher = PassthroughSubject<(elapsed: TimeInterval, progress: Double), Never>()
     let currentLyricPublisher = PassthroughSubject<LyricLine?, Never>()
     let trackDidChange = PassthroughSubject<Void, Never>()
@@ -305,7 +295,6 @@ class MusicManager {
     @ObservationIgnored private(set) var currentElapsedTime: TimeInterval = 0
     @ObservationIgnored private(set) var playbackProgress: Double = 0.0
 
-    // MARK: - Private Properties
     private let mediaController = NativeMediaController()
     private let lyricsFetcher = LyricsFetcher()
     private let settingsModel = SettingsModel.shared
@@ -453,8 +442,6 @@ class MusicManager {
     private func scheduleDeferredSpotifyBootstrap() {
         spotifyPrivateAPI.bootstrapIfNeeded(policy: .automatic, delay: 3.0)
     }
-
-    // MARK: - Spotify Connect State
 
     private func handleSpotifyPlayerState(_ state: PlayerState?) {
         guard let state else {
@@ -745,8 +732,6 @@ class MusicManager {
         liveActivityTimer?.invalidate()
     }
 
-    // MARK: - Core Playback Actions (Context-Aware)
-
     func play() async {
         if currentSourceKey == nil, !isPhoneMediaSourceSelected {
             let defaultPlayer = settingsModel.current.defaultMusicPlayer
@@ -922,10 +907,6 @@ class MusicManager {
         return settingsModel.current.defaultMusicPlayer == .appleMusic
     }
 
-    /// TIDAL is what the hub should present: it's the source on screen, or nothing is playing and
-    /// TIDAL is the last source, the default player, or signed in while Apple Music has no catalog
-    /// subscription (a library-only Apple Music account loses to a TIDAL login). Never true while
-    /// another app's track is showing, and never overrides a Spotify login when idle.
     var isTidalContext: Bool {
         let tidal = DefaultMusicPlayer.tidal.bundleIdentifier
         if title != nil { return lastKnownBundleID == tidal }
@@ -937,9 +918,6 @@ class MusicManager {
         return tidalBeatsAppleMusic
     }
 
-    /// The music hub's tabs lead with TIDAL whenever it's signed in and Apple Music can't play the
-    /// catalog, even while another app's track is on screen. Only a Spotify track that a Spotify
-    /// login can drive keeps its live queue. Playback routing still uses `isTidalContext`.
     var prefersTidalHub: Bool {
         if isTidalContext { return true }
         guard tidalAPI.isAuthenticated, !appleMusic.hasCatalogSubscription else { return false }
@@ -966,7 +944,6 @@ class MusicManager {
         currentSourceKey == phoneMediaSourceKey
     }
 
-    /// Remote sessions have no local PCM. Never fall back to tapping the system mix.
     var spectrumProcessID: pid_t? {
         guard let key = currentSourceKey, !isPhoneMediaSourceSelected, !isSpotifyLiveSourceSelected,
               let payload = activeMediaSources[key]?.payload else { return nil }
@@ -990,8 +967,6 @@ class MusicManager {
         isSpotifyDisplayedInUI && lastKnownBundleID != "com.apple.Music"
     }
 
-    /// Something other than Spotify or Apple Music (TIDAL, a browser, the phone) owns the session.
-    /// The hub's queue/library/discover panes are Spotify-backed, so a Spotify login prompt is wrong here.
     var isOtherPlayerSourceActive: Bool {
         guard title != nil, let bundleID = lastKnownBundleID, bundleID != "com.spotify.client" else { return false }
         return !isSpotifySourceActive && !isSpotifyLiveSourceSelected && !isAppleMusicContext
@@ -1321,7 +1296,6 @@ class MusicManager {
     }
 
     private func idleSourceKey(in sources: [String: TrackInfo]) -> String? {
-        // A paused source stays on screen so it can be resumed; the default player only fills in when it is gone.
         if let current = currentSourceKey, sources[current] != nil { return current }
         let defaultPlayer = settingsModel.current.defaultMusicPlayer
         if let bundle = defaultPlayer.bundleIdentifier {
@@ -1409,7 +1383,7 @@ class MusicManager {
 
         let uriForScript = trackUri.isEmpty ? (contextUri ?? "") : trackUri
         guard !uriForScript.isEmpty else {
-            return .failure(reason: "Nothing to play.")
+            return .failure(reason: String(localized: "Nothing to play."))
         }
         if !spotifyAppleScript.isAppRunning() {
             await spotifyAppleScript.launchAndPlay()
@@ -1437,8 +1411,6 @@ class MusicManager {
     func play(contextUri: String) async -> PlaybackResult {
         return await play(trackUri: "", contextUri: contextUri, trackUid: nil, trackIndex: 0)
     }
-
-    // MARK: - Rating & Mode Actions
 
     func toggleLike() async {
         let newLikedState = !self.isLiked
@@ -1580,8 +1552,6 @@ class MusicManager {
         if spotifyPrivateAPI.isLoggedIn { return await spotifyPrivateAPI.setVolume(percent: percent) }
         return false
     }
-
-    // MARK: - Multi-Source State Management
 
     @ObservationIgnored private var appURLCache: [String: URL?] = [:]
     @ObservationIgnored private var appIconCache: [String: NSImage] = [:]
@@ -1759,8 +1729,6 @@ class MusicManager {
         lastNextSongFetchAttempt = Date()
         await spotifyPrivateAPI.refreshQueueForUI()
     }
-
-    // MARK: - Artwork
 
     private func showRemoteArtwork(_ url: URL) {
         artworkURL = url
@@ -2192,7 +2160,6 @@ class MusicManager {
         }
 
         if let newArtwork = payload.artwork {
-            // Only Spotify pins lastTrackIdentity (to the Connect URI); other players re-publish the same song under a new content id once its cover loads.
             self.applyArtwork(newArtwork, trackIdentity: isSpotify ? trackIdentity : nil)
         } else if switchingAwayFromSpotify {
             clearArtwork()
@@ -2249,8 +2216,6 @@ class MusicManager {
         if let rate = payload.playbackRate { return rate != 0 }
         return nil
     }
-
-    // MARK: - Logic & Helpers
 
     private func scheduleTrackIdentifierRefresh() {
         trackIdentifierRefreshTask?.cancel()
@@ -2487,7 +2452,7 @@ class MusicManager {
     func transferSpotifyPlayback(to deviceId: String) async -> PlaybackResult {
         if spotifyPrivateAPI.isLoggedIn {
             let success = await spotifyPrivateAPI.transferPlayback(to: deviceId)
-            return success ? .success : .failure(reason: "Private API transfer failed.")
+            return success ? .success : .failure(reason: String(localized: "Private API transfer failed."))
         } else if isPremiumUser {
             return await spotifyOfficialAPI.transferPlayback(to: deviceId)
         }
@@ -3261,7 +3226,6 @@ class MusicManager {
                 LyricsLog.info("Word timing applied for '\(title)': \(timed.filter(\.hasWordTiming).count) word-synced lines")
                 self.replaceLyrics(timed, preservePosition: true)
                 self.lyricsCache.set(timed, for: cacheKey)
-                // Generated lines come from the untranslated provider text; put the translation back.
                 self.retranslateLyricsIfNeeded()
             }
         )
@@ -3351,8 +3315,6 @@ class MusicManager {
         }
         if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) { NSWorkspace.shared.open(appURL) }
     }
-
-    // MARK: - Lyrics & UI Helpers
 
     private func retranslateLyricsIfNeeded() {
         lyricsTranslationTask?.cancel()

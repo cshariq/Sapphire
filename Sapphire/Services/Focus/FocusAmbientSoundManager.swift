@@ -1,10 +1,3 @@
-//
-//  FocusAmbientSoundManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Foundation
 import Combine
 import AVFoundation
@@ -24,8 +17,6 @@ final class FocusAmbientSoundManager: ObservableObject {
     private var generator: NoiseGenerator?
 
     private init() {}
-
-    // MARK: - Control
 
     func start(type: FocusAmbientSoundType? = nil, volume: Double? = nil) {
         if let type { self.type = type }
@@ -79,8 +70,6 @@ final class FocusAmbientSoundManager: ObservableObject {
         sourceNode = node
     }
 }
-
-// MARK: - Procedural generators (runs on the audio render thread)
 
 final class NoiseGenerator {
     private let type: FocusAmbientSoundType

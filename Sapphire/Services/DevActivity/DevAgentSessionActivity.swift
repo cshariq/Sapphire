@@ -1,10 +1,3 @@
-//
-//  DevAgentSessionActivity.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import Foundation
 
 enum DevAgentSessionActivity {
@@ -34,8 +27,6 @@ enum DevAgentSessionActivity {
             return nil
         }
     }
-
-    // MARK: - Claude
 
     static let claudeConfigRoots: [URL] = {
         let home = URL(fileURLWithPath: NSHomeDirectory())
@@ -147,8 +138,6 @@ enum DevAgentSessionActivity {
         let slug = String(decoding: units, as: UTF16.self)
         return slug.isEmpty ? nil : slug
     }
-
-    // MARK: - Codex
 
     static let codexSessionsRoot: URL = {
         let home = URL(fileURLWithPath: NSHomeDirectory())
@@ -281,8 +270,6 @@ enum DevAgentSessionActivity {
         return standardized.count > 1 && standardized.hasSuffix("/")
             ? String(standardized.dropLast()) : standardized
     }
-
-    // MARK: - Filesystem
 
     private static func newestModification(in directory: URL) -> Date? {
         let key = directory.path

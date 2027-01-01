@@ -1,10 +1,3 @@
-//
-//  LidAngleSensor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-04-01
-//
-
 import AppKit
 import Combine
 import Foundation
@@ -213,13 +206,9 @@ final class LidAngleSensor: ObservableObject {
     private static let pollInterval: TimeInterval = 0.5
     private static let settingsPreviewPollInterval: TimeInterval = 0.15
     private static let hingeAnimationStandbyPollInterval: TimeInterval = 0.05
-    /// Standby only watches for the lid to start moving. Each read is a synchronous HID round trip plus a
-    /// main run loop wake-up, the largest steady cost left while idle or playing media, so a lid that has
-    /// not moved for a while is read a quarter as often, and a shut lid (clamshell) at the default rate.
     private static let hingeAnimationRestingPollInterval: TimeInterval = 0.2
     private static let hingeAnimationClosedPollInterval: TimeInterval = 0.5
     private static let standbyRestDelay: TimeInterval = 5
-    /// Readings are whole degrees and can flicker by one at rest.
     private static let standbyMotionThreshold = 2.0
     private static let standbyClosedAngle = 4.0
     private static let hingeAnimationPollInterval: TimeInterval = 1.0 / 60.0
@@ -263,7 +252,6 @@ final class LidAngleSensor: ObservableObject {
         }
     }
 
-    /// Slows the standby poll while the lid sits still or shut, and restores it on the first movement.
     private func updateStandbyPace(for rawAngle: Double) {
         let now = CACurrentMediaTime()
         if let reference = standbyReferenceAngle {
@@ -394,9 +382,6 @@ final class LidAngleSensor: ObservableObject {
         consecutiveReadFailures = 0
         recoveryAttempts = 0
         nextReopenAttemptTime = 0
-        // The poll runs many times a second for as long as the app is open. It reads
-        // plain copies of what it last published instead of going through the
-        // @Published wrappers on every tick.
         if !reportingMirror {
             reportingMirror = true
             isReporting = true
@@ -409,8 +394,6 @@ final class LidAngleSensor: ObservableObject {
 
         updateVelocity(from: rawAngle)
         updateStandbyPace(for: rawAngle)
-        // Only a running hinge animation needs every tick (it times how long the lid has been still); standby
-        // just watches for the lid to start moving.
         let needsEveryTick = activeClients.contains(.hingeAnimation)
         guard needsEveryTick || rawAngle != angleMirror || !hasPublishedTick else { return }
         angleMirror = rawAngle

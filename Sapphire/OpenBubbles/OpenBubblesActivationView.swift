@@ -1,16 +1,8 @@
-//
-//  OpenBubblesActivationView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-13
-//
-
 import SwiftUI
 import QRCode
 import CommonCrypto
 import SwiftProtobuf
 
-// MARK: - Custom Button Style for Pill Shape
 struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -27,7 +19,6 @@ struct PillButtonStyle: ButtonStyle {
 }
 
 struct OpenBubblesActivationView: View {
-    // MARK: - State Properties
     @State private var preventSharing: Bool = false
     @State private var hardwareQrImage: CGImage?
     @State private var appDownloadQrImage: CGImage?
@@ -51,7 +42,6 @@ struct OpenBubblesActivationView: View {
         case idle, processing, success, error
     }
 
-    // MARK: - Body
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading) {
@@ -138,7 +128,6 @@ struct OpenBubblesActivationView: View {
         }
     }
 
-    // MARK: - Subviews
     @ViewBuilder private var oneTimeCodeSection: some View {
         VStack {
             if let code = oneTimeActivationCode {
@@ -176,7 +165,6 @@ struct OpenBubblesActivationView: View {
         }.transition(.opacity.combined(with: .move(edge: .top)))
     }
 
-    // MARK: - Logic & Helpers
     private func copyToClipboard(_ text: String) {
         NSPasteboard.general.copyString(text)
     }
@@ -258,7 +246,6 @@ struct OpenBubblesActivationView: View {
     }
 }
 
-// MARK: - Helper View for QR Code Sheet
 struct AppDownloadQrView: View {
     let qrImage: CGImage?
     @Environment(\.dismiss) private var dismiss

@@ -1,10 +1,3 @@
-//
-//  NotchConfiguration.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-05-08.
-//
-
 import SwiftUI
 import AppKit
 import CoreGraphics
@@ -36,8 +29,6 @@ struct NotchConfiguration {
         return cutoutWidth.isFinite && cutoutWidth > 0
     }
 
-    // MARK: - Screen Size Adjustments
-    // MARK: - Measured Notch Geometry
     private static var referenceScreen: NSScreen? {
         CursorPosition.visibleNotchWindows.first?.screen
             ?? CursorPosition.targetNotchScreen()
@@ -51,7 +42,6 @@ struct NotchConfiguration {
         return (width: size.width, height: size.height)
     }
 
-    // MARK: - Basic Size Configuration
     static var universalWidth: CGFloat { measuredNotchSize(for: referenceScreen).width }
     static var universalHeight: CGFloat { measuredNotchSize(for: referenceScreen).height }
     static var initialSize: CGSize { CGSize(width: universalWidth, height: universalHeight) }
@@ -70,7 +60,6 @@ struct NotchConfiguration {
 
     static var collapseAnimationDelay: TimeInterval = 0
 
-    // MARK: - Animation Configurations (Represents the 'Snappy' default)
     static var expandAnimation = Animation.notchMorphSpring(response: 0.4, dampingFraction: 0.55)
     static var widgetSwitchAnimation = Animation.notchMorphSpring(response: 0.4, dampingFraction: 0.95)
     static var swipeOpenAnimation = Animation.notchMorphSpring(response: 0.35, dampingFraction: 0.45)
@@ -82,7 +71,6 @@ struct NotchConfiguration {
     static var bottomContentTransitionAnimation = Animation.notchMorphTiming(.easeInOut, duration: 0.3)
     static var activityOpacityAnimation = Animation.notchMorphTiming(.easeInOut, duration: 0.2)
 
-    // MARK: - Blur Animation Configurations
     static var blurAnimation = Animation.notchMorphTiming(.easeIn, duration: 0.1)
     static var blurRemovalAnimation = Animation.notchMorphTiming(.easeOut, duration: 0.22)
     static var widgetBlurRadiusMax: CGFloat = 30
@@ -99,13 +87,11 @@ struct NotchConfiguration {
     static var expandedShadowOffset: CGPoint { CGPoint(x: 0, y: 8) }
     static var notchShadowBleed: CGFloat = 28
 
-    // MARK: - Content Padding and Layout
     static var contentHorizontalPadding: CGFloat = 35
     static var contentVisibilityThresholdHeight: CGFloat { universalHeight + 1 }
     static var primaryWidgetSwitchDelay: TimeInterval = 0.2
     static var dragActivationCollapseDelay: TimeInterval = 0.05
 
-    // MARK: - Battery View Configuration
     static var batteryTextFontSize: CGFloat = 12
     static var batteryIconSize: CGFloat = 22
     static var batteryValueFontSize: CGFloat = 7
@@ -117,18 +103,15 @@ struct NotchConfiguration {
     static var batteryFrameWidth: CGFloat = 22
     static var batteryFrameHeight: CGFloat = 10
 
-    // MARK: - Notch Activity View Configuration
     static var activityContentHorizontalPadding: CGFloat = 15
     static var activityDefaultHorizontalPadding: CGFloat = 13
     static var activityWithContentHorizontalPadding: CGFloat = 15
 
-    // MARK: - Button Configuration
     static var buttonHoverAnimationDuration: TimeInterval = 0.15
     static var buttonHoverScaleFactor: CGFloat = 1.1
     static var buttonSpringAnimationResponse: Double = 0.4
     static var buttonSpringAnimationDampingFraction: Double = 0.6
 
-    // MARK: - Gemini Button Configuration
     static var geminiButtonBaseSize: CGFloat = 25
     static var geminiButtonInactiveIconSize: CGFloat = 14
     static var geminiButtonActiveIconSize: CGFloat = 12
@@ -143,7 +126,6 @@ struct NotchConfiguration {
     static var geminiGlowBaseRadiusExpanded: CGFloat = 25
     static var geminiGlowAudioRadiusMultiplier: CGFloat = 15
 
-    // MARK: - Animation Transition Timings
     static var contentUpdateDelay: TimeInterval = 0.1
     static var activityAnimationOutDelay: TimeInterval = 0.3
     static var autoContentRenderDelay: TimeInterval = 0.3
@@ -151,7 +133,6 @@ struct NotchConfiguration {
     static var activitySizeChangeDelay: TimeInterval = 0.25
     static var expandButtonAnimationScaleMultiplier: CGFloat = 1.05
 
-    // MARK: - Settings Window Configuration
     static var settingsWindowWidth: CGFloat = 950
     static var settingsWindowHeight: CGFloat = 720
     static var settingsWindowMinWidth: CGFloat = 800
@@ -161,10 +142,7 @@ struct NotchConfiguration {
     static var onboardingWindowWidth: CGFloat = 1200
     static var onboardingWindowHeight: CGFloat = 820
 
-    // MARK: - Menu Type Detection
 }
-
-// MARK: - Notch Screens
 
 enum NotchScreens {
     static func screens(for settings: Settings, among screens: [NSScreen] = NSScreen.screens) -> [NSScreen] {
@@ -195,8 +173,6 @@ enum NotchScreens {
     }
 }
 
-// MARK: - Environment
-
 private struct NotchBandHeightKey: EnvironmentKey {
     static let defaultValue: CGFloat = 32
 }
@@ -207,8 +183,6 @@ extension EnvironmentValues {
         set { self[NotchBandHeightKey.self] = newValue }
     }
 }
-
-// MARK: - Expanded Sizing
 
 enum NotchSizing {
     static func expandedContentSize(
@@ -224,10 +198,8 @@ enum NotchSizing {
     }
 }
 
-// MARK: - Resolved Configuration
 struct ResolvedNotchConfiguration: Equatable {
 
-    // MARK: - Basic Size Configuration
     let universalWidth: CGFloat
     let universalHeight: CGFloat
     var initialSize: CGSize { CGSize(width: universalWidth, height: universalHeight) }
@@ -242,25 +214,20 @@ struct ResolvedNotchConfiguration: Equatable {
     let displayScale: CGFloat
     let cameraWidth: CGFloat
 
-    // MARK: - Hover State
     let scaleFactor: CGFloat
     var hoverExpandedSize: CGSize { CGSize(width: universalWidth * scaleFactor, height: universalHeight * scaleFactor) }
     let hoverExpandedCornerRadius: CGFloat
 
-    // MARK: - Auto-Expanded State
     let autoExpandedCornerRadius: CGFloat
     let autoExpandedTallHeight: CGFloat
     let autoExpandedContentVerticalPadding: CGFloat
 
-    // MARK: - Click-Expanded State
     let clickExpandedCornerRadius: CGFloat
     let liveActivityBottomCornerRadius: CGFloat
 
-    // MARK: - Delays
     let collapseAnimationDelay: TimeInterval
     let dragActivationCollapseDelay: TimeInterval
 
-    // MARK: - Animation Configurations
     let expandAnimation: Animation
     let widgetSwitchAnimation: Animation
     let swipeOpenAnimation: Animation
@@ -275,7 +242,6 @@ struct ResolvedNotchConfiguration: Equatable {
     let bottomContentTransitionAnimation: Animation
     let activityOpacityAnimation: Animation
 
-    // MARK: - Blur Animation Configurations
     let blurAnimation = NotchConfiguration.blurAnimation
     let blurRemovalAnimation = NotchConfiguration.blurRemovalAnimation
     let widgetBlurRadiusMax: CGFloat
@@ -283,7 +249,6 @@ struct ResolvedNotchConfiguration: Equatable {
     let activityBlurRadiusMax: CGFloat
     let activityBlurAnimation = NotchConfiguration.activityBlurAnimation
 
-    // MARK: - Shadow
     let expandedShadowColor: Color
     let expandedShadowRadius: CGFloat
     let expandedShadowOffsetY: CGFloat
@@ -292,25 +257,20 @@ struct ResolvedNotchConfiguration: Equatable {
     let restingShadowRadius: CGFloat
     let restingShadowOffsetY: CGFloat
 
-    // MARK: - Content Padding and Layout
     let contentTopPadding: CGFloat
     let contentBottomPadding: CGFloat
     let contentHorizontalPadding: CGFloat
 
-    // MARK: - Lyric View Configuration
     let lyricsFontSize: CGFloat
     let lyricsMaxWidth: CGFloat
 
-    // MARK: - Navigation Header Configuration
     let navHeaderLeadingPadding: CGFloat
     let navHeaderTopPadding: CGFloat
     let navHeaderTitleFontSize: CGFloat
     let navHeaderTitleTopPadding: CGFloat
 
-    // MARK: - Default Mode Icons Configuration
     let defaultModeIconsHorizontalPadding: CGFloat
 
-    // MARK: - Other static values
     let activityContentHorizontalPadding: CGFloat
     let activityDefaultHorizontalPadding: CGFloat
     let activityWithContentHorizontalPadding: CGFloat

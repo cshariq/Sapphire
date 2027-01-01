@@ -1,10 +1,3 @@
-//
-//  AppActivitiesSettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-//
-
 import SwiftUI
 
 struct AppActivitiesSettingsView: View {

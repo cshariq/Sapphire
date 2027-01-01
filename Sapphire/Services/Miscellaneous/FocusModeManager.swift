@@ -1,16 +1,7 @@
-//
-//  FocusModeManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-07
-//
-
 import Foundation
 import Combine
 import AppKit
 import Intents
-
-// MARK: - 1. Public-Facing Data Models & Conversion Logic
 
 public struct FocusStatus: Equatable, Sendable {
     public let name: String
@@ -53,8 +44,6 @@ extension FocusStatus {
         )
     }
 }
-
-// MARK: - 2. The Focus Mode Manager (Continuous File Polling)
 
 @MainActor
 class FocusModeManager: NSObject, ObservableObject {
@@ -100,6 +89,7 @@ class FocusModeManager: NSObject, ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
+            self?.followUpPending = true
             self?.scheduleFocusRefresh(debounce: false)
         }
     }
@@ -130,8 +120,24 @@ class FocusModeManager: NSObject, ObservableObject {
 
             guard let self, !Task.isCancelled, self.refreshGeneration == generation else { return }
             self.refreshTask = nil
-            self.applyResolvedStatus(fileStatus: snapshot?.status)
+            self.applyResolvedStatus(fileStatus: snapshot?.status, lastInvalidation: snapshot?.lastInvalidation)
+            if debounce || self.followUpPending {
+                self.followUpPending = false
+                self.scheduleFollowUpRefresh()
+            }
         }
+    }
+
+    private var followUpPending = false
+    private var followUpWork: DispatchWorkItem?
+
+    private func scheduleFollowUpRefresh() {
+        followUpWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.scheduleFocusRefresh(debounce: false)
+        }
+        followUpWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
     }
 
     nonisolated private static func readFocusSnapshot(
@@ -140,18 +146,21 @@ class FocusModeManager: NSObject, ObservableObject {
     ) throws -> FocusFileSnapshot {
         let assertionsData = try Data(contentsOf: assertionsURL, options: .mappedIfSafe)
         let assertions = try JSONDecoder().decode(Assertions.self, from: assertionsData)
-        let activeIdentifier = assertions.data.first?.storeAssertionRecords
+        let lastInvalidation = assertions.data.first?.storeInvalidationRecords?
+            .compactMap(\.invalidationDateTimestamp).max()
+            .map { Date(timeIntervalSinceReferenceDate: $0) }
+        let activeIdentifier = assertions.data.first?.storeAssertionRecords?
             .max(by: { $0.assertionStartDateTimestamp < $1.assertionStartDateTimestamp })?
             .assertionDetails.assertionDetailsModeIdentifier
 
         guard let activeIdentifier else {
-            return FocusFileSnapshot(status: .notActive)
+            return FocusFileSnapshot(status: .notActive, lastInvalidation: lastInvalidation)
         }
 
         let modesData = try Data(contentsOf: modesURL, options: .mappedIfSafe)
         let configurations = try JSONDecoder().decode(ModeConfigurations.self, from: modesData)
         guard let mode = configurations.data.first?.modeConfigurations[activeIdentifier]?.mode else {
-            return FocusFileSnapshot(status: .notActive)
+            return FocusFileSnapshot(status: .notActive, lastInvalidation: lastInvalidation)
         }
 
         return FocusFileSnapshot(
@@ -162,11 +171,13 @@ class FocusModeManager: NSObject, ObservableObject {
                 identifier: mode.modeIdentifier,
                 tintColorName: mode.tintColorName,
                 tintColorNames: mode.symbolDescriptorTintColorNames
-            )
+            ),
+            lastInvalidation: lastInvalidation
         )
     }
 
-    private func applyResolvedStatus(fileStatus: FocusStatus?) {
+    private func applyResolvedStatus(fileStatus: FocusStatus?, lastInvalidation: Date?) {
+        let justTurnedOff = lastInvalidation.map { Date().timeIntervalSince($0) < 20 } ?? false
         let intentFocused: Bool? = {
             guard INFocusStatusCenter.default.authorizationStatus == .authorized else { return nil }
             return INFocusStatusCenter.default.focusStatus.isFocused
@@ -175,7 +186,7 @@ class FocusModeManager: NSObject, ObservableObject {
         let resolved: FocusStatus
         if let fileStatus, fileStatus.isActive {
             resolved = fileStatus
-        } else if intentFocused == true {
+        } else if intentFocused == true, !(fileStatus != nil && justTurnedOff) {
             resolved = FocusStatus(
                 name: fileStatus?.name == "None" || fileStatus == nil ? "Focus" : (fileStatus?.name ?? "Focus"),
                 symbolName: fileStatus?.symbolName ?? "moon.fill",
@@ -210,9 +221,8 @@ class FocusModeManager: NSObject, ObservableObject {
 
 private struct FocusFileSnapshot: Sendable {
     let status: FocusStatus
+    var lastInvalidation: Date? = nil
 }
-
-// MARK: - 3. Private Data Models for JSON Parsing
 
 private struct ModeConfigurations: Decodable {
     let data: [ModeConfigurationsData]
@@ -239,7 +249,12 @@ private struct Assertions: Decodable {
 }
 
 private struct AssertionData: Decodable {
-    let storeAssertionRecords: [StoreAssertionRecord]
+    let storeAssertionRecords: [StoreAssertionRecord]?
+    let storeInvalidationRecords: [StoreInvalidationRecord]?
+}
+
+private struct StoreInvalidationRecord: Decodable {
+    let invalidationDateTimestamp: Double?
 }
 
 private struct StoreAssertionRecord: Decodable {

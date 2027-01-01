@@ -1,9 +1,3 @@
-//
-//  FocusWebsiteBlocker.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-30
-
 import Foundation
 import AppKit
 import Network
@@ -30,7 +24,6 @@ final class FocusWebsiteBlocker {
         ) { [weak self] _ in
             self?.removeHostsEntriesAndFlush()
         }
-        // Entries left by a crash mid-session: the helper isn't up yet at launch, so clear them once it is.
         leftoverCleanup = HelperManager.shared.$status
             .first { $0 == .enabled }
             .sink { [weak self] _ in

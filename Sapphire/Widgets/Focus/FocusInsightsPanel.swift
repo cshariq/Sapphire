@@ -1,9 +1,3 @@
-//
-//  FocusInsightsPanel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import SwiftUI
 
 struct FocusInsightsPanel: View {

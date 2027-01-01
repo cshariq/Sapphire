@@ -1,9 +1,3 @@
-//
-//  PasteboardLane.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-
 import AppKit
 
 nonisolated final class PasteboardLane: @unchecked Sendable {

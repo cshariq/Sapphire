@@ -1,10 +1,3 @@
-//
-//  DisplayGammaController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import AppKit
 import CoreGraphics
 import os.log
@@ -133,8 +126,6 @@ final class DisplayGammaController {
         return true
     }
 
-    // MARK: - System resets
-
     private func updateObservers() {
         if entries.isEmpty {
             observers.forEach { $0.center.removeObserver($0.token) }
@@ -171,8 +162,6 @@ final class DisplayGammaController {
         reapplyWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: item)
     }
-
-    // MARK: - CoreGraphics
 
     private static func readTable(_ displayID: CGDirectDisplayID) -> GammaTable? {
         let capacity = CGDisplayGammaTableCapacity(displayID)

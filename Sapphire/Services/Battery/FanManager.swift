@@ -1,15 +1,6 @@
-//
-//  FanManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-23
-//
-
 import Foundation
 import Combine
 import AppKit
-
-// MARK: - Data Models
 
 struct FanCurvePoint: Codable, Equatable, Identifiable {
     var id: UUID = UUID()
@@ -86,8 +77,6 @@ struct TemperatureSensor: Identifiable, Hashable {
     var name: String { SensorNameMap.name(for: key) }
     var value: Double = 0
 }
-
-// MARK: - Fan Manager
 
 @MainActor
 class FanManager: ObservableObject {
@@ -290,8 +279,6 @@ class FanManager: ObservableObject {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    // MARK: - Monitoring loop
-
     private func startMonitoring() {
         guard monitorTimer == nil else { return }
         monitorTimer = Timer.scheduledCoalescing(withTimeInterval: Self.monitorInterval, repeats: true) { [weak self] _ in
@@ -425,8 +412,6 @@ class FanManager: ObservableObject {
         }
     }
 
-    // MARK: - Modes
-
     func setFanMode(for fanID: Int, to mode: FanControlMode) {
         guard fans.contains(where: { $0.id == fanID }) else { return }
         guard fanModes[fanID] != mode else { return }
@@ -522,8 +507,6 @@ class FanManager: ObservableObject {
             FanCurvePoint(temperature: 85, rpm: fan.maxRPM)
         ]
     }
-
-    // MARK: - Lease
 
     private func refreshLeaseState() {
         guard hasForcedFans, leaseSupport != .unsupported else {
@@ -639,8 +622,6 @@ class FanManager: ObservableObject {
         }
     }
 
-    // MARK: - Persistence
-
     private func loadPersistedModes() {
         let stored = SettingsModel.shared.current.fanControlModes
         fanModes = stored.reduce(into: [:]) { result, entry in
@@ -661,8 +642,6 @@ class FanManager: ObservableObject {
         BatteryManager.shared.getHelper()
     }
 }
-
-// MARK: - Async Helper Wrappers
 
 private enum HelperAsyncTimeout {
     static let seconds: TimeInterval = 8.0

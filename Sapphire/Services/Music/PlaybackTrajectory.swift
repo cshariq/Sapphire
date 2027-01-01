@@ -1,9 +1,3 @@
-//
-//  PlaybackTrajectory.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-09
-
 import SwiftUI
 
 struct PlaybackTrajectory: Equatable {

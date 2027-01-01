@@ -26,6 +26,7 @@ struct ClipboardAndFileToolsTests {
         )
     }
 
+#if !PUBLIC_BUILD
     // MARK: - URL cleaning
 
     @Test func stripsNewTrackingParameters() {
@@ -48,6 +49,7 @@ struct ClipboardAndFileToolsTests {
         let cleaned = CleanURLManager.cleanedURL("https://example.com/a?q=a%20b%26c&ref=x", extraParams: ["REF"])
         #expect(cleaned == "https://example.com/a?q=a%20b%26c")
     }
+#endif
 
     // MARK: - Retention budget
 

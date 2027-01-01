@@ -1,14 +1,7 @@
-//
-//  MusicWaveformOutput.swift
-//  Sapphire
-//
-
 import AudioToolbox
 import Combine
 import Observation
 
-/// Follow the player if it uses an output other than the system default.
-/// Only visible waveforms keep a reference to the monitor.
 @MainActor
 @Observable
 final class MusicWaveformOutput {
@@ -39,7 +32,6 @@ final class MusicWaveformOutput {
     private init(source: Source) {
         self.source = source
         refreshRoute()
-        // An app can publish Now Playing before attaching its audio device.
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(350)) { [weak self] in
             self?.refreshRoute()
         }
@@ -117,13 +109,10 @@ final class MusicWaveformOutput {
             guard let value, value.isFinite, (0...1).contains(value) else { return nil }
             return value
         }
-        // Bluetooth outputs often expose only a virtual main control and two channels.
-        // Fixed-level outputs have no controls. Never reuse the previous device's mute.
         return valid(virtual) ?? valid(main) ?? [valid(left), valid(right)].compactMap { $0 }.max() ?? 1
     }
 
     nonisolated static func scale(for volume: Float) -> Float {
-        // Preserve visible movement at quiet listening levels, but respect mute.
         guard volume > 0 else { return 0 }
         return 0.4 + 0.6 * sqrtf(min(volume, 1))
     }

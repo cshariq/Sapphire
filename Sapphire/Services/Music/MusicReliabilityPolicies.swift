@@ -1,14 +1,5 @@
-//
-//  MusicReliabilityPolicies.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import CryptoKit
 import Foundation
-
-// MARK: - Now-playing stream restarts
 
 struct StreamRestartPolicy: Equatable {
     var baseDelay: TimeInterval = 1
@@ -30,8 +21,6 @@ struct StreamRestartPolicy: Equatable {
 
     mutating func reset() { attempts = 0 }
 }
-
-// MARK: - Line framing
 
 struct NewlineFramer {
     let limit: Int
@@ -80,8 +69,6 @@ struct NewlineFramer {
     }
 }
 
-// MARK: - Artwork identity
-
 enum ArtworkDigest {
     static func of(base64 string: String) -> String {
         var hasher = SHA256()
@@ -104,8 +91,6 @@ enum ArtworkGracePolicy {
         return now.timeIntervalSince(trackChangedAt) >= interval
     }
 }
-
-// MARK: - Adapter commands
 
 enum AdapterCommand: Equatable {
     case send(Int)
@@ -172,8 +157,6 @@ struct CommandServerHealth: Equatable {
     }
 }
 
-// MARK: - Player modes from MediaRemote
-
 struct PlayerModeCalibration: Equatable {
     enum Numbering: CaseIterable, Equatable {
         case zeroBased
@@ -230,8 +213,6 @@ struct PlayerModeCalibration: Equatable {
         return numbering.modes(shuffle: shuffle, repeat: repeatValue)
     }
 }
-
-// MARK: - Lyrics
 
 enum LyricsDurationMatch {
     static let tolerance: TimeInterval = 2

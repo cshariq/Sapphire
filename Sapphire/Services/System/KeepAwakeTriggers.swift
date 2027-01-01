@@ -1,10 +1,3 @@
-//
-//  KeepAwakeTriggers.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import AppKit
 import CoreGraphics
 import Foundation
@@ -115,8 +108,6 @@ final class KeepAwakeTriggerMonitor {
         onChange(decision)
     }
 
-    // MARK: - Apps
-
     private func installAppWatching() {
         removeAppWatching()
         state.watchedAppRunning = isAnyWatchedAppRunning(excluding: nil)
@@ -160,8 +151,6 @@ final class KeepAwakeTriggerMonitor {
         }
     }
 
-    // MARK: - Power
-
     private func installPowerWatching() {
         guard powerSource == nil else { return }
         state.onACPower = Self.isOnACPower()
@@ -196,8 +185,6 @@ final class KeepAwakeTriggerMonitor {
         }
         return (type as String) == kIOPMACPowerKey
     }
-
-    // MARK: - Displays
 
     private func installDisplayWatching() {
         guard displayObserver == nil else { return }
@@ -242,8 +229,6 @@ final class KeepAwakeTriggerMonitor {
         }
         return KeepAwakeTriggerEvaluator.hasExternalDisplay(displays)
     }
-
-    // MARK: - Lock
 
     private func installLockWatching() {
         guard lockObservers.isEmpty else { return }

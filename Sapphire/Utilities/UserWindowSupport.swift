@@ -1,9 +1,3 @@
-//
-//  UserWindowSupport.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import AppKit
 import SwiftUI
 import ServiceManagement
@@ -198,12 +192,14 @@ enum HelperAlertPresenter {
             buttons = [String(localized: "Open Login Items"), String(localized: "OK")]
         case .spawnFailed:
             buttons = [String(localized: "Reset Helper"), String(localized: "Open Login Items"), String(localized: "OK")]
+        case .recordDamaged:
+            buttons = [String(localized: "Copy Command"), String(localized: "OK")]
         }
 
         presentModal(
             messageText: String(localized: "Sapphire Helper  ·  \(issue.code)"),
             informativeText: issue.instructions,
-            alertStyle: issue == .spawnFailed ? .critical : .warning,
+            alertStyle: issue == .spawnFailed || issue == .recordDamaged ? .critical : .warning,
             buttonTitles: buttons
         ) { index in
             switch issue {
@@ -222,6 +218,10 @@ enum HelperAlertPresenter {
                     HelperManager.shared.resetOwnBackgroundActivity()
                 } else if index == 1 {
                     SMAppService.openSystemSettingsLoginItems()
+                }
+            case .recordDamaged:
+                if index == 0 {
+                    HelperManager.copyResetCommand()
                 }
             }
         }

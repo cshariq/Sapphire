@@ -1,10 +1,3 @@
-//
-//  MenuBarHiddenItemsBar.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 import SwiftUI
 
@@ -35,8 +28,6 @@ final class MenuBarHiddenItemsBar: ObservableObject {
     private static let height: CGFloat = 40
 
     private init() {}
-
-    // MARK: - Presentation
 
     func toggle(below anchor: CGRect?) {
         isVisible ? close() : show(below: anchor)
@@ -102,8 +93,6 @@ final class MenuBarHiddenItemsBar: ObservableObject {
         }
     }
 
-    // MARK: - Opening an item
-
     func activate(_ entry: Entry) {
         close()
         let restrictor = MenuBarVisibilityRestrictor.shared
@@ -146,8 +135,6 @@ final class MenuBarHiddenItemsBar: ObservableObject {
         RunLoop.main.add(timer, forMode: .common)
         rehideTimer = timer
     }
-
-    // MARK: - Panel
 
     private func ensurePanel() {
         guard panel == nil else { return }
@@ -215,8 +202,6 @@ final class MenuBarHiddenItemsBar: ObservableObject {
         }
     }
 }
-
-// MARK: - View
 
 private struct MenuBarHiddenItemsBarView: View {
     @ObservedObject var bar: MenuBarHiddenItemsBar

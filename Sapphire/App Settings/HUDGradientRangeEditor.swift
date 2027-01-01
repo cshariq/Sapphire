@@ -1,19 +1,11 @@
-//
-//  HUDGradientRangeEditor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-28
-
 import SwiftUI
 
-/// A preview of the Gradient HUD style with a handle where color 2 and color 3 take over.
 struct HUDGradientRangeEditor: View {
     @Binding var color2Start: Int
     @Binding var color3Start: Int
     let colors: [CGColor]
     let transition: HUDGradientTransition
 
-    /// The narrowest range a color can be squeezed to, in percent.
     private static let minimumRange = 5
 
     @State private var draft2: Int?

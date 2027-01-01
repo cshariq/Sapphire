@@ -1,10 +1,3 @@
-//
-//  BatteryMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-03.
-//
-
 import Foundation
 import IOKit.ps
 import AppKit

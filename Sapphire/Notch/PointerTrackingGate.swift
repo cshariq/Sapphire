@@ -1,9 +1,3 @@
-//
-//  PointerTrackingGate.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-05
-
 import AppKit
 
 @MainActor

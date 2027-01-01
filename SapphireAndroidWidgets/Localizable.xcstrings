@@ -4,19 +4,19 @@
     "%@": {
       "comment": "User-supplied Android widget label; preserve verbatim.",
       "localizations": {
-        "en": {
+        "ca": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
           }
         },
-        "zh-Hans": {
+        "cs": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
           }
         },
-        "zh-Hant": {
+        "da": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
@@ -28,13 +28,55 @@
             "value": "%@"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
@@ -58,13 +100,85 @@
             "value": "%@"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@"
+          }
+        },
+        "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "%@"
@@ -75,19 +189,19 @@
     },
     "+%lld": {
       "localizations": {
-        "en": {
+        "ca": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
           }
         },
-        "zh-Hans": {
+        "cs": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
           }
         },
-        "zh-Hant": {
+        "da": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
@@ -99,13 +213,55 @@
             "value": "+%lld"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
@@ -129,7 +285,31 @@
             "value": "+%lld"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "ro": {
           "stringUnit": {
             "state": "translated",
             "value": "+%lld"
@@ -140,28 +320,76 @@
             "state": "translated",
             "value": "+%lld"
           }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
         }
       }
     },
     "Add an Android widget in Sapphire": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add an Android widget in Sapphire"
+            "value": "Afegeix un widget d’Android a Sapphire"
           }
         },
-        "zh-Hans": {
+        "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Sapphire 中添加 Android 小组件"
+            "value": "Přidat widget Androidu v Sapphire"
           }
         },
-        "zh-Hant": {
+        "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Sapphire 中加入 Android 小工具"
+            "value": "Tilføj en Android-widget i Sapphire"
           }
         },
         "de": {
@@ -170,16 +398,58 @@
             "value": "Android-Widget in Sapphire hinzufügen"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσθέστε ένα γραφικό στοιχείο Android στο Sapphire"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an Android widget in Sapphire"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir un widget de Android en Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää Android-widget Sapphiressa"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter un widget Android dans Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire में Android विजेट जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte Android widget u Sapphire"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget hozzáadása a Sapphire-ban"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan widget Android di Sapphire"
           }
         },
         "it": {
@@ -200,10 +470,34 @@
             "value": "Sapphire에서 Android 위젯 추가"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legg til en Android-widget i Sapphire"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg een Android-widget toe in Sapphire"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj widżet Androida w Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar um widget Android no Sapphire"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă un widget Android în Sapphire"
           }
         },
         "ru": {
@@ -211,27 +505,75 @@
             "state": "translated",
             "value": "Добавьте виджет Android в Sapphire"
           }
-        }
-      }
-    },
-    "Add from your phone": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add from your phone"
+            "value": "Pridať widget Android v Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till en Android-widget i Sapphire"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มวิดเจ็ต Android ใน Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire'da bir Android widget'ı ekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати віджет Android у Sapphire"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm tiện ích Android trong Sapphire"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从手机添加"
+            "value": "在 Sapphire 中添加 Android 小组件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從手機加入"
+            "value": "在 Sapphire 中加入 Android 小工具"
+          }
+        }
+      }
+    },
+    "Add from your phone": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix des del telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat z telefonu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilføj fra din telefon"
           }
         },
         "de": {
@@ -240,16 +582,58 @@
             "value": "Von Ihrem Smartphone hinzufügen"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσθήκη από το τηλέφωνό σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add from your phone"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir desde tu teléfono"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää puhelimestasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter depuis votre téléphone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन से जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj s telefona"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozzáadás a telefonról"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan dari ponsel Anda"
           }
         },
         "it": {
@@ -270,10 +654,34 @@
             "value": "휴대전화에서 추가"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legg til fra telefonen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe vanaf je telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj z telefonu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar do seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă de pe telefon"
           }
         },
         "ru": {
@@ -281,27 +689,75 @@
             "state": "translated",
             "value": "Добавить с телефона"
           }
-        }
-      }
-    },
-    "Add widgets from your phone": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add widgets from your phone"
+            "value": "Pridať z telefónu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till från din telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มจากโทรศัพท์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan ekleyin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати з телефону"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm từ điện thoại của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从手机添加小组件"
+            "value": "从手机添加"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從手機加入小工具"
+            "value": "從手機加入"
+          }
+        }
+      }
+    },
+    "Add widgets from your phone": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix widgets des del telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat widgety z telefonu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilføj widgets fra din telefon"
           }
         },
         "de": {
@@ -310,16 +766,58 @@
             "value": "Widgets von Ihrem Smartphone hinzufügen"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσθήκη γραφικών στοιχείων από το τηλέφωνό σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add widgets from your phone"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir widgets desde tu teléfono"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää widgettejä puhelimestasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter des widgets depuis votre téléphone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन से विजेट जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte widgete s telefona"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgetek hozzáadása a telefonról"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan widget dari ponsel Anda"
           }
         },
         "it": {
@@ -340,10 +838,34 @@
             "value": "휴대전화에서 위젯 추가"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legg til widgeter fra telefonen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg widgets toe vanaf je telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj widżety z telefonu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar widgets do seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă widgeturi de pe telefon"
           }
         },
         "ru": {
@@ -351,27 +873,75 @@
             "state": "translated",
             "value": "Добавьте виджеты с телефона"
           }
-        }
-      }
-    },
-    "Adding from your phone — allow it there if asked": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adding from your phone — allow it there if asked"
+            "value": "Pridať widgety z telefónu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till widgets från din telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มวิดเจ็ตจากโทรศัพท์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget'ları telefonunuzdan ekleyin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати віджети з телефону"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm tiện ích từ điện thoại của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在从手机添加；如有提示，请在手机上允许"
+            "value": "从手机添加小组件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在從手機加入；如有提示，請在手機上允許"
+            "value": "從手機加入小工具"
+          }
+        }
+      }
+    },
+    "Adding from your phone — allow it there if asked": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegint des del telèfon: permet-ho allà si te’n pregunta"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidávání z telefonu – pokud se tam zobrazí výzva, povolte to"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilføjer fra din telefon – tillad det dér, hvis du bliver spurgt"
           }
         },
         "de": {
@@ -380,16 +950,58 @@
             "value": "Wird von Ihrem Smartphone hinzugefügt – erlauben Sie es dort, falls Sie gefragt werden"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσθήκη από το τηλέφωνό σας — επιτρέψτε το εκεί αν σας ζητηθεί"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adding from your phone — allow it there if asked"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadiendo desde tu teléfono: permítelo allí si se te pide"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisätään puhelimestasi — salli se siellä, jos kysytään"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajout depuis votre téléphone — autorisez-le là-bas si on vous le demande"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ोन से जोड़ा जा रहा है — पूछे जाने पर वहाँ अनुमति दें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodavanje s telefona — dopustite to ondje ako se zatraži"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozzáadás a telefonról – ha ott kéri, engedélyezze"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menambahkan dari ponsel Anda — izinkan di sana jika diminta"
           }
         },
         "it": {
@@ -410,10 +1022,34 @@
             "value": "휴대전화에서 추가하는 중입니다. 요청되면 휴대전화에서 허용하십시오"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legger til fra telefonen – tillat det der hvis du blir spurt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezig met toevoegen vanaf je telefoon — sta het daar toe als erom wordt gevraagd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodawanie z telefonu — zezwól na to na telefonie, jeśli pojawi się prośba"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionando do seu celular — permita lá, se solicitado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se adaugă de pe telefon — permite acolo, dacă ți se cere"
           }
         },
         "ru": {
@@ -421,27 +1057,75 @@
             "state": "translated",
             "value": "Добавление с телефона — разрешите это на телефоне, если потребуется"
           }
-        }
-      }
-    },
-    "All the widgets from your Android phone that are on your Mac, together.": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "All the widgets from your Android phone that are on your Mac, together."
+            "value": "Pridáva sa z telefónu – ak sa tam zobrazí výzva, povoľte"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägger till från din telefon – tillåt det där om du tillfrågas"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังเพิ่มจากโทรศัพท์ของคุณ — อนุญาตบนโทรศัพท์หากมีข้อความถาม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan ekleniyor — istenirse orada izin verin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додавання з телефону — дозвольте це на ньому, якщо буде запит"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang thêm từ điện thoại của bạn — hãy cho phép trên đó nếu được hỏi"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "集中显示已添加到 Mac 上的 Android 手机小组件。"
+            "value": "正在从手机添加；如有提示，请在手机上允许"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "集中顯示已加入 Mac 的 Android 手機小工具。"
+            "value": "正在從手機加入；如有提示，請在手機上允許"
+          }
+        }
+      }
+    },
+    "All the widgets from your Android phone that are on your Mac, together.": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tots els widgets del telèfon Android que són al Mac, junts."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všechny widgety z vašeho telefonu s Androidem, které jsou na vašem Macu, pohromadě."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle widgets fra din Android-telefon, som findes på din Mac, samlet."
           }
         },
         "de": {
@@ -450,16 +1134,58 @@
             "value": "Alle Widgets Ihres Android-Smartphones, die sich auf Ihrem Mac befinden, zusammen."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όλα τα γραφικά στοιχεία του τηλεφώνου σας Android που βρίσκονται στο Mac σας, μαζί."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All the widgets from your Android phone that are on your Mac, together."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Todos los widgets de tu teléfono Android que están en tu Mac, juntos."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaikki Android-puhelimesi widgetit, jotka ovat Macillasi, yhdessä."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tous les widgets de votre téléphone Android présents sur votre Mac, réunis."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Android फ़ोन के वे सभी विजेट जो आपके Mac पर हैं, एक साथ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svi widgeti s vašeg Android telefona koji su na vašem Macu, zajedno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az Android-telefon összes, a Macen is lévő widgetje együtt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua widget dari ponsel Android Anda yang ada di Mac Anda, bersama-sama."
           }
         },
         "it": {
@@ -480,10 +1206,34 @@
             "value": "Mac에 있는 Android 휴대전화의 모든 위젯을 한곳에 모았습니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle widgetene fra Android-telefonen din som finnes på Macen, samlet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle widgets van je Android-telefoon die op je Mac staan, bij elkaar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie widżety z Twojego telefonu z Androidem, które są na Macu, razem."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Todos os widgets do seu celular Android que estão no seu Mac, juntos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toate widgeturile de pe telefonul tău Android care sunt pe Mac, la un loc."
           }
         },
         "ru": {
@@ -491,27 +1241,75 @@
             "state": "translated",
             "value": "Все виджеты вашего телефона Android, которые есть на вашем Mac, вместе."
           }
-        }
-      }
-    },
-    "Android Widget": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android Widget"
+            "value": "Všetky widgety z vášho telefónu s Androidom, ktoré sú na vašom Macu, spolu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla widgets från din Android-telefon som finns på din Mac, tillsammans."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ตทั้งหมดจากโทรศัพท์ Android ของคุณที่อยู่บน Mac ของคุณ รวมไว้ด้วยกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android telefonunuzdaki ve Mac'inizde bulunan tüm widget'lar bir arada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі віджети з вашого телефону Android, які є на вашому Mac, разом."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả tiện ích từ điện thoại Android của bạn đang có trên Mac, cùng nhau."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小组件"
+            "value": "集中显示已添加到 Mac 上的 Android 手机小组件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小工具"
+            "value": "集中顯示已加入 Mac 的 Android 手機小工具。"
+          }
+        }
+      }
+    },
+    "Android Widget": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget d’Android"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Androidu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
           }
         },
         "de": {
@@ -520,13 +1318,55 @@
             "value": "Android-Widget"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφικό στοιχείο Android"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widget"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget de Android"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android विजेट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android"
@@ -550,7 +1390,31 @@
             "value": "Android 위젯"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżet Androida"
+          }
+        },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android"
+          }
+        },
+        "ro": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android"
@@ -561,27 +1425,75 @@
             "state": "translated",
             "value": "Виджет Android"
           }
-        }
-      }
-    },
-    "Android Widget (choose)": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android Widget (choose)"
+            "value": "Widget Android"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ต Android"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widget'ı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віджет Android"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích Android"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小组件（选择）"
+            "value": "Android 小组件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小工具（選擇）"
+            "value": "Android 小工具"
+          }
+        }
+      }
+    },
+    "Android Widget (choose)": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget d’Android (tria)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Androidu (vybrat)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget (vælg)"
           }
         },
         "de": {
@@ -590,16 +1502,58 @@
             "value": "Android-Widget (auswählen)"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφικό στοιχείο Android (επιλογή)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widget (choose)"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget de Android (elegir)"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget (valitse)"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android (choisir)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android विजेट (चुनें)"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget (odabir)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget (kiválasztás)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android (pilih)"
           }
         },
         "it": {
@@ -620,10 +1574,34 @@
             "value": "Android 위젯(선택)"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget (velg)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget (kiezen)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżet Androida (wybierz)"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android (escolher)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android (alegere)"
           }
         },
         "ru": {
@@ -631,27 +1609,75 @@
             "state": "translated",
             "value": "Виджет Android (выбрать)"
           }
-        }
-      }
-    },
-    "Android Widgets": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android Widgets"
+            "value": "Widget Android (vybrať)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget (välj)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ต Android (เลือก)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widget'ı (seçin)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віджет Android (вибрати)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích Android (chọn)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小组件"
+            "value": "Android 小组件（选择）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android 小工具"
+            "value": "Android 小工具（選擇）"
+          }
+        }
+      }
+    },
+    "Android Widgets": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets d’Android"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgety Androidu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widgets"
           }
         },
         "de": {
@@ -660,16 +1686,58 @@
             "value": "Android-Widgets"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφικά στοιχεία Android"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widgets"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets de Android"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widgetit"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets Android"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android विजेट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widgeti"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widgetek"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android"
           }
         },
         "it": {
@@ -690,10 +1758,34 @@
             "value": "Android 위젯"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widgeter"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widgets"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżety Androida"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets Android"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgeturi Android"
           }
         },
         "ru": {
@@ -701,15 +1793,41 @@
             "state": "translated",
             "value": "Виджеты Android"
           }
-        }
-      }
-    },
-    "Android widget": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Android widget"
+            "value": "Widgety Android"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widgets"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ต Android"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android Widget'ları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віджети Android"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích Android"
           }
         },
         "zh-Hans": {
@@ -723,11 +1841,45 @@
             "state": "translated",
             "value": "Android 小工具"
           }
+        }
+      }
+    },
+    "Android widget": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget d’Android"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Androidu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Android-Widget"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφικό στοιχείο Android"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget"
           }
         },
         "es": {
@@ -736,7 +1888,37 @@
             "value": "Widget de Android"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android विजेट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android"
@@ -760,7 +1942,31 @@
             "value": "Android 위젯"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżet Androida"
+          }
+        },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Android"
+          }
+        },
+        "ro": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget Android"
@@ -771,27 +1977,75 @@
             "state": "translated",
             "value": "Виджет Android"
           }
-        }
-      }
-    },
-    "Choose a widget mirrored from your paired Android phone.": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose a widget mirrored from your paired Android phone."
+            "value": "Widget Android"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-widget"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ต Android"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android widget'ı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віджет Android"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích Android"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择一个从已配对 Android 手机镜像的小组件。"
+            "value": "Android 小组件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇一個從已配對 Android 手機鏡像的小工具。"
+            "value": "Android 小工具"
+          }
+        }
+      }
+    },
+    "Choose a widget mirrored from your paired Android phone.": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tria un widget duplicat des del telèfon Android vinculat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte widget zrcadlený z vašeho spárovaného telefonu s Androidem."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vælg en widget, der er spejlet fra din parrede Android-telefon."
           }
         },
         "de": {
@@ -800,16 +2054,58 @@
             "value": "Wählen Sie ein von Ihrem gekoppelten Android-Smartphone gespiegeltes Widget."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιλέξτε ένα γραφικό στοιχείο που αντικατοπτρίζεται από το συζευγμένο τηλέφωνο Android."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a widget mirrored from your paired Android phone."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Elige un widget duplicado desde tu teléfono Android emparejado."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valitse pariliitetystä Android-puhelimestasi peilattu widget."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez un widget recopié depuis votre téléphone Android associé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने पेयर किए गए Android फ़ोन से मिरर किया गया विजेट चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odaberite widget zrcaljen s vašeg uparenog Android telefona."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Válasszon egy, a párosított Android-telefonról tükrözött widgetet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih widget yang di-mirror dari ponsel Android Anda yang dipasangkan."
           }
         },
         "it": {
@@ -830,10 +2126,34 @@
             "value": "페어링된 Android 휴대전화에서 미러링된 위젯을 선택하십시오."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velg en widget som er speilet fra den sammenkoblede Android-telefonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een widget die wordt gespiegeld vanaf je gekoppelde Android-telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz widżet zdublowany z sparowanego telefonu z Androidem."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Escolha um widget espelhado do seu celular Android pareado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege un widget oglindit de pe telefonul Android asociat."
           }
         },
         "ru": {
@@ -841,27 +2161,75 @@
             "state": "translated",
             "value": "Выберите виджет, продублированный с вашего парного телефона Android."
           }
-        }
-      }
-    },
-    "Edit this widget to choose one from your phone": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit this widget to choose one from your phone"
+            "value": "Vyberte widget zrkadlený z vášho spárovaného telefónu s Androidom."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj en widget som speglas från din parkopplade Android-telefon."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกวิดเจ็ตที่มิเรอร์จากโทรศัพท์ Android ที่จับคู่ไว้ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşlenen Android telefonunuzdan yansıtılan bir widget seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть віджет, віддзеркалений зі спареного телефону Android."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn một tiện ích được phản chiếu từ điện thoại Android đã ghép nối của bạn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "编辑此小组件，从手机中选择一个"
+            "value": "选择一个从已配对 Android 手机镜像的小组件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "編輯此小工具，從手機選擇一個"
+            "value": "選擇一個從已配對 Android 手機鏡像的小工具。"
+          }
+        }
+      }
+    },
+    "Edit this widget to choose one from your phone": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edita aquest widget per triar-ne un del telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upravte tento widget a vyberte jeden z telefonu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rediger denne widget for at vælge en fra din telefon"
           }
         },
         "de": {
@@ -870,16 +2238,58 @@
             "value": "Bearbeiten Sie dieses Widget, um eines von Ihrem Smartphone auszuwählen"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επεξεργαστείτε αυτό το γραφικό στοιχείο για να επιλέξετε ένα από το τηλέφωνό σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit this widget to choose one from your phone"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Edita este widget para elegir uno de tu teléfono"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muokkaa tätä widgetiä valitaksesi yhden puhelimestasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Modifiez ce widget pour en choisir un depuis votre téléphone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन से कोई एक चुनने के लिए इस विजेट को संपादित करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uredite ovaj widget da odaberete jedan s telefona"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szerkessze ezt a widgetet, hogy kiválasszon egyet a telefonról"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit widget ini untuk memilih satu dari ponsel Anda"
           }
         },
         "it": {
@@ -900,10 +2310,34 @@
             "value": "이 위젯을 편집하여 휴대전화의 위젯 중 하나를 선택하십시오"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rediger denne widgeten for å velge en fra telefonen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig deze widget om er een van je telefoon te kiezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edytuj ten widżet, aby wybrać jeden z telefonu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Edite este widget para escolher um do seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editează acest widget pentru a alege unul de pe telefon"
           }
         },
         "ru": {
@@ -911,27 +2345,75 @@
             "state": "translated",
             "value": "Измените этот виджет, чтобы выбрать один с телефона"
           }
-        }
-      }
-    },
-    "Live widget from your Android phone.": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live widget from your Android phone."
+            "value": "Upravte tento widget a vyberte jeden z telefónu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redigera den här widgeten för att välja en från din telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แก้ไขวิดเจ็ตนี้เพื่อเลือกวิดเจ็ตจากโทรศัพท์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan birini seçmek için bu widget'ı düzenleyin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змініть цей віджет, щоб вибрати один із телефону"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sửa tiện ích này để chọn một tiện ích từ điện thoại của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "来自 Android 手机的实时小组件。"
+            "value": "编辑此小组件，从手机中选择一个"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "來自 Android 手機的即時小工具。"
+            "value": "編輯此小工具，從手機選擇一個"
+          }
+        }
+      }
+    },
+    "Live widget from your Android phone.": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget en directe del telèfon Android."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Živý widget z vašeho telefonu s Androidem."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-widget fra din Android-telefon."
           }
         },
         "de": {
@@ -940,16 +2422,58 @@
             "value": "Live-Widget von Ihrem Android-Smartphone."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ζωντανό γραφικό στοιχείο από το τηλέφωνό σας Android."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live widget from your Android phone."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget en directo de tu teléfono Android."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android-puhelimesi live-widget."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget en direct de votre téléphone Android."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Android फ़ोन से लाइव विजेट।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget uživo s vašeg Android telefona."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élő widget az Android-telefonról."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget langsung dari ponsel Android Anda."
           }
         },
         "it": {
@@ -970,10 +2494,34 @@
             "value": "Android 휴대전화의 라이브 위젯입니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-widget fra Android-telefonen din."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live widget van je Android-telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżet na żywo z Twojego telefonu z Androidem."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget ao vivo do seu celular Android."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget live de pe telefonul tău Android."
           }
         },
         "ru": {
@@ -981,27 +2529,75 @@
             "state": "translated",
             "value": "Живой виджет с вашего телефона Android."
           }
-        }
-      }
-    },
-    "On your Mac": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "On your Mac"
+            "value": "Živý widget z vášho telefónu s Androidom."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-widget från din Android-telefon."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ตสดจากโทรศัพท์ Android ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Android telefonunuzdan canlı widget."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Живий віджет з вашого телефону Android."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích trực tiếp từ điện thoại Android của bạn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 上的小组件"
+            "value": "来自 Android 手机的实时小组件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac 上的小工具"
+            "value": "來自 Android 手機的即時小工具。"
+          }
+        }
+      }
+    },
+    "On your Mac": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al Mac"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na vašem Macu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På din Mac"
           }
         },
         "de": {
@@ -1010,16 +2606,58 @@
             "value": "Auf Ihrem Mac"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στο Mac σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your Mac"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "En tu Mac"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macillasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sur votre Mac"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Mac पर"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na vašem Macu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Macen"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Mac Anda"
           }
         },
         "it": {
@@ -1040,10 +2678,34 @@
             "value": "내 Mac에서"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På Macen din"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op je Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na Twoim Macu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "No seu Mac"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe Mac"
           }
         },
         "ru": {
@@ -1051,27 +2713,75 @@
             "state": "translated",
             "value": "На вашем Mac"
           }
-        }
-      }
-    },
-    "Pick any widget from your paired Android phone — choosing one that isn't on your Mac yet adds it from the phone.": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick any widget from your paired Android phone — choosing one that isn't on your Mac yet adds it from the phone."
+            "value": "Na vašom Macu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På din Mac"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บน Mac ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inizde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На вашому Mac"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên Mac của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从已配对的 Android 手机中选择任意小组件；如果 Mac 上还没有这个小组件，会从手机添加。"
+            "value": "Mac 上的小组件"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從已配對的 Android 手機選擇任意小工具；若 Mac 上還沒有這個小工具，會從手機加入。"
+            "value": "Mac 上的小工具"
+          }
+        }
+      }
+    },
+    "Pick any widget from your paired Android phone — choosing one that isn't on your Mac yet adds it from the phone.": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tria qualsevol widget del telèfon Android vinculat; si en tries un que encara no és al Mac, s’hi afegeix des del telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte libovolný widget ze spárovaného telefonu s Androidem – když vyberete takový, který ještě není na vašem Macu, přidá se z telefonu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vælg en hvilken som helst widget fra din parrede Android-telefon – hvis du vælger en, der endnu ikke er på din Mac, tilføjes den fra telefonen."
           }
         },
         "de": {
@@ -1080,16 +2790,58 @@
             "value": "Wählen Sie ein beliebiges Widget Ihres gekoppelten Android-Smartphones – wenn Sie eines wählen, das noch nicht auf Ihrem Mac ist, wird es vom Smartphone hinzugefügt."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επιλέξτε οποιοδήποτε γραφικό στοιχείο από το συζευγμένο τηλέφωνο Android — αν επιλέξετε ένα που δεν υπάρχει ακόμη στο Mac σας, προστίθεται από το τηλέφωνο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick any widget from your paired Android phone — choosing one that isn't on your Mac yet adds it from the phone."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Elige cualquier widget de tu teléfono Android emparejado; si eliges uno que aún no está en tu Mac, se añade desde el teléfono."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valitse mikä tahansa widget pariliitetystä Android-puhelimestasi — sellaisen valitseminen, jota ei vielä ole Macillasi, lisää sen puhelimesta."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez n’importe quel widget de votre téléphone Android associé — en choisir un qui n’est pas encore sur votre Mac l’ajoute depuis le téléphone."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने पेयर किए गए Android फ़ोन का कोई भी विजेट चुनें — जो अभी आपके Mac पर नहीं है उसे चुनने पर वह फ़ोन से जुड़ जाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odaberite bilo koji widget s uparenog Android telefona — odabirom onoga kojeg još nema na Macu dodaje se s telefona."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Válasszon bármely widgetet a párosított Android-telefonról – az a Macen még nem lévő widget kiválasztása hozzáadja a telefonról."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih widget apa pun dari ponsel Android Anda yang dipasangkan — memilih widget yang belum ada di Mac Anda akan menambahkannya dari ponsel."
           }
         },
         "it": {
@@ -1110,10 +2862,34 @@
             "value": "페어링된 Android 휴대전화의 위젯을 선택하십시오. 아직 Mac에 없는 위젯을 선택하면 휴대전화에서 추가됩니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velg en hvilken som helst widget fra den sammenkoblede Android-telefonen – velger du en som ikke finnes på Macen ennå, legges den til fra telefonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een widget van je gekoppelde Android-telefoon — als je er een kiest die nog niet op je Mac staat, wordt deze vanaf de telefoon toegevoegd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz dowolny widżet ze sparowanego telefonu z Androidem — wybranie takiego, którego jeszcze nie ma na Macu, doda go z telefonu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Escolha qualquer widget do seu celular Android pareado — escolher um que ainda não está no seu Mac o adiciona a partir do celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege orice widget de pe telefonul Android asociat — alegerea unuia care nu este încă pe Mac îl adaugă de pe telefon."
           }
         },
         "ru": {
@@ -1121,28 +2897,76 @@
             "state": "translated",
             "value": "Выберите любой виджет с вашего парного телефона Android — выбор того, которого ещё нет на Mac, добавит его с телефона."
           }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte ľubovoľný widget zo spárovaného telefónu s Androidom – výberom widgetu, ktorý ešte nie je na vašom Macu, sa pridá z telefónu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj valfri widget från din parkopplade Android-telefon – om du väljer en som ännu inte finns på din Mac läggs den till från telefonen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกวิดเจ็ตใดก็ได้จากโทรศัพท์ Android ที่จับคู่ไว้ของคุณ — การเลือกวิดเจ็ตที่ยังไม่อยู่บน Mac จะเพิ่มจากโทรศัพท์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşlenen Android telefonunuzdaki herhangi bir widget'ı seçin — henüz Mac'inizde olmayan birini seçmek onu telefondan ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть будь-який віджет зі спареного телефону Android — вибір того, якого ще немає на Mac, додає його з телефону."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn bất kỳ tiện ích nào từ điện thoại Android đã ghép nối — chọn tiện ích chưa có trên Mac sẽ thêm nó từ điện thoại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从已配对的 Android 手机中选择任意小组件；如果 Mac 上还没有这个小组件，会从手机添加。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從已配對的 Android 手機選擇任意小工具；若 Mac 上還沒有這個小工具，會從手機加入。"
+          }
         }
       }
     },
     "Place a live widget from your paired Android phone on the Mac desktop or in Notification Center.": {
       "extractionState": "stale",
       "localizations": {
-        "en": {
+        "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Place a live widget from your paired Android phone on the Mac desktop or in Notification Center."
+            "value": "Col·loca un widget en directe del telèfon Android vinculat a l’escriptori del Mac o al Centre de notificacions."
           }
         },
-        "zh-Hans": {
+        "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "将已配对 Android 手机上的实时小组件放到 Mac 桌面或通知中心。"
+            "value": "Umístěte živý widget ze spárovaného telefonu s Androidem na plochu Macu nebo do Oznamovacího centra."
           }
         },
-        "zh-Hant": {
+        "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "將已配對 Android 手機上的即時小工具放到 Mac 桌面或通知中心。"
+            "value": "Placer en live-widget fra din parrede Android-telefon på Mac-skrivebordet eller i Notifikationscenter."
           }
         },
         "de": {
@@ -1151,16 +2975,58 @@
             "value": "Platzieren Sie ein Live-Widget von Ihrem gekoppelten Android-Smartphone auf dem Mac-Schreibtisch oder im Mitteilungszentrum."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τοποθετήστε ένα ζωντανό γραφικό στοιχείο από το συζευγμένο τηλέφωνο Android στην επιφάνεια εργασίας του Mac ή στο Κέντρο ειδοποιήσεων."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place a live widget from your paired Android phone on the Mac desktop or in Notification Center."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Coloca un widget en directo de tu teléfono Android emparejado en el escritorio del Mac o en el Centro de notificaciones."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aseta pariliitetyn Android-puhelimesi live-widget Macin työpöydälle tai Ilmoituskeskukseen."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Placez un widget en direct de votre téléphone Android associé sur le bureau du Mac ou dans le Centre de notifications."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने पेयर किए गए Android फ़ोन का लाइव विजेट Mac डेस्कटॉप या नोटिफ़िकेशन सेंटर में रखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postavite widget uživo s uparenog Android telefona na radnu površinu Maca ili u Centar za obavijesti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helyezzen egy élő widgetet a párosított Android-telefonról a Mac asztalára vagy az Értesítési központba."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempatkan widget langsung dari ponsel Android Anda yang dipasangkan di desktop Mac atau di Pusat Notifikasi."
           }
         },
         "it": {
@@ -1181,10 +3047,34 @@
             "value": "페어링된 Android 휴대전화의 라이브 위젯을 Mac 데스크탑 또는 알림 센터에 배치합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plasser en live-widget fra den sammenkoblede Android-telefonen på Mac-skrivebordet eller i Varselsenter."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaats een live widget van je gekoppelde Android-telefoon op het Mac-bureaublad of in het Berichtencentrum."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umieść widżet na żywo ze sparowanego telefonu z Androidem na biurku Maca lub w Centrum powiadomień."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Coloque um widget ao vivo do seu celular Android pareado na mesa do Mac ou na Central de Notificações."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plasează un widget live de pe telefonul Android asociat pe desktopul Mac sau în Centrul de notificări."
           }
         },
         "ru": {
@@ -1192,27 +3082,75 @@
             "state": "translated",
             "value": "Разместите живой виджет с вашего парного телефона Android на рабочем столе Mac или в Центре уведомлений."
           }
-        }
-      }
-    },
-    "This widget was removed from your phone": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "This widget was removed from your phone"
+            "value": "Umiestnite živý widget zo spárovaného telefónu s Androidom na plochu Macu alebo do Centra upozornení."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placera en live-widget från din parkopplade Android-telefon på Mac-skrivbordet eller i Aviseringscenter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วางวิดเจ็ตสดจากโทรศัพท์ Android ที่จับคู่ไว้ของคุณบนเดสก์ท็อป Mac หรือในศูนย์การแจ้งเตือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşlenen Android telefonunuzdan canlı bir widget'ı Mac masaüstüne veya Bildirim Merkezi'ne yerleştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмістіть живий віджет зі спареного телефону Android на стільниці Mac або в Центрі сповіщень."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt một tiện ích trực tiếp từ điện thoại Android đã ghép nối lên màn hình nền Mac hoặc trong Trung tâm thông báo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此小组件已从手机移除"
+            "value": "将已配对 Android 手机上的实时小组件放到 Mac 桌面或通知中心。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此小工具已從手機移除"
+            "value": "將已配對 Android 手機上的即時小工具放到 Mac 桌面或通知中心。"
+          }
+        }
+      }
+    },
+    "This widget was removed from your phone": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest widget s’ha eliminat del telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento widget byl z vašeho telefonu odebrán"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne widget blev fjernet fra din telefon"
           }
         },
         "de": {
@@ -1221,16 +3159,58 @@
             "value": "Dieses Widget wurde von Ihrem Smartphone entfernt"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το γραφικό στοιχείο αφαιρέθηκε από το τηλέφωνό σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This widget was removed from your phone"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Este widget se ha eliminado de tu teléfono"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä widget poistettiin puhelimestasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce widget a été retiré de votre téléphone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह विजेट आपके फ़ोन से हटा दिया गया था"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj je widget uklonjen s vašeg telefona"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a widget el lett távolítva a telefonról"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget ini dihapus dari ponsel Anda"
           }
         },
         "it": {
@@ -1251,10 +3231,34 @@
             "value": "이 위젯이 휴대전화에서 제거되었습니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne widgeten ble fjernet fra telefonen din"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze widget is van je telefoon verwijderd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten widżet został usunięty z telefonu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Este widget foi removido do seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest widget a fost eliminat de pe telefon"
           }
         },
         "ru": {
@@ -1262,27 +3266,75 @@
             "state": "translated",
             "value": "Этот виджет был удалён с вашего телефона"
           }
-        }
-      }
-    },
-    "Use “Android Widget (choose)” here, or Widgets on your Mac in the Sapphire phone app.": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use “Android Widget (choose)” here, or Widgets on your Mac in the Sapphire phone app."
+            "value": "Tento widget bol odstránený z vášho telefónu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här widgeten togs bort från din telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ตนี้ถูกนำออกจากโทรศัพท์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu widget telefonunuzdan kaldırıldı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей віджет видалено з вашого телефону"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích này đã bị xóa khỏi điện thoại của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用此处的“Android 小组件（选择）”，或手机 Sapphire 应用中的“Mac 上的小组件”。"
+            "value": "此小组件已从手机移除"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用此處的「Android 小工具（選擇）」，或手機 Sapphire App 中的「Mac 上的小工具」。"
+            "value": "此小工具已從手機移除"
+          }
+        }
+      }
+    },
+    "Use “Android Widget (choose)” here, or Widgets on your Mac in the Sapphire phone app.": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilitza «Widget d’Android (tria)» aquí o Widgets al Mac a l’app de telèfon de Sapphire."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použijte zde „Android Widget (choose)“ nebo Widgety na Macu v telefonní aplikaci Sapphire."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brug “Android-widget (vælg)” her, eller Widgets på din Mac i Sapphire-telefonappen."
           }
         },
         "de": {
@@ -1291,16 +3343,58 @@
             "value": "Verwenden Sie hier „Android-Widget (auswählen)“ oder „Widgets auf Ihrem Mac“ in der Sapphire-Smartphone-App."
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιήστε εδώ το «Γραφικό στοιχείο Android (επιλογή)» ή τα Γραφικά στοιχεία στο Mac σας από την εφαρμογή Sapphire για τηλέφωνο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use “Android Widget (choose)” here, or Widgets on your Mac in the Sapphire phone app."
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Usa aquí “Widget de Android (elegir)” o Widgets en tu Mac en la app de teléfono de Sapphire."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytä tässä ”Android Widget (choose)” -widgetiä tai Macin Widgetit-kohtaa Sapphire-puhelinapissa."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Utilisez « Widget Android (choisir) » ici, ou Widgets sur votre Mac dans l’app Sapphire du téléphone."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ “Android Widget (choose)” उपयोग करें, या Sapphire फ़ोन ऐप में अपने Mac पर विजेट उपयोग करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristite “Android widget (odabir)” ovdje ili Widgete na vašem Macu u Sapphire telefonskoj aplikaciji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Használja itt az „Android Widget (kiválasztás)” lehetőséget, vagy a Widgetek a Macen a Sapphire telefonos appban."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan “Widget Android (pilih)” di sini, atau Widget di Mac Anda di app ponsel Sapphire."
           }
         },
         "it": {
@@ -1321,10 +3415,34 @@
             "value": "여기서 “Android 위젯(선택)”을 사용하거나 Sapphire 휴대전화 앱의 내 Mac의 위젯을 사용하십시오."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bruk «Android-widget (velg)» her, eller Widgeter på Macen i Sapphire-telefonappen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik hier “Android-widget (kiezen)” of Widgets op je Mac in de Sapphire-telefoonapp."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj tutaj „Widżet Androida (wybierz)” lub Widżetów na Macu w aplikacji Sapphire na telefonie."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Use “Widget Android (escolher)” aqui, ou Widgets no seu Mac no app do celular do Sapphire."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosește aici „Widget Android (alegere)” sau Widgeturi pe Mac în aplicația Sapphire de pe telefon."
           }
         },
         "ru": {
@@ -1332,27 +3450,75 @@
             "state": "translated",
             "value": "Используйте здесь «Виджет Android (выбрать)» или «Виджеты» на вашем Mac в приложении Sapphire для телефона."
           }
-        }
-      }
-    },
-    "Waiting for your phone": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Waiting for your phone"
+            "value": "Použite tu „Widget Android (vybrať)“ alebo Widgety na Macu v telefónnej aplikácii Sapphire."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd ”Android-widget (välj)” här, eller Widgets på din Mac i Sapphire-telefonappen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ “วิดเจ็ต Android (เลือก)” ที่นี่ หรือวิดเจ็ตบน Mac ของคุณในแอป Sapphire บนโทรศัพท์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada “Android Widget'ı (seçin)” seçeneğini veya Sapphire telefon uygulamasındaki Mac'inizde Widget'lar bölümünü kullanın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовуйте тут «Віджет Android (вибрати)» або «Віджети» на Mac у телефонній програмі Sapphire."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy dùng “Tiện ích Android (chọn)” tại đây, hoặc Tiện ích trên Mac trong ứng dụng Sapphire dành cho điện thoại."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在等待手机连接"
+            "value": "使用此处的“Android 小组件（选择）”，或手机 Sapphire 应用中的“Mac 上的小组件”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在等待手機連線"
+            "value": "使用此處的「Android 小工具（選擇）」，或手機 Sapphire App 中的「Mac 上的小工具」。"
+          }
+        }
+      }
+    },
+    "Waiting for your phone": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperant el telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čekání na váš telefon"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på din telefon"
           }
         },
         "de": {
@@ -1361,16 +3527,58 @@
             "value": "Warten auf Ihr Smartphone"
           }
         },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμονή για το τηλέφωνό σας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for your phone"
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Esperando a tu teléfono"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odotetaan puhelintasi"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "En attente de votre téléphone"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन की प्रतीक्षा है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čekanje na vaš telefon"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozás a telefonra"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu ponsel Anda"
           }
         },
         "it": {
@@ -1391,10 +3599,34 @@
             "value": "휴대전화를 기다리는 중"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på telefonen din"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten op je telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekiwanie na telefon"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Aguardando seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se așteaptă telefonul tău"
           }
         },
         "ru": {
@@ -1402,30 +3634,90 @@
             "state": "translated",
             "value": "Ожидание телефона"
           }
-        }
-      }
-    },
-    "Widget": {
-      "localizations": {
-        "en": {
+        },
+        "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widget"
+            "value": "Čaká sa na váš telefón"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på din telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังรอโทรศัพท์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuz bekleniyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікування вашого телефону"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ điện thoại của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "小组件"
+            "value": "正在等待手机连接"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "小工具"
+            "value": "正在等待手機連線"
+          }
+        }
+      }
+    },
+    "Widget": {
+      "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
           }
         },
         "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γραφικό στοιχείο"
+          }
+        },
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
@@ -1437,7 +3729,37 @@
             "value": "Widget"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विजेट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
@@ -1461,7 +3783,31 @@
             "value": "위젯"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżet"
+          }
+        },
         "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "ro": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget"
@@ -1471,6 +3817,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Виджет"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิดเจ็ต"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Віджет"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiện ích"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小组件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小工具"
           }
         }
       }

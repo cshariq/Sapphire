@@ -1,9 +1,3 @@
-//
-//  LyricsTimingOverlay.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-
 import CryptoKit
 import Foundation
 
@@ -35,8 +29,6 @@ struct LyricsTimingOverlay: Equatable, Sendable {
         self.lines = lines
     }
 
-    // MARK: - Fingerprints
-
     static func countableTokens(of text: String) -> [(token: String, key: String)] {
         LyricsWordAligner.tokenize(text)
             .map { ($0, LyricsWordAligner.matchKey($0)) }
@@ -49,8 +41,6 @@ struct LyricsTimingOverlay: Equatable, Sendable {
         let digest = SHA256.hash(data: Data(keys.joined(separator: " ").utf8))
         return digest.prefix(4).map { String(format: "%02x", $0) }.joined()
     }
-
-    // MARK: - Applying
 
     func apply(to target: [LyricLine], minimumCoverage: Double = minimumLineCoverage) -> [LyricLine]? {
         var cursor = 0
@@ -152,8 +142,6 @@ struct LyricsTimingOverlay: Equatable, Sendable {
         return result
     }
 
-    // MARK: - Consensus
-
     func fit(to target: [LyricLine]) -> (found: Double, coverage: Double) {
         let targetHashes = target.compactMap { Self.hash(ofLine: $0.text) }
         guard !lines.isEmpty, !targetHashes.isEmpty else { return (0, 0) }
@@ -196,8 +184,6 @@ struct LyricsTimingOverlay: Equatable, Sendable {
         }
         return word
     }
-
-    // MARK: - Encoding
 
     func encoded() -> Data? {
         let payload: [String: Any] = [

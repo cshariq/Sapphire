@@ -1,9 +1,3 @@
-//
-//  DebugTestDisplay.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-
 import AppKit
 import CoreMedia
 import OSLog
@@ -83,8 +77,6 @@ final class DebugTestDisplay: NSObject, ObservableObject {
         logger.info("Test display removed")
     }
 
-    // MARK: - Window
-
     private func showWindow() {
         let aspect = CGFloat(Self.size.width) / CGFloat(Self.size.height)
         let contentSize = CGSize(width: 960, height: 960 / aspect)
@@ -117,8 +109,6 @@ final class DebugTestDisplay: NSObject, ObservableObject {
         window.makeKeyAndOrderFront(nil)
         self.window = window
     }
-
-    // MARK: - Capture
 
     private func startCapture(displayID: CGDirectDisplayID) async {
         do {

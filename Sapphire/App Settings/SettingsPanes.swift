@@ -1,10 +1,3 @@
-//
-//  SettingsPanes.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-10.
-//
-
 import SwiftUI
 import Combine
 import Charts
@@ -66,6 +59,7 @@ struct SettingsDetailView: View {
         case .battery: BatterySettingsView()
         case .bluetooth: BluetoothSettingsView()
         case .hud: HUDSettingsView()
+        case .gaming: GamingSettingsView()
         case .notifications: NotificationsSettingsView()
         case .nearbyShare: NearbyShareSettingsView()
         case .continuity: ContinuitySettingsView()
@@ -110,7 +104,7 @@ struct LockedSettingsSectionView: View {
     let section: SettingsSection
 
     private var requiredTierName: String {
-        guard let tier = section.minimumRequiredTier else { return "Premium" }
+        guard let tier = section.minimumRequiredTier else { return String(localized: "Premium") }
         return SubscriptionFeatureCatalog.tierDisplayName(tier)
     }
 
@@ -207,7 +201,9 @@ struct PermissionStatusRowView: View {
             let status = permissionsManager.status(for: permission.type)
             switch status {
             case .granted: Image(systemName: "checkmark.circle.fill").font(.title2).foregroundColor(.green)
-            case .denied: Image(systemName: "xmark.circle.fill").font(.title2).foregroundColor(.red)
+            case .denied:
+                Button("Open Settings") { permissionsManager.openSettings(for: permission.type) }.buttonStyle(.bordered)
+                Image(systemName: "xmark.circle.fill").font(.title2).foregroundColor(.red)
             case .notRequested: Button("Request") { permissionsManager.requestPermission(permission.type) }.buttonStyle(.bordered).tint(.accentColor)
             }
             PermissionFeatureInfoButton(permission: permission)
@@ -4226,7 +4222,6 @@ private struct WallpaperFileRow: View {
     }
 }
 
-/// Shown when only "Activate on Drag" is on, so it's clear Snap Zones open by dragging a window up to the notch.
 private struct SnapDragToNotchHint: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var raised = false
@@ -4601,7 +4596,7 @@ struct SnapZonesSettingsView: View {
             HStack {
                 Text("My Custom Layouts").font(.headline)
                 Spacer()
-                Button("New Layout") { layoutToEdit = SnapLayout(name: "New Custom Layout", zones: []) }.buttonStyle(.borderless).tint(.accentColor)
+                Button("New Layout") { layoutToEdit = SnapLayout(name: String(localized: "New Custom Layout"), zones: []) }.buttonStyle(.borderless).tint(.accentColor)
             }.padding()
             Divider()
             if settings.settings.customSnapLayouts.isEmpty {
@@ -4639,7 +4634,6 @@ struct SnapZonesSettingsView: View {
         }.modifier(SettingsContainerModifier())
     }
 
-    // MARK: - Helper Functions
     private func modifySettings(_ modification: (inout Settings) -> Void) {
         var newSettings = settings.settings.value
         modification(&newSettings)
@@ -5291,6 +5285,70 @@ struct NotificationsSettingsView: View {
 }
 
 struct ProximityUnlockSettingsView: View {
+    private enum AuthSettingsTab: String, CaseIterable, Identifiable {
+        case overview, faceID, bluetooth, advanced
+
+        var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .overview: String(localized: "Overview")
+            case .faceID: String(localized: "Face ID")
+            case .bluetooth: String(localized: "Continuity Unlock")
+            case .advanced: String(localized: "Advanced")
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .overview: "checkmark.shield"
+            case .faceID: "faceid"
+            case .bluetooth: "iphone.radiowaves.left.and.right"
+            case .advanced: "slider.horizontal.3"
+            }
+        }
+    }
+
+    private enum AuthUsage: CaseIterable, Identifiable {
+        case off, lockScreen, passwordPrompts, both
+
+        var id: Self { self }
+        var lockScreen: Bool { self == .lockScreen || self == .both }
+        var prompts: Bool { self == .passwordPrompts || self == .both }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .off: "Off"
+            case .lockScreen: "Lock Screen"
+            case .passwordPrompts: "Password Prompts"
+            case .both: "Everywhere"
+            }
+        }
+
+        var detail: LocalizedStringKey {
+            switch self {
+            case .off: "Type your password as usual."
+            case .lockScreen: "Face ID unlocks your Mac when you wake it."
+            case .passwordPrompts: "Answers macOS password prompts and sudo in Terminal."
+            case .both: "The lock screen, password prompts and sudo."
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .off: "xmark.shield"
+            case .lockScreen: "lock.open.display"
+            case .passwordPrompts: "key.horizontal"
+            case .both: "checkmark.shield.fill"
+            }
+        }
+    }
+
+    @AppStorage("authSettingsSelectedTab") private var selectedTab: AuthSettingsTab = .overview
+    @ObservedObject private var continuityUnlock = ContinuityUnlockController.shared
+    @State private var showOtherBluetoothDevice = false
+    @State private var touchIDAvailable = false
+    @ObservedObject private var sudo = SudoAuthController.shared
     @EditingSettings var settings: SettingsEditingSession
     @ObservedObject private var authManager = AuthenticationManager.shared
     @ObservedObject private var trustedWatches = TrustedWatchStore.shared
@@ -5336,6 +5394,21 @@ struct ProximityUnlockSettingsView: View {
         }
     }
 
+    private func secured<Value>(
+        _ binding: Binding<Value>, _ reason: String, weakens: @escaping (Value) -> Bool
+    ) -> Binding<Value> {
+        Binding(
+            get: { binding.wrappedValue },
+            set: { newValue in
+                if weakens(newValue) {
+                    SecureSettingsGate.authorize(reason) { binding.wrappedValue = newValue }
+                } else {
+                    binding.wrappedValue = newValue
+                }
+            }
+        )
+    }
+
     private var isBluetoothEnabled: Binding<Bool> {
         Binding<Bool>(
             get: { settings.settings.bluetoothUnlockEnabled },
@@ -5344,7 +5417,9 @@ struct ProximityUnlockSettingsView: View {
                     if !authManager.isPasswordSet {
                         showPasswordPrompt = true
                     } else {
-                        settings.settings.bluetoothUnlockEnabled = true
+                        SecureSettingsGate.authorize(String(localized: "turn on Bluetooth Unlock")) {
+                            settings.settings.bluetoothUnlockEnabled = true
+                        }
                     }
                 } else {
                     settings.settings.bluetoothUnlockEnabled = false
@@ -5361,7 +5436,9 @@ struct ProximityUnlockSettingsView: View {
                     if !authManager.isPasswordSet {
                         showPasswordPrompt = true
                     } else {
-                        settings.settings.faceIDUnlockEnabled = true
+                        SecureSettingsGate.authorize(String(localized: "turn on Face ID for the lock screen")) {
+                            settings.settings.faceIDUnlockEnabled = true
+                        }
                     }
                 } else {
                     settings.settings.faceIDUnlockEnabled = false
@@ -5465,15 +5542,50 @@ struct ProximityUnlockSettingsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
                 header
-                InfoContainer(text: "WARNING: All these features are in development and may not work as expected. They might cause unexpected unlocks on your mac. Use at your own risk.", iconName: "exclamationmark.triangle.fill", color: .red)
-                if settings.settings.faceIDUnlockEnabled {
-                    InfoContainer(text: "Enabling face ID will increase the app's ram usage.", iconName: "info.circle", color: .yellow)
+
+                Picker("Section", selection: $selectedTab) {
+                    ForEach(AuthSettingsTab.allCases) { tab in
+                        Label(tab.displayName, systemImage: tab.icon).tag(tab)
+                    }
                 }
-                authenticationSection
-                faceIDSection
-                bluetoothUnlockSection
-                actionsSection
-                RequiredPermissionsView(section: .bluetoothUnlock)
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .padding(.bottom, 4)
+
+                switch selectedTab {
+                case .overview:
+                    usageSection
+                    glanceSection
+                    RequiredPermissionsView(section: .bluetoothUnlock)
+                    InfoContainer(text: "These features are in development and may not work as expected. They might cause unexpected unlocks on your Mac. Use at your own risk.", iconName: "exclamationmark.triangle.fill", color: .orange)
+                case .faceID:
+                    faceIDSection
+                    faceUnlockAnimationSection
+                    faceIDLightingSection.modifier(SettingsContainerModifier())
+                    faceIDLocationSection.modifier(SettingsContainerModifier())
+                case .bluetooth:
+                    if authManager.continuityDevices.isEmpty {
+                        bluetoothUnlockSection
+                        actionsSection
+                    } else {
+                        continuityUnlockSection
+                        if settings.settings.bluetoothUnlockContinuityPeerID != nil && settings.settings.bluetoothUnlockEnabled {
+                            continuityTuningSection
+                        }
+                        DisclosureGroup(isExpanded: $showOtherBluetoothDevice) {
+                            VStack(alignment: .leading, spacing: 16) {
+                                bluetoothUnlockSection
+                                actionsSection
+                            }
+                            .padding(.top, 8)
+                        } label: {
+                            Text("Use a different Bluetooth device")
+                                .font(.headline)
+                        }
+                    }
+                case .advanced:
+                    advancedTab
+                }
             }
             .padding(25)
         }
@@ -5538,88 +5650,321 @@ struct ProximityUnlockSettingsView: View {
         }
     }
 
-    @ViewBuilder
-    private var authenticationSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Authentication").font(.headline).padding([.horizontal, .top])
-            if authManager.isPasswordSet {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill").foregroundColor(.green)
-                    Text("Your Mac's password is securely stored in the Keychain.")
-                    Spacer()
-                    Button("Change") { showPasswordPrompt = true }
-                    Button("Remove", role: .destructive) {
-                        authManager.removePassword()
-                        var updated = settings.settings.value
-                        updated.bluetoothUnlockEnabled = false
-                        updated.faceIDUnlockEnabled = false
-                        settings.settings.value = updated
-                    }
-                }.padding([.horizontal, .bottom])
-            } else {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.yellow)
-                    Text("To enable Face ID or Bluetooth Unlock, you must first provide your Mac's login password.")
-                    Spacer()
-                    Button("Set Password") { showPasswordPrompt = true }
-                }.padding([.horizontal, .bottom])
+    private var currentUsage: AuthUsage {
+        let lock = settings.settings.faceIDUnlockEnabled
+        let prompts = settings.settings.faceIDSystemPromptsEnabled || sudo.method != nil
+        switch (lock, prompts) {
+        case (true, true): return .both
+        case (true, false): return .lockScreen
+        case (false, true): return .passwordPrompts
+        case (false, false): return .off
+        }
+    }
+
+    private var isUsageCustomized: Bool {
+        let promptsOn = settings.settings.faceIDSystemPromptsEnabled
+        let sudoOn = sudo.method != nil
+        return promptsOn != sudoOn
+            || (promptsOn && sudoOn && sudo.method != settings.settings.passwordPromptAuthMethod)
+    }
+
+    private func applyUsage(_ usage: AuthUsage) {
+        guard authManager.isPasswordSet else {
+            showPasswordPrompt = true
+            return
+        }
+        let current = currentUsage
+        let turnsSomethingOn = (usage.lockScreen && !current.lockScreen) || (usage.prompts && !current.prompts)
+        guard !turnsSomethingOn else {
+            return SecureSettingsGate.authorize(String(localized: "turn on Face ID and Touch ID for more of your Mac")) {
+                performUsage(usage)
             }
-        }.modifier(SettingsContainerModifier())
+        }
+        performUsage(usage)
+    }
+
+    private func performUsage(_ usage: AuthUsage) {
+        settings.settings.faceIDUnlockEnabled = usage.lockScreen
+        settings.settings.faceIDSystemPromptsEnabled = usage.prompts
+        if usage.prompts, !AXIsProcessTrusted() { AccessibilityPermission.prompt() }
+        sudo.apply(usage.prompts ? (sudo.method ?? .both) : nil)
+    }
+
+    private var usageSection: some View {
+        SettingsCard(
+            title: "Use Face ID & Touch ID For",
+            description: "Sapphire recognizes you with Face ID and Touch ID together, and fills in your saved password where macOS asks for it. Turning more on asks for Touch ID or your password first."
+        ) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(AuthUsage.allCases) { usage in
+                    AuthUsageTile(
+                        icon: usage.icon,
+                        title: usage.title,
+                        detail: usage.detail,
+                        isSelected: currentUsage == usage
+                    ) { applyUsage(usage) }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 12)
+            .disabled(sudo.isWorking)
+
+            if isUsageCustomized {
+                Text("Password prompts and sudo are set differently in Advanced.")
+                    .font(.caption).foregroundColor(.secondary).padding(.horizontal).padding(.bottom, 8)
+            }
+            SudoAuthNotices()
+        }
+        .disabled(!authManager.isPasswordSet)
+        .opacity(authManager.isPasswordSet ? 1.0 : 0.6)
+        .onAppear { sudo.refresh() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            sudo.refresh()
+            touchIDAvailable = SystemTouchID.isAvailable
+        }
+    }
+
+    private var glanceSection: some View {
+        SettingsCard(title: "At a Glance") {
+            VStack(spacing: 0) {
+                AuthStatusRow(
+                    icon: "key.fill", tint: authManager.isPasswordSet ? .green : .orange,
+                    title: "Saved Password",
+                    value: authManager.isPasswordSet ? String(localized: "In the Keychain") : String(localized: "Not set — needed for everything here")
+                ) {
+                    if authManager.isPasswordSet {
+                        Button("Change") { showPasswordPrompt = true }
+                        Button("Remove", role: .destructive) {
+                            authManager.removePassword()
+                            var updated = settings.settings.value
+                            updated.bluetoothUnlockEnabled = false
+                            updated.faceIDUnlockEnabled = false
+                            settings.settings.value = updated
+                        }
+                    } else {
+                        Button("Set Password") { showPasswordPrompt = true }.buttonStyle(.borderedProminent)
+                    }
+                }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(
+                    icon: "faceid", tint: authManager.registeredFaceProfiles.isEmpty ? .orange : .green,
+                    title: "Face ID",
+                    value: faceSummary
+                ) {
+                    Button(authManager.registeredFaceProfiles.isEmpty ? "Add Face" : "Manage") { selectedTab = .faceID }
+                }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(
+                    icon: "touchid", tint: touchIDAvailable ? .green : .secondary,
+                    title: "Touch ID",
+                    value: touchIDAvailable ? String(localized: "Ready") : String(localized: "Not available now (lid closed or no Touch ID keyboard)")
+                ) { EmptyView() }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(icon: "lock.open.display", tint: .blue, title: "Lock Screen", value: lockScreenSummary) {
+                    Button("Change") { selectedTab = .advanced }
+                }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(icon: "key.horizontal", tint: .purple, title: "Password Prompts", value: promptsSummary) {
+                    Button("Change") { selectedTab = .advanced }
+                }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(icon: "terminal", tint: .gray, title: "sudo in Terminal", value: sudoSummary) {
+                    Button("Change") { selectedTab = .advanced }
+                }
+                Divider().padding(.leading, 56)
+                AuthStatusRow(
+                    icon: "dot.radiowaves.left.and.right", tint: .teal, title: "Bluetooth Unlock",
+                    value: settings.settings.bluetoothUnlockEnabled ? savedDeviceName : String(localized: "Off")
+                ) {
+                    Button("Change") { selectedTab = .bluetooth }
+                }
+            }
+            .padding(.bottom, 6)
+        }
+        .onAppear { touchIDAvailable = SystemTouchID.isAvailable }
+    }
+
+    private var faceSummary: String {
+        let count = authManager.registeredFaceProfiles.count
+        guard count > 0 else { return String(localized: "No face set up") }
+        return String(localized: "\(count) faces set up")
+    }
+
+    private func methodSummary(_ method: BiometricAuthMethod?, confirm: Bool) -> String {
+        guard let method else { return String(localized: "Off") }
+        let name: String = switch method {
+        case .faceID: String(localized: "Face ID")
+        case .touchID: String(localized: "Touch ID")
+        case .both: String(localized: "Face ID & Touch ID")
+        }
+        guard confirm, method.usesFaceID else { return name }
+        return String(localized: "\(name), confirm with \(settings.settings.faceIDConfirmKey.keyNames)")
+    }
+
+    private var lockScreenSummary: String {
+        guard settings.settings.faceIDUnlockEnabled else { return String(localized: "Touch ID and password (macOS)") }
+        return methodSummary(touchIDAvailable ? .both : .faceID, confirm: settings.settings.faceIDRequireKeyToUnlock)
+    }
+
+    private var promptsSummary: String {
+        methodSummary(
+            settings.settings.faceIDSystemPromptsEnabled ? settings.settings.passwordPromptAuthMethod : nil,
+            confirm: settings.settings.faceIDRequireKeyForPrompts
+        )
+    }
+
+    private var sudoSummary: String {
+        methodSummary(sudo.method, confirm: settings.settings.faceIDRequireKeyForSudo)
     }
 
     @ViewBuilder
     private var faceIDSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ToggleRow(title: "Enable Face ID Unlock", description: "Unlock your Mac using facial recognition when you wake the screen.", isOn: isFaceIDEnabled)
-                .disabled(!authManager.isPasswordSet)
-
-            if settings.settings.faceIDUnlockEnabled {
-                Divider().padding(.leading, 20)
-
-                let registeredFaces = authManager.registeredFaceProfiles
-                if registeredFaces.isEmpty {
-                    Text("No faces registered. Add a face to begin using Face ID.")
-                        .font(.caption).foregroundColor(.secondary).padding()
-                } else {
-                    ForEach(registeredFaces, id: \.self) { profileName in
-                        HStack {
-                            Image(systemName: "faceid").font(.title2).foregroundColor(.accentColor)
-                            Text(verbatim: profileName)
-                            Spacer()
-                            Button("Re-Register") {
-                                pendingFaceProfileAction = FaceProfileAction(kind: .register, profileName: profileName)
-                            }
-                            Button("Delete", role: .destructive) {
-                                pendingFaceProfileAction = FaceProfileAction(kind: .delete, profileName: profileName)
-                            }
-                        }.padding()
-                    }
-                }
-
-                if registeredFaces.count < 2 {
+        SettingsCard(
+            title: "Your Faces",
+            description: "Face ID recognizes up to two faces. Where it's used is chosen on the Overview tab."
+        ) {
+            let registeredFaces = authManager.registeredFaceProfiles
+            if registeredFaces.isEmpty {
+                Text("No faces registered. Add a face to begin using Face ID.")
+                    .font(.caption).foregroundColor(.secondary).padding()
+            } else {
+                ForEach(registeredFaces, id: \.self) { profileName in
                     HStack {
+                        Image(systemName: "faceid").font(.title2).foregroundColor(.accentColor)
+                        Text(verbatim: profileName)
                         Spacer()
-                        Button(action: {
-                            let profileName = registeredFaces.isEmpty ? "Primary Face" : "Secondary Face"
+                        Button("Re-Register") {
                             pendingFaceProfileAction = FaceProfileAction(kind: .register, profileName: profileName)
-                        }) { Label("Add Face", systemImage: "plus.circle.fill") }
-                        .buttonStyle(.borderedProminent)
-                        Spacer()
-                    }.padding(.bottom)
+                        }
+                        Button("Delete", role: .destructive) {
+                            pendingFaceProfileAction = FaceProfileAction(kind: .delete, profileName: profileName)
+                        }
+                    }.padding()
                 }
+            }
 
-                Divider().padding(.leading, 20)
-                faceIDLocationSection
-                Divider().padding(.leading, 20)
-                faceIDConfirmSection
-                Divider().padding(.leading, 20)
-                faceIDSecuritySection
-
-                Divider().padding(.horizontal)
+            if registeredFaces.count < 2 {
+                HStack {
+                    Spacer()
+                    Button(action: {
+                        let profileName = registeredFaces.isEmpty ? String(localized: "Primary Face") : String(localized: "Secondary Face")
+                        pendingFaceProfileAction = FaceProfileAction(kind: .register, profileName: profileName)
+                    }) { Label("Add Face", systemImage: "plus.circle.fill") }
+                    .buttonStyle(.borderedProminent)
+                    Spacer()
+                }.padding(.bottom)
             }
         }
-        .modifier(SettingsContainerModifier())
+        .disabled(!authManager.isPasswordSet)
         .opacity(authManager.isPasswordSet ? 1.0 : 0.6)
+    }
+
+    @ViewBuilder
+    private var advancedTab: some View {
+        SettingsCard(title: "Touch ID") {
+            ToggleRow(
+                title: "Let macOS Use Touch ID First",
+                description: "Where Touch ID and a password field are both on screen, like the lock screen, Face ID and Touch ID work at the same time. When a prompt shows only Touch ID and you'd have to switch it off to type a password, Sapphire leaves it to Touch ID.",
+                isOn: secured($settings.settings.preferSystemTouchID, String(localized: "let Face ID answer where macOS offers Touch ID")) { !$0 }
+            )
+        }
+
+        SettingsCard(
+            title: "Confirm Key",
+            description: "Face ID recognizes you without you doing anything. Where it's turned on below, Sapphire also waits for a key press so nothing is approved just because you were looking at the screen. Off everywhere by default."
+        ) {
+            SegmentedSettingRow(
+                title: "Key",
+                description: "On the lock screen and in password prompts macOS hides which key you press, so Space there means any key but Return, and a password prompt always takes Return itself. In Terminal the key is exact.",
+                selection: $settings.settings.faceIDConfirmKey
+            ) {
+                Text("Return").tag(FaceIDConfirmKey.returnKey)
+                Text("Space").tag(FaceIDConfirmKey.space)
+                Text("Either").tag(FaceIDConfirmKey.either)
+            }
+        }
+
+        SettingsCard(title: "Lock Screen") {
+            ToggleRow(
+                title: "Unlock with Face ID",
+                description: "Face ID looks for you when the screen wakes, at the same time as Touch ID if your Mac or keyboard has it.",
+                isOn: isFaceIDEnabled
+            )
+            if settings.settings.faceIDUnlockEnabled {
+                ToggleRow(
+                    title: "Press a Key to Confirm",
+                    description: "The notch shows an open lock and the Mac unlocks when you press the confirm key. Return unlocks right away; Space takes about half a second, because macOS hides other keys on the lock screen. The match expires after 15 seconds.",
+                    isOn: confirmKeyBinding(\.faceIDRequireKeyToUnlock)
+                )
+                InfoContainer(text: "Face ID keeps its models in memory while it's on, which uses more RAM.", iconName: "info.circle", color: .yellow)
+                    .padding([.horizontal, .bottom])
+            }
+        }
+
+        SettingsCard(title: "Password Prompts") {
+            SegmentedSettingRow(
+                title: "Answer With",
+                description: "When macOS asks for your password to allow a change, unlock a keychain item, or let an app continue, Sapphire types your saved password once you're recognized. With Both, whichever recognizes you first wins. Prompts for a different account are left alone. Needs Accessibility.",
+                selection: passwordPromptChoice
+            ) {
+                Text("Off").tag(BiometricAuthMethod?.none)
+                Text("Face ID").tag(BiometricAuthMethod?.some(.faceID))
+                Text("Touch ID").tag(BiometricAuthMethod?.some(.touchID))
+                Text("Both").tag(BiometricAuthMethod?.some(.both))
+            }
+            if settings.settings.faceIDSystemPromptsEnabled, settings.settings.passwordPromptAuthMethod.usesFaceID {
+                ToggleRow(
+                    title: "Press a Key to Confirm Face ID",
+                    description: "Face ID fills your password, and the prompt continues when you press the confirm key. Touch ID needs no extra key.",
+                    isOn: confirmKeyBinding(\.faceIDRequireKeyForPrompts)
+                )
+            }
+        }
+
+        SettingsCard(title: "sudo in Terminal") {
+            SudoFaceIDSettingsRows()
+        }
+
+        if isAnyFaceIDConfirmKeyOn, !hasInputMonitoring {
+            HStack(spacing: 12) {
+                InfoContainer(
+                    text: "Sapphire can't see the confirm key without Input Monitoring. Until it's allowed, a Face ID match that waits for a key can't go ahead; type your password instead.",
+                    iconName: "exclamationmark.triangle.fill",
+                    color: .orange
+                )
+                Button("Open Settings") { SystemPreferencesPane.inputMonitoring.open() }
+                    .buttonStyle(.bordered)
+            }
+        }
+
+        SettingsCard(title: "Status") {
+            faceIDStatusDisplaySection
+        }
+
+        faceIDSecuritySection
+            .modifier(SettingsContainerModifier())
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                hasInputMonitoring = UnlockConfirmKeyListener.hasPermission
+            }
+    }
+
+    private var passwordPromptChoice: Binding<BiometricAuthMethod?> {
+        Binding(
+            get: {
+                settings.settings.faceIDSystemPromptsEnabled ? settings.settings.passwordPromptAuthMethod : nil
+            },
+            set: { choice in
+                guard let choice else {
+                    settings.settings.faceIDSystemPromptsEnabled = false
+                    return
+                }
+                SecureSettingsGate.authorize(String(localized: "change how password prompts are answered")) {
+                    settings.settings.passwordPromptAuthMethod = choice
+                    settings.settings.faceIDSystemPromptsEnabled = true
+                    if !AXIsProcessTrusted() { AccessibilityPermission.prompt() }
+                }
+            }
+        )
     }
 
     @ViewBuilder
@@ -5627,7 +5972,7 @@ struct ProximityUnlockSettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Locations").font(.subheadline).bold().padding([.horizontal, .top])
 
-            Picker("Face ID works", selection: $settings.settings.faceIDLocationPolicy) {
+            Picker("Face ID works", selection: secured($settings.settings.faceIDLocationPolicy, String(localized: "let Face ID work everywhere")) { $0 == .everywhere }) {
                 ForEach(FaceIDLocationPolicy.allCases) { policy in
                     Text(policy.displayName).tag(policy)
                 }
@@ -5718,8 +6063,9 @@ struct ProximityUnlockSettingsView: View {
     }
 
     @ViewBuilder
-    private var faceIDConfirmSection: some View {
+    private var faceIDLightingSection: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Text("Lighting").font(.subheadline).bold().padding([.horizontal, .top])
             ToggleRow(
                 title: "Light Up the Screen in the Dark",
                 description: "When the camera can't see well, the edges of the screen glow white while Face ID looks for you.",
@@ -5748,33 +6094,55 @@ struct ProximityUnlockSettingsView: View {
                     .padding([.horizontal, .bottom])
                 }
             }
-            Divider().padding(.horizontal)
-            ToggleRow(
-                title: "Confirm with a key press",
-                description: "Face ID still recognizes you as soon as the screen wakes and shows an open lock in the notch, but the Mac unlocks only when you press a key. Return unlocks right away; macOS hides other keys on the lock screen, so Space or any other key takes about half a second. The match expires after 15 seconds. Needs Input Monitoring.",
-                isOn: Binding(
-                    get: { settings.settings.faceIDRequireKeyToUnlock },
-                    set: { isOn in
-                        settings.settings.faceIDRequireKeyToUnlock = isOn
-                        if isOn { hasInputMonitoring = UnlockConfirmKeyListener.requestPermission() }
-                    }
-                )
-            )
-            if settings.settings.faceIDRequireKeyToUnlock, !hasInputMonitoring {
-                HStack(spacing: 12) {
-                    InfoContainer(
-                        text: "The lock screen hides key presses from apps without Input Monitoring. Until it's allowed, Face ID won't unlock; type your password instead.",
-                        iconName: "exclamationmark.triangle.fill",
-                        color: .orange
-                    )
-                    Button("Open Settings") { SystemPreferencesPane.inputMonitoring.open() }
-                        .buttonStyle(.bordered)
-                }
-                .padding([.horizontal, .bottom])
-            }
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            hasInputMonitoring = UnlockConfirmKeyListener.hasPermission
+    }
+
+    private var isAnyFaceIDConfirmKeyOn: Bool {
+        let current = settings.settings
+        return current.faceIDRequireKeyToUnlock || current.faceIDRequireKeyForSudo || current.faceIDRequireKeyForPrompts
+    }
+
+    private func confirmKeyBinding(_ keyPath: WritableKeyPath<Settings, Bool>) -> Binding<Bool> {
+        Binding(
+            get: { settings.settings[keyPath: keyPath] },
+            set: { isOn in
+                if isOn {
+                    settings.settings[keyPath: keyPath] = true
+                    hasInputMonitoring = UnlockConfirmKeyListener.requestPermission()
+                } else {
+                    SecureSettingsGate.authorize(String(localized: "stop asking for a key after Face ID")) {
+                        settings.settings[keyPath: keyPath] = false
+                    }
+                }
+            }
+        )
+    }
+
+    private var faceIDStatusDisplaySection: some View {
+        SegmentedSettingRow(
+            title: "Show Face ID Status",
+            description: "Where Face ID shows its progress while it answers a password prompt or sudo.",
+            selection: $settings.settings.faceIDStatusDisplay
+        ) {
+            Text("Notch").tag(FaceIDStatusDisplay.notch)
+            Text("Popup").tag(FaceIDStatusDisplay.popup)
+            Text("Both").tag(FaceIDStatusDisplay.both)
+        }
+    }
+
+    private var faceUnlockAnimationSection: some View {
+        SettingsCard(title: "Face Unlock Animation") {
+            SegmentedSettingRow(
+                title: "Style",
+                description: "Original keeps the lock and Face ID icons. Animated shows a face that looks around while it scans, spins into a checkmark when your Mac unlocks, and shakes its head when it doesn't recognize you. Full Size opens the notch around a large Face ID symbol, like on iPhone.",
+                selection: $settings.settings.faceUnlockAnimation
+            ) {
+                Text("Original").tag(FaceUnlockAnimationStyle.original)
+                Text("Animated").tag(FaceUnlockAnimationStyle.animated)
+                Text("Full Size").tag(FaceUnlockAnimationStyle.full)
+            }
+            FaceUnlockAnimationPreview(style: settings.settings.faceUnlockAnimation)
+                .padding([.horizontal, .bottom])
         }
     }
 
@@ -5784,7 +6152,7 @@ struct ProximityUnlockSettingsView: View {
             ToggleRow(
                 title: "Spoof Detection",
                 description: "Block photos, videos, or screen captures from unlocking Face ID.",
-                isOn: $settings.settings.faceIDAntiSpoofEnabled
+                isOn: secured($settings.settings.faceIDAntiSpoofEnabled, String(localized: "turn off Face ID spoof detection")) { !$0 }
             )
             Divider().padding(.leading, 20)
             CustomSliderRowView(
@@ -5819,6 +6187,194 @@ struct ProximityUnlockSettingsView: View {
     }
 
     @ViewBuilder
+    private var continuityPhoneName: String {
+        let id = settings.settings.bluetoothUnlockContinuityPeerID
+            ?? authManager.continuityPhoneSuggestion?.peerID
+        return authManager.continuityDevices.first { $0.peerID == id }?.name
+            ?? authManager.continuityDevices.first?.name
+            ?? String(localized: "your phone")
+    }
+
+    private var continuityUnlockOn: Bool {
+        settings.settings.bluetoothUnlockEnabled && settings.settings.bluetoothUnlockContinuityPeerID != nil
+    }
+
+    private var continuityUnlockToggle: Binding<Bool> {
+        Binding(
+            get: { continuityUnlockOn },
+            set: { on in
+                if on {
+                    if let suggestion = authManager.continuityPhoneSuggestion {
+                        authManager.useContinuityDevice(peerID: suggestion.peerID)
+                    }
+                    settings.settings.bluetoothUnlockUseContinuityPhone = true
+                }
+                isBluetoothEnabled.wrappedValue = on
+            }
+        )
+    }
+
+    private var continuityStatus: (text: String, color: Color) {
+        guard continuityUnlockOn else { return (String(localized: "Off"), .secondary) }
+        guard continuityUnlock.isLinked else {
+            return (String(localized: "Waiting for \(continuityPhoneName) to connect"), .orange)
+        }
+        switch continuityUnlock.phase {
+        case .waitingForPhone: return (String(localized: "Unlock \(continuityPhoneName) to unlock this Mac"), .orange)
+        case .waitingForApproval: return (String(localized: "Approve on \(continuityPhoneName)"), .orange)
+        case .declined: return (String(localized: "Declined on \(continuityPhoneName)"), .secondary)
+        case .ready: return (String(localized: "Ready. Come closer to unlock"), .green)
+        case .unlocking: return (String(localized: "Unlocking…"), .green)
+        case .unlocked: return (String(localized: "Unlocked with \(continuityPhoneName)"), .green)
+        case .idle, .off:
+            switch continuityUnlock.proximity {
+            case .near: return (String(localized: "\(continuityPhoneName) is nearby"), .green)
+            case .between: return (String(localized: "\(continuityPhoneName) is a little far"), .orange)
+            case .far: return (String(localized: "\(continuityPhoneName) is away"), .red)
+            case .unknown: return (String(localized: "Connected to \(continuityPhoneName)"), .secondary)
+            }
+        }
+    }
+
+    private var continuityUnlockSection: some View {
+        let status = continuityStatus
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                Image(systemName: "iphone.radiowaves.left.and.right")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.accentColor))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Continuity Unlock")
+                        .font(.headline)
+                    Text("Unlock this Mac with \(continuityPhoneName). It unlocks only when your phone says yes: it's unlocked or you approve on it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Toggle("", isOn: continuityUnlockToggle)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+                    .disabled(!authManager.isPasswordSet && !continuityUnlockOn)
+            }
+            .padding()
+
+            if continuityUnlockOn {
+                Divider().padding(.leading, 20)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 8) {
+                        Circle().fill(status.color).frame(width: 8, height: 8)
+                        Text(verbatim: status.text)
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        if let rssi = continuityUnlock.lastRSSI, continuityUnlock.isLinked {
+                            Text(verbatim: "\(rssi) dBm")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    continuityDistanceMeter
+                }
+                .padding()
+                Divider().padding(.leading, 20)
+                ToggleRow(
+                    title: "Always Ask on My Phone",
+                    description: "Approve every unlock on your phone with its fingerprint or face, even when it's already unlocked.",
+                    isOn: secured($settings.settings.continuityUnlockRequireApproval, String(localized: "stop asking on your phone before unlocking")) { !$0 }
+                )
+                Divider().padding(.leading, 20)
+                ToggleRow(
+                    title: "Lock When You Walk Away",
+                    description: "Lock this Mac when your phone moves out of range.",
+                    isOn: $settings.settings.continuityUnlockLockWhenAway
+                )
+                if settings.settings.continuityUnlockLockWhenAway {
+                    Divider().padding(.leading, 20)
+                    SegmentedSettingRow(
+                        title: "When You Walk Away",
+                        description: "Lock the screen or start the screensaver.",
+                        selection: $settings.settings.bluetoothUnlockUseScreensaver
+                    ) {
+                        Text("Lock Screen").tag(false)
+                        Text("Screensaver").tag(true)
+                    }
+                }
+                Divider().padding(.leading, 20)
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Calibrate Distance")
+                        Text(continuityUnlock.isCalibrating
+                             ? String(localized: "Hold your phone where you usually sit…")
+                             : String(localized: "Sets the unlock and lock distance from where you sit."))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if continuityUnlock.isCalibrating {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Button("Calibrate") { continuityUnlock.startCalibration() }
+                            .disabled(!continuityUnlock.isLinked)
+                    }
+                }
+                .padding()
+            }
+        }
+        .modifier(SettingsContainerModifier())
+        .onAppear { continuityUnlock.setPreviewing(true) }
+        .onDisappear { continuityUnlock.setPreviewing(false) }
+    }
+
+    private var continuityDistanceMeter: some View {
+        let range: ClosedRange<Double> = -100 ... -30
+        func position(_ value: Double, width: CGFloat) -> CGFloat {
+            let clamped = min(range.upperBound, max(range.lowerBound, value))
+            return width * CGFloat((clamped - range.lowerBound) / (range.upperBound - range.lowerBound))
+        }
+        let lock = Double(settings.settings.bluetoothUnlockLockRSSI)
+        let unlock = Double(settings.settings.bluetoothUnlockUnlockRSSI)
+        return VStack(spacing: 4) {
+            GeometryReader { geo in
+                let width = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.red.opacity(0.35))
+                    Capsule().fill(Color.orange.opacity(0.45))
+                        .frame(width: width - position(lock, width: width))
+                        .offset(x: position(lock, width: width))
+                    Capsule().fill(Color.green.opacity(0.55))
+                        .frame(width: width - position(unlock, width: width))
+                        .offset(x: position(unlock, width: width))
+                    if let value = continuityUnlock.filteredRSSI, continuityUnlock.isLinked {
+                        Circle()
+                            .fill(Color.primary)
+                            .frame(width: 16, height: 16)
+                            .offset(x: position(value, width: width) - 8)
+                            .animation(.easeOut(duration: 0.3), value: value)
+                    }
+                }
+            }
+            .frame(height: 12)
+            HStack {
+                Text("Away")
+                Spacer()
+                Text("Nearby")
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private var continuityTuningSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sensitivitySection
+            Divider().padding(.horizontal)
+            advancedSection
+        }
+        .modifier(SettingsContainerModifier())
+    }
+
     private var bluetoothUnlockSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             ToggleRow(
@@ -5860,7 +6416,7 @@ struct ProximityUnlockSettingsView: View {
                     ToggleRow(
                         title: "Require Phone to Be Unlocked",
                         description: "Bluetooth only unlocks this Mac while your phone is unlocked and its screen is on.",
-                        isOn: $settings.settings.bluetoothUnlockRequirePhoneUnlocked,
+                        isOn: secured($settings.settings.bluetoothUnlockRequirePhoneUnlocked, String(localized: "let Bluetooth Unlock work while your phone is locked")) { !$0 },
                         style: .compact
                     )
                     if settings.settings.bluetoothUnlockRequirePhoneUnlocked {
@@ -5987,7 +6543,7 @@ struct ProximityUnlockSettingsView: View {
             SegmentedSettingRow(
                 title: "When Your Device Comes Near",
                 description: proximityActionDescription,
-                selection: proximityAction
+                selection: secured(proximityAction, String(localized: "let a nearby device unlock your Mac")) { $0 == .unlock }
             ) {
                 Text("Unlock").tag(BluetoothProximityAction.unlock)
                 Text("Wake Screen").tag(BluetoothProximityAction.wake)
@@ -6031,7 +6587,74 @@ fileprivate enum BluetoothResponsiveness: Hashable { case lowPower, balanced, fa
 
 fileprivate enum BluetoothProximityAction: Hashable { case unlock, wake, none }
 
-fileprivate struct SegmentedSettingRow<Value: Hashable, Options: View>: View {
+private struct AuthUsageTile: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: icon)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    Spacer()
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
+                    }
+                }
+                Text(title).font(.system(size: 14, weight: .semibold))
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isSelected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.1), lineWidth: isSelected ? 2 : 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.15), value: isSelected)
+    }
+}
+
+private struct AuthStatusRow<Actions: View>: View {
+    let icon: String
+    let tint: Color
+    let title: LocalizedStringKey
+    let value: String
+    @ViewBuilder let actions: () -> Actions
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(tint.gradient))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 13, weight: .medium))
+                Text(value).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            Spacer()
+            actions().controlSize(.small)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+    }
+}
+
+struct SegmentedSettingRow<Value: Hashable, Options: View>: View {
     let title: LocalizedStringKey
     let description: LocalizedStringKey
     @Binding var selection: Value
@@ -6297,9 +6920,9 @@ fileprivate struct FindDeviceByDistanceWizard: View {
                 let score = (delta * 0.7) + (closeQuality * 30 * 0.3)
 
                 let label: String
-                if score > 40 { label = "Highly Likely" }
-                else if score > 25 { label = "Likely" }
-                else { label = "Low Chance" }
+                if score > 40 { label = String(localized: "Highly Likely") }
+                else if score > 25 { label = String(localized: "Likely") }
+                else { label = String(localized: "Low Chance") }
 
                 calculatedResults.append(DetectionResult(id: id, device: device, score: score, label: label))
             }
@@ -6310,8 +6933,8 @@ fileprivate struct FindDeviceByDistanceWizard: View {
 
     private func labelColor(for label: String) -> Color {
         switch label {
-        case "Highly Likely": return .green
-        case "Likely": return .orange
+        case String(localized: "Highly Likely"): return .green
+        case String(localized: "Likely"): return .orange
         default: return .secondary
         }
     }
@@ -6372,7 +6995,7 @@ fileprivate struct CalibrateRSSIView: View {
         Text("Step 1: Calibrate 'Near' Distance").font(.title2)
         Text("Hold your device where you would normally use it when your Mac is unlocked, such as next to the trackpad.").multilineTextAlignment(.center).foregroundColor(.secondary)
 
-        let rssiString = currentDeviceRSSI.map { "\($0) dBm" } ?? "Waiting for signal..."
+        let rssiString = currentDeviceRSSI.map { "\($0) dBm" } ?? String(localized: "Waiting for signal...")
 
         if isMeasuring {
             VStack {
@@ -6401,7 +7024,7 @@ fileprivate struct CalibrateRSSIView: View {
         Text("Step 2: Calibrate 'Far' Distance").font(.title2)
         Text("Now, move the device to the distance where you want your Mac to lock automatically.").multilineTextAlignment(.center).foregroundColor(.secondary)
 
-        let rssiString = currentDeviceRSSI.map { "\($0) dBm" } ?? "Waiting for signal..."
+        let rssiString = currentDeviceRSSI.map { "\($0) dBm" } ?? String(localized: "Waiting for signal...")
 
         if isMeasuring {
             VStack {
@@ -7729,7 +8352,7 @@ struct CycleCountGraphCard: View {
             yAxisMarkCount: 3,
             metricLabel: String(localized: "Cycles"),
             metricValue: { $0.cycleCount },
-            annotationText: { "\($0.cycleCount) cycles" }
+            annotationText: { String(localized: "\($0.cycleCount) cycles") }
         )
     }
 }
@@ -8722,7 +9345,7 @@ struct OneTimeDischargeView: View {
             } else {
                 VStack(spacing: 15) {
                     Stepper(
-                        "Discharge Target: \(settings.settings.oneTimeDischargeTarget)%",
+                        String(localized: "Discharge Target: \(settings.settings.oneTimeDischargeTarget)%"),
                         value: $settings.settings.oneTimeDischargeTarget,
                         in: 1...95,
                         step: 5
@@ -9021,7 +9644,6 @@ struct HUDSettingsView: View {
                     .font(.largeTitle.bold())
                     .padding(.bottom)
 
-                // MARK: HUD Appearance
                 VStack(alignment: .leading, spacing: 0) {
                     Text("HUD Appearance")
                         .font(.headline)
@@ -9122,7 +9744,6 @@ struct HUDSettingsView: View {
                 .animation(.default, value: showsAdvancedAppearance)
                 .animation(.default, value: settings.settings.enableXDRBrightness)
 
-                // MARK: Spotify, App & Device Icons (essential)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Show Spotify, App & Device Icons")
                         .font(.headline)
@@ -9171,7 +9792,6 @@ struct HUDSettingsView: View {
                 .modifier(SettingsContainerModifier())
                 .animation(.default, value: settings.settings.volumeHUDShowDeviceIcon)
 
-                // MARK: Volume HUD
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Text("Volume HUD")
@@ -9282,7 +9902,6 @@ struct HUDSettingsView: View {
                 }
                 .modifier(SettingsContainerModifier())
 
-                // MARK: Brightness HUD
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Text("Brightness HUD")
@@ -9357,7 +9976,6 @@ struct HUDSettingsView: View {
                 }
                 .modifier(SettingsContainerModifier())
 
-                // MARK: XDR Brightness (essential)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text("XDR Brightness")
@@ -9906,7 +10524,7 @@ struct MusicSettingsView: View {
                     isPrivateApiLoading = false
                 },
                 onCancel: {
-                    privateApiError = "Login was cancelled."
+                    privateApiError = String(localized: "Login was cancelled.")
                     MusicManager.shared.spotifyPrivateAPI.loginChallenge = nil
                     isPrivateApiLoading = false
                 }
@@ -10865,7 +11483,6 @@ struct NearbyShareSettingsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 40) {
-                // MARK: - Nearby Share Section
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Nearby Share")
                         .font(.largeTitle.bold())
@@ -11027,6 +11644,9 @@ struct AboutSettingsView: View {
     @State private var showingResetConfirmation = false
     @State private var debugTapCount = 0
     @State private var debugTapResetTask: Task<Void, Never>?
+    @State private var pendingRemoval: SapphireUninstaller.Mode?
+    @State private var uninstallerFailed = false
+    @State private var removalIsRunning = false
 
     private var displayedReleaseChannel: ReleaseChannel {
         ReleaseChannelPolicy.displayedChannel(for: settingsModel.settings.value)
@@ -11129,6 +11749,8 @@ struct AboutSettingsView: View {
 
                 settingsBackupPane
 
+                reinstallUninstallPane
+
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Permissions Overview").font(.headline).padding([.horizontal, .top])
                     ForEach(permissionsManager.allPermissions) { permission in
@@ -11227,6 +11849,99 @@ struct AboutSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will replace your current preferences across the app.")
+        }
+    }
+
+    private var reinstallUninstallPane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                SettingsIconBadge(systemImage: "arrow.triangle.2.circlepath", color: .gray)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Reinstall or Uninstall")
+                        .font(.headline)
+                    Text("Reinstall replaces Sapphire with a fresh copy of the latest version and keeps your settings. Uninstall removes Sapphire with its settings and permissions. Both finish in Terminal, which may ask for your password.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding()
+
+            HStack(spacing: 10) {
+                Button {
+                    pendingRemoval = .reinstall
+                } label: {
+                    Label("Reinstall…", systemImage: "arrow.down.app")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
+                Button(role: .destructive) {
+                    pendingRemoval = .uninstall
+                } label: {
+                    Label("Uninstall…", systemImage: "trash")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            .padding(.horizontal)
+            .padding(.bottom)
+            .disabled(!SapphireUninstaller.isAvailable || removalIsRunning)
+
+            if uninstallerFailed {
+                HStack(spacing: 8) {
+                    Image(systemName: "xmark.octagon.fill")
+                        .foregroundStyle(.red)
+                    Text("Couldn't open Terminal to run the uninstaller.")
+                        .font(.caption)
+                }
+                .padding(.horizontal)
+                .padding(.bottom)
+            }
+        }
+        .modifier(SettingsContainerModifier())
+        .alert(
+            pendingRemoval == .reinstall ? Text("Reinstall Sapphire?") : Text("Uninstall Sapphire?"),
+            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
+            presenting: pendingRemoval
+        ) { mode in
+            if mode == .reinstall {
+                Button("Reinstall") { startRemoval(mode) }
+            } else {
+                Button("Uninstall", role: .destructive) { startRemoval(mode) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { mode in
+            if mode == .reinstall {
+                Text("Sapphire quits, removes the app and its system parts, then downloads the latest version and opens its installer. Your settings and permissions are kept.")
+            } else {
+                Text("Sapphire quits and removes itself, its settings, its privacy permissions and files kept only on the file shelf. This can't be undone.")
+            }
+        }
+    }
+
+    private func startRemoval(_ mode: SapphireUninstaller.Mode) {
+        uninstallerFailed = false
+        removalIsRunning = true
+        guard SudoFaceIDInstaller.status != .notInstalled, SudoFaceIDInstaller.hasFullDiskAccess else {
+            runUninstaller(mode)
+            return
+        }
+        SudoFaceIDInstaller.setMethod(SudoFaceIDInstaller.isTouchIDEnabled ? .touchID : nil) { _ in
+            settingsModel.settings.faceIDSudoEnabled = false
+            runUninstaller(mode)
+        }
+    }
+
+    private func runUninstaller(_ mode: SapphireUninstaller.Mode) {
+        Task { @MainActor in
+            uninstallerFailed = !(await SapphireUninstaller.run(mode))
+            removalIsRunning = false
         }
     }
 
@@ -11733,6 +12448,7 @@ fileprivate struct NotchButtonRowView: View {
         case .fileShelf: return $settings.settings.fileShelfIconEnabled
         case .notes: return $settings.settings.notesIconEnabled
         case .clipboard: return $settings.settings.clipboardIconEnabled
+        case .terminal: return $settings.settings.terminalIconEnabled
         case .intelligenceLive, .intelligence:
             return Binding(
                 get: {
@@ -12016,8 +12732,6 @@ struct MenuBarHidingSettingsView: View {
     }
 }
 
-// MARK: - Menu Bar Hotkeys
-
 private struct MenuBarHotkeysSettingsSection: View {
     @EditingSettings var settings: SettingsEditingSession
     @ObservedObject private var shortcutRecorder = GlobalShortcutRecorder.shared
@@ -12093,8 +12807,6 @@ private struct MenuBarHotkeysSettingsSection: View {
     }
 }
 
-// MARK: - Menu Bar Profiles (Conditional Reveal + Display/Space/Focus Bindings)
-
 struct MenuBarProfilesSettingsView: View {
     @EditingSettings var settings: SettingsEditingSession
 
@@ -12138,7 +12850,7 @@ private struct MenuBarProfileEditorView: View {
                 Text("Profiles").font(.headline)
                 Spacer()
                 Button {
-                    let newProfile = MenuBarProfile(name: "Profile \(settings.settings.menuBarProfiles.count + 1)")
+                    let newProfile = MenuBarProfile(name: String(localized: "Profile \(settings.settings.menuBarProfiles.count + 1)"))
                     _ = withAnimation(.easeInOut(duration: 0.2)) { expandedProfileIDs.insert(newProfile.id) }
                     settings.settings.menuBarProfiles.append(newProfile)
                 } label: {
@@ -12232,8 +12944,6 @@ private struct MenuBarProfileCardView: View {
         .modifier(SettingsContainerModifier())
     }
 }
-
-// MARK: - Reveal Conditions
 
 private struct MenuBarRevealConditionsSection: View {
     @Binding var profile: MenuBarProfile
@@ -12394,8 +13104,6 @@ private struct MenuBarRevealConditionEditor: View {
         }
     }
 }
-
-// MARK: - Profile Bindings
 
 private struct MenuBarProfileBindingsSection: View {
     @Binding var profile: MenuBarProfile
@@ -13020,10 +13728,6 @@ struct ModernSegmentedPicker: View {
 
 typealias GeminiSettingsView = IntelligenceSettingsView
 
-// MARK: - Legacy Settings View Shims
-
-// MARK: - Task Runner Interface
-
 struct IntelligenceRunnerView: View {
     let apiKey: String
     var backend: LLMBackend = .auto
@@ -13218,8 +13922,6 @@ struct IntelligenceRunnerView: View {
     }
 }
 
-// MARK: - Focus Session Settings
-
 struct FocusSessionSettingsView: View {
     private struct AppCandidate: Identifiable, Sendable {
         let name: String
@@ -13232,8 +13934,45 @@ struct FocusSessionSettingsView: View {
     @StateObject private var ambient = FocusAmbientSoundManager.shared
     @StateObject private var shortcutsCatalog = ShortcutsCatalog.shared
     @StateObject private var profileStore = FocusProfileStore.shared
+    @ObservedObject private var session = FocusSessionManager.shared
+    @AppStorage("focusSettingsSelectedTab") private var selectedTab: FocusSettingsTab = .home
+    @AppStorage("focusGettingStartedHidden") private var gettingStartedHidden = false
+    @AppStorage("focusDailyGoalMinutes") private var dailyGoalMinutes = 120
     @State private var newBlockedSite: String = ""
     @State private var showingAddSchedule = false
+
+    private enum FocusSettingsTab: String, CaseIterable, Identifiable {
+        case home, profiles, blocking, automation, more
+
+        var id: String { rawValue }
+
+        var displayName: String {
+            switch self {
+            case .home: String(localized: "Home")
+            case .profiles: String(localized: "Profiles")
+            case .blocking: String(localized: "Blocking")
+            case .automation: String(localized: "Automation")
+            case .more: String(localized: "More")
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .home: "house.fill"
+            case .profiles: "square.stack.fill"
+            case .blocking: "hand.raised.fill"
+            case .automation: "calendar.badge.clock"
+            case .more: "slider.horizontal.3"
+            }
+        }
+    }
+
+    private static let profileColors = ["7C5CFF", "3A8DFF", "1FB7A6", "34C759", "FFB020", "FF7A1A", "FF4D6D", "C35BE0"]
+    private static let profileSymbols = [
+        "brain.head.profile", "book.fill", "laptopcomputer", "pencil.and.ruler.fill", "paintbrush.fill",
+        "music.note", "bed.double.fill", "person.3.fill", "dumbbell.fill", "leaf.fill", "bolt.fill", "moon.fill",
+    ]
+    private static let goalSteps = [30, 60, 90, 120, 180, 240]
     @State private var appCandidates: [AppCandidate] = []
     @State private var availableFocusModes: [(id: String, name: String)] = []
 
@@ -13248,17 +13987,37 @@ struct FocusSessionSettingsView: View {
                     .font(.largeTitle.bold())
                     .padding(.bottom)
 
-                FocusInsightsPanel(manager: FocusSessionManager.shared)
+                Picker("Section", selection: $selectedTab) {
+                    ForEach(FocusSettingsTab.allCases) { tab in
+                        Label(tab.displayName, systemImage: tab.icon).tag(tab)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .padding(.bottom, 4)
 
-                profilesSection
-                sessionSection
-                blockingSection
-                socialSection
-                triggersSection
-                schedulingSection
-                environmentSection
-                notchSection
-                shortcutsSection
+                switch selectedTab {
+                case .home:
+                    homeTab
+                case .profiles:
+                    profileGallery
+                    profileLookSection
+                    sessionSection
+                    intensitySection
+                    profileSyncSection
+                case .blocking:
+                    profileSwitcher
+                    blockingSection
+                    socialSection
+                case .automation:
+                    schedulingSection
+                    triggersSection
+                case .more:
+                    syncSection
+                    environmentSection
+                    notchSection
+                    shortcutsSection
+                }
             }
             .padding(25)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -13272,14 +14031,18 @@ struct FocusSessionSettingsView: View {
             appCandidates = candidates
             availableFocusModes = MenuBarProfileEngine.fetchAvailableFocusModes()
                 .map { (id: $0.identifier, name: $0.name) }
+                .filter { !FocusProfileTriggers.isDoNotDisturb(identifier: $0.id, name: $0.name) }
         }
     }
 
-    // MARK: Profiles
+    private var profileSwitcher: some View {
+        SettingsCard(title: "Profile", description: "Blocking and filters are saved per profile.") {
+            profileTiles
+        }
+    }
 
-    private var profilesSection: some View {
-        SettingsCard(title: "Profiles", description: "Each profile has its own timer, blocking and social filters.") {
-            ScrollView(.horizontal, showsIndicators: false) {
+    private var profileTiles: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(profileStore.profiles) { profile in
                         profileTile(profile)
@@ -13300,45 +14063,430 @@ struct FocusSessionSettingsView: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 10)
-            }
+        }
+    }
 
-            Divider().padding(.leading, 20)
-            HStack {
-                Text("Name")
-                Spacer()
-                TextField("Name", text: Binding(
-                    get: { profileStore.activeProfile.name },
-                    set: { name in profileStore.updateActive { $0.name = name } }
-                ))
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 180)
-            }
-            .padding()
-
-            Divider().padding(.leading, 20)
+    private var profileSyncSection: some View {
+        SettingsCard(title: "Phone", description: "How this profile works with your Android phone.") {
             ToggleRow(
                 title: "Sync Start and Stop With Phone",
                 description: "Starting or ending this profile here does the same on your Android phone.",
-                isOn: Binding(
-                    get: { profileStore.activeProfile.syncActivation },
-                    set: { v in profileStore.updateActive { $0.syncActivation = v } }
-                )
+                isOn: profileBinding(\.syncActivation)
             )
             Divider().padding(.leading, 20)
             ToggleRow(
                 title: "Sync Blocking With Phone",
                 description: "Use this profile's blocking and social filters on your phone too. Turn off to set them separately on each device.",
-                isOn: Binding(
-                    get: { profileStore.activeProfile.syncSettings },
-                    set: { v in profileStore.updateActive { $0.syncSettings = v } }
-                )
+                isOn: profileBinding(\.syncSettings)
+            )
+        }
+    }
+
+    private var syncSection: some View {
+        SettingsCard(title: "Phone Sync", description: "Focus sessions sync with your Android phone on their own. Do Not Disturb is separate and never starts or stops a session.") {
+            ToggleRow(
+                title: "Sync Sessions",
+                description: "Starting, pausing, skipping, extending or ending a session does the same on your phone. Schedules sync too.",
+                isOn: $settings.settings.continuitySyncFocusSessionStatus
             )
             Divider().padding(.leading, 20)
             ToggleRow(
-                title: "Sync System Focus",
+                title: "Sync Do Not Disturb",
                 description: "Mirror macOS Focus and Android Do Not Disturb.",
                 isOn: $settings.settings.continuitySyncNotificationMode
             )
+        }
+    }
+
+    private func profileBinding<Value>(_ keyPath: WritableKeyPath<FocusProfile, Value>) -> Binding<Value> {
+        Binding(
+            get: { profileStore.activeProfile[keyPath: keyPath] },
+            set: { value in profileStore.updateActive { $0[keyPath: keyPath] = value } }
+        )
+    }
+
+    private func profileMinutes(_ keyPath: WritableKeyPath<FocusProfile, Int>) -> Binding<TimeInterval> {
+        Binding(
+            get: { TimeInterval(profileStore.activeProfile[keyPath: keyPath]) },
+            set: { value in profileStore.updateActive { $0[keyPath: keyPath] = Int(value.rounded()) } }
+        )
+    }
+
+    private var planSummary: String {
+        let plan = profileStore.activeProfile.plan
+        let total = FocusTimeline(plan: plan).total()
+        let length = FocusSessionManager.format(total)
+        guard plan.rounds > 1 else { return String(localized: "One \(String(plan.focusSeconds / 60)) minute block.") }
+        if !plan.breaksEnabled {
+            return String(localized: "\(String(plan.rounds)) blocks of \(String(plan.focusSeconds / 60)) minutes back to back, \(length) in total.")
+        }
+        return String(localized: "\(String(plan.rounds)) blocks of \(String(plan.focusSeconds / 60)) minutes with \(String(plan.breakSeconds / 60)) minute breaks, \(length) in total.")
+    }
+
+    private var homeTab: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if !gettingStartedHidden, gettingStartedDone < gettingStartedSteps.count {
+                gettingStartedCard
+            }
+            FocusArcadeLiveView(layout: .embedded)
+            HStack(spacing: 12) {
+                FocusStreakCard(streak: session.streakSnapshot.streak, week: FocusArcadeLiveView.week(for: session), large: true)
+                FocusGoalCard(
+                    focusedSeconds: session.completedToday,
+                    goalMinutes: dailyGoalMinutes,
+                    accent: profileStore.activeProfile.accentColor,
+                    large: true,
+                    onTap: cycleGoal
+                )
+            }
+            .frame(height: 132)
+            FocusWeekChart(
+                days: FocusArcadeLiveView.weekChart(for: session),
+                accent: profileStore.activeProfile.accentColor,
+                goalMinutes: dailyGoalMinutes
+            )
+            HStack(spacing: 12) {
+                FocusStatChip(
+                    symbol: "clock.fill",
+                    value: FocusWeekChart.duration(Int(session.totalFocusSeconds / 60)),
+                    label: String(localized: "focused in total"),
+                    color: profileStore.activeProfile.accentColor
+                )
+                FocusStatChip(
+                    symbol: "checkmark.seal.fill",
+                    value: String(session.totalRoundsCompleted),
+                    label: String(localized: "rounds finished"),
+                    color: FocusArcadePalette.longBreakColor
+                )
+                FocusStatChip(
+                    symbol: "trophy.fill",
+                    value: session.bestDay.map { FocusWeekChart.duration(Int($0.seconds / 60)) } ?? "–",
+                    label: String(localized: "best day"),
+                    color: FocusArcadePalette.gold
+                )
+            }
+        }
+    }
+
+    private func cycleGoal() {
+        dailyGoalMinutes = Self.goalSteps.first { $0 > dailyGoalMinutes } ?? Self.goalSteps[0]
+        UserDefaults.standard.set(true, forKey: "focusDailyGoalCustomized")
+    }
+
+    private struct GettingStartedStep: Identifiable {
+        let id: Int
+        let title: String
+        let detail: String
+        let symbol: String
+        let done: Bool
+        let actionTitle: String
+        let action: () -> Void
+    }
+
+    private var gettingStartedSteps: [GettingStartedStep] {
+        let profile = profileStore.activeProfile
+        let picksDistractions = !profile.blockedMacApps.isEmpty || !profile.blockedWebsites.isEmpty || !profile.social.isEmpty
+        return [
+            GettingStartedStep(
+                id: 0, title: String(localized: "Pick what distracts you"),
+                detail: String(localized: "Choose apps, websites or feeds to block while you focus."),
+                symbol: "hand.raised.fill", done: picksDistractions,
+                actionTitle: String(localized: "Choose"), action: { selectedTab = .blocking }
+            ),
+            GettingStartedStep(
+                id: 1, title: String(localized: "Start your first session"),
+                detail: String(localized: "Work in rounds with short breaks in between."),
+                symbol: "play.fill", done: session.totalRoundsCompleted > 0 || !session.history.isEmpty || session.isSessionActive,
+                actionTitle: String(localized: "Start"), action: { session.startFocusSession() }
+            ),
+            GettingStartedStep(
+                id: 2, title: String(localized: "Set a daily goal"),
+                detail: String(localized: "Click the goal card to pick how long you want to focus each day."),
+                symbol: "target", done: UserDefaults.standard.bool(forKey: "focusDailyGoalCustomized"),
+                actionTitle: String(localized: "Set goal"), action: cycleGoal
+            ),
+            GettingStartedStep(
+                id: 3, title: String(localized: "Schedule focus time"),
+                detail: String(localized: "Optional: start sessions automatically at set times."),
+                symbol: "calendar.badge.clock", done: !settings.settings.scheduledFocusSessions.isEmpty,
+                actionTitle: String(localized: "Schedule"), action: {
+                    selectedTab = .automation
+                    showingAddSchedule = true
+                }
+            ),
+            GettingStartedStep(
+                id: 4, title: String(localized: "Connect your phone"),
+                detail: String(localized: "Optional: run the same session on your Android phone."),
+                symbol: "iphone.gen3", done: !ContinuityKeystore.shared.pairedPeers.isEmpty,
+                actionTitle: String(localized: "Set up"), action: {
+                    NotificationCenter.default.post(name: NSNotification.Name("SapphireSelectSection"), object: SettingsSection.continuity.rawValue)
+                }
+            ),
+        ]
+    }
+
+    private var gettingStartedDone: Int { gettingStartedSteps.filter(\.done).count }
+
+    private var gettingStartedCard: some View {
+        let steps = gettingStartedSteps
+        let done = gettingStartedDone
+        let accent = profileStore.activeProfile.accentColor
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 14) {
+                FocusGemMascot(mood: done == 0 ? .ready : .celebrating, color: accent, size: 58)
+                    .frame(width: 66)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Get started with Focus")
+                        .font(.system(size: 20, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
+                    HStack(spacing: 10) {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(FocusArcadePalette.chip)
+                                Capsule().fill(accent)
+                                    .frame(width: max(14, geo.size.width * CGFloat(done) / CGFloat(steps.count)))
+                            }
+                        }
+                        .frame(height: 12)
+                        Text("\(String(done)) of \(String(steps.count))")
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.6))
+                            .fixedSize()
+                    }
+                }
+                Spacer(minLength: 0)
+                Button {
+                    gettingStartedHidden = true
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(FocusChunkyButtonStyle(fill: FocusArcadePalette.chip, foreground: .white.opacity(0.7), height: 30, width: 34, corner: 10, fontSize: 12))
+                .help(String(localized: "Hide this guide"))
+            }
+            VStack(spacing: 8) {
+                ForEach(steps) { step in
+                    HStack(spacing: 12) {
+                        ZStack {
+                            Circle().fill(step.done ? accent : FocusArcadePalette.chip)
+                            Image(systemName: step.done ? "checkmark" : step.symbol)
+                                .font(.system(size: 13, weight: .black))
+                                .foregroundStyle(step.done ? .white : .white.opacity(0.7))
+                        }
+                        .frame(width: 34, height: 34)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(verbatim: step.title)
+                                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                .foregroundStyle(.white.opacity(step.done ? 0.5 : 1))
+                                .strikethrough(step.done, color: .white.opacity(0.4))
+                            Text(verbatim: step.detail)
+                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .foregroundStyle(.white.opacity(0.45))
+                                .lineLimit(2)
+                        }
+                        Spacer(minLength: 8)
+                        if !step.done {
+                            Button(action: step.action) {
+                                Text(verbatim: step.actionTitle)
+                            }
+                            .buttonStyle(FocusChunkyButtonStyle(fill: accent, height: 32, corner: 11, fontSize: 13, fill_width: false))
+                            .fixedSize()
+                        }
+                    }
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FocusArcadePalette.chipDim))
+                }
+            }
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(FocusArcadePalette.surface(for: accent)))
+    }
+
+    private var profileGallery: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+            ForEach(profileStore.profiles) { profile in
+                profileCard(profile)
+            }
+            Button {
+                let profile = FocusProfile.makeDefault(name: String(localized: "New Profile"))
+                profileStore.upsert(profile)
+                profileStore.select(profile.id)
+            } label: {
+                VStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 22, weight: .black))
+                    Text("New profile")
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                }
+                .foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity)
+                .frame(height: 112)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(FocusArcadePalette.card))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func profileCard(_ profile: FocusProfile) -> some View {
+        let selected = profile.id == profileStore.activeProfileID
+        let plan = profile.plan
+        let summary = plan.rounds > 1
+            ? String(localized: "\(String(plan.rounds)) × \(String(plan.focusSeconds / 60)) min")
+            : String(localized: "\(String(plan.focusSeconds / 60)) min")
+        return Button {
+            profileStore.select(profile.id)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: profile.symbolName)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(selected ? profile.accentColor : .white)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(selected ? Color.white : profile.accentColor))
+                Spacer(minLength: 0)
+                Text(verbatim: profile.name)
+                    .font(.system(size: 15, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                Text(verbatim: summary + " · " + profile.intensity.displayName)
+                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white.opacity(selected ? 0.85 : 0.5))
+                    .lineLimit(1)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 112)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(selected ? profile.accentColor : FocusArcadePalette.card)
+            )
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(selected ? FocusArcadePalette.lip(for: profile.accentColor) : Color.clear)
+                    .offset(y: 4)
+            )
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button("Duplicate") {
+                var copy = profile
+                copy.id = UUID()
+                copy.name = String(localized: "\(profile.name) Copy")
+                profileStore.upsert(copy)
+            }
+            if profileStore.profiles.count > 1 {
+                Button("Delete", role: .destructive) {
+                    profileStore.delete(id: profile.id)
+                }
+            }
+        }
+    }
+
+    private var profileLookSection: some View {
+        let profile = profileStore.activeProfile
+        return SettingsCard(title: "Look", description: "Name, color and icon for this profile.") {
+            HStack {
+                Text("Name")
+                Spacer()
+                TextField("Name", text: profileBinding(\.name))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 200)
+            }
+            .padding()
+            Divider().padding(.leading, 20)
+            HStack(spacing: 10) {
+                Text("Color")
+                Spacer()
+                ForEach(Self.profileColors, id: \.self) { hex in
+                    let selected = profile.accentHex.uppercased() == hex
+                    Button {
+                        profileStore.updateActive { $0.accentHex = hex }
+                    } label: {
+                        ZStack {
+                            Circle().fill(FocusProfile.color(hex: hex))
+                            if selected {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 11, weight: .black))
+                                    .foregroundStyle(.white)
+                            }
+                        }
+                        .frame(width: 26, height: 26)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding()
+            Divider().padding(.leading, 20)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Icon")
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                    ForEach(Self.profileSymbols, id: \.self) { symbol in
+                        let selected = profile.symbolName == symbol
+                        Button {
+                            profileStore.updateActive { $0.symbolName = symbol }
+                        } label: {
+                            Image(systemName: symbol)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(selected ? .white : .primary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 36)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(selected ? profile.accentColor : Color.primary.opacity(0.07))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding()
+        }
+    }
+
+    private var intensitySection: some View {
+        let profile = profileStore.activeProfile
+        let isLocked = session.isSessionActive && session.timeline.profileId == profileStore.activeProfileID.uuidString
+        return SettingsCard(title: "Intensity", description: "How firmly this profile keeps you on track.") {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                ForEach(FocusIntensity.allCases) { level in
+                    let selected = profile.intensity == level
+                    Button {
+                        profileStore.updateActive { $0.intensity = level }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) {
+                                Image(systemName: level.systemImage)
+                                    .font(.system(size: 14, weight: .bold))
+                                Text(verbatim: level.displayName)
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                Spacer(minLength: 0)
+                                if selected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                }
+                            }
+                            Text(verbatim: level.blurb)
+                                .font(.caption)
+                                .opacity(0.8)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading)
+                        }
+                        .foregroundStyle(selected ? Color.white : Color.primary)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(selected ? profile.accentColor : Color.primary.opacity(0.06))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLocked)
+                }
+            }
+            .padding()
+            if isLocked {
+                Label("Can't be changed while a session is running.", systemImage: "lock.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .padding([.horizontal, .bottom])
+            }
         }
     }
 
@@ -13370,7 +14518,7 @@ struct FocusSessionSettingsView: View {
             Button("Duplicate") {
                 var copy = profile
                 copy.id = UUID()
-                copy.name = profile.name + " Copy"
+                copy.name = String(localized: "\(profile.name) Copy")
                 profileStore.upsert(copy)
             }
             if profileStore.profiles.count > 1 {
@@ -13381,16 +14529,45 @@ struct FocusSessionSettingsView: View {
         }
     }
 
-    // MARK: Session
-
     private var sessionSection: some View {
-        SettingsCard(title: "Session") {
-            minutesRow("Focus Duration", value: $settings.settings.focusSessionDuration, minimum: 1)
+        let profile = profileStore.activeProfile
+        return SettingsCard(title: "Session", description: LocalizedStringKey(planSummary)) {
+            minutesRow("Focus Length", value: profileMinutes(\.durationSeconds), minimum: 1)
             Divider().padding(.leading, 20)
-            ToggleRow(title: "Enable Breaks", description: "Start a break after each focus block.", isOn: $settings.settings.focusBreakEnabled)
-            if settings.settings.focusBreakEnabled {
+            HStack {
+                Text("Rounds")
+                Spacer()
+                Stepper(value: profileBinding(\.rounds), in: 1...12) {
+                    Text(verbatim: String(profile.rounds))
+                        .monospacedDigit()
+                }
+                .fixedSize()
+            }
+            .padding()
+            Divider().padding(.leading, 20)
+            ToggleRow(title: "Breaks", description: "Take a break between rounds.", isOn: profileBinding(\.breakEnabled))
+            if profile.breakEnabled, profile.rounds > 1 {
                 Divider().padding(.leading, 20)
-                minutesRow("Break Duration", value: $settings.settings.focusBreakDuration, minimum: 0)
+                minutesRow("Break Length", value: profileMinutes(\.breakSeconds), minimum: 1)
+                Divider().padding(.leading, 20)
+                ToggleRow(title: "Long Breaks", description: "Take a longer break every few rounds.", isOn: profileBinding(\.longBreakEnabled))
+                if profile.longBreakEnabled {
+                    Divider().padding(.leading, 20)
+                    minutesRow("Long Break Length", value: profileMinutes(\.longBreakSeconds), minimum: 1)
+                    Divider().padding(.leading, 20)
+                    HStack {
+                        Text("Long Break Every")
+                        Spacer()
+                        Stepper(value: profileBinding(\.longBreakEvery), in: 2...12) {
+                            Text("\(String(profile.longBreakEvery)) rounds")
+                                .monospacedDigit()
+                        }
+                        .fixedSize()
+                    }
+                    .padding()
+                }
+                Divider().padding(.leading, 20)
+                ToggleRow(title: "Block During Breaks", description: "Keep blocking apps and websites while you're on a break.", isOn: profileBinding(\.blockDuringBreaks))
             }
         }
     }
@@ -13412,18 +14589,17 @@ struct FocusSessionSettingsView: View {
         .padding()
     }
 
-    // MARK: Blocking
-
     private var blockingSection: some View {
-        SettingsCard(title: "Blocking") {
-            ToggleRow(title: "Enable Blocking", description: "Block distracting apps and websites during focus sessions.", isOn: $settings.settings.focusBlockingEnabled)
-            if settings.settings.focusBlockingEnabled {
+        let profile = profileStore.activeProfile
+        return SettingsCard(title: "Blocking") {
+            ToggleRow(title: "Enable Blocking", description: "Block distracting apps and websites during this profile's sessions.", isOn: profileBinding(\.blockingEnabled))
+            if profile.blockingEnabled {
                 Divider().padding(.leading, 20)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text("Mode")
                         Spacer()
-                        Picker("", selection: $settings.settings.focusBlockingMode) {
+                        Picker("", selection: profileBinding(\.blockingMode)) {
                             ForEach(FocusBlockingMode.allCases) { mode in
                                 Text(verbatim: mode.displayName).tag(mode)
                             }
@@ -13431,7 +14607,7 @@ struct FocusSessionSettingsView: View {
                         .labelsHidden()
                         .frame(width: 220)
                     }
-                    Text(verbatim: settings.settings.focusBlockingMode.blurb)
+                    Text(verbatim: profile.blockingMode.blurb)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -13439,48 +14615,15 @@ struct FocusSessionSettingsView: View {
                 .padding()
 
                 Divider().padding(.leading, 20)
-                intensityRow
-
-                Divider().padding(.leading, 20)
-                if settings.settings.focusBlockingMode == .allowlist {
-                    appList("Allowed Apps", apps: $settings.settings.focusAllowedApps)
+                if profile.blockingMode == .allowlist {
+                    appList("Allowed Apps", apps: profileBinding(\.allowedMacApps))
                 } else {
-                    ToggleRow(title: "Block During Breaks", description: "Keep blocking active while on break.", isOn: $settings.settings.focusBlockingDuringBreaks)
-                    Divider().padding(.leading, 20)
-                    appList("Blocked Apps", apps: $settings.settings.focusBlockedApps)
+                    appList("Blocked Apps", apps: profileBinding(\.blockedMacApps))
                     Divider().padding(.leading, 20)
                     websiteList
                 }
             }
         }
-    }
-
-    private var intensityRow: some View {
-        let isLocked = FocusSessionManager.shared.isSessionActive
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Intensity")
-                Spacer()
-                Picker("", selection: $settings.settings.focusIntensity) {
-                    ForEach(FocusIntensity.allCases) { level in
-                        Text(verbatim: level.displayName).tag(level)
-                    }
-                }
-                .labelsHidden()
-                .frame(width: 150)
-                .disabled(isLocked)
-            }
-            Text(verbatim: settings.settings.focusIntensity.blurb)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if isLocked {
-                Label("Can't be changed while a session is running.", systemImage: "lock.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-        }
-        .padding()
     }
 
     private func appList(_ title: LocalizedStringKey, apps: Binding<Set<String>>) -> some View {
@@ -13515,9 +14658,9 @@ struct FocusSessionSettingsView: View {
                 Button("Add", action: addBlockedSite)
                     .disabled(newBlockedSite.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            if !settings.settings.focusBlockedWebsites.isEmpty {
-                chipGrid(settings.settings.focusBlockedWebsites.map { (id: $0, label: $0) }) {
-                    settings.settings.focusBlockedWebsites.remove($0)
+            if !profileStore.activeProfile.blockedWebsites.isEmpty {
+                chipGrid(profileStore.activeProfile.blockedWebsites.map { (id: $0, label: $0) }) { site in
+                    profileStore.updateActive { $0.blockedWebsites.remove(site) }
                 }
             }
         }
@@ -13531,7 +14674,7 @@ struct FocusSessionSettingsView: View {
             .replacingOccurrences(of: "http://", with: "")
             .replacingOccurrences(of: "www.", with: "")
         guard !trimmed.isEmpty else { return }
-        settings.settings.focusBlockedWebsites.insert(trimmed)
+        profileStore.updateActive { $0.blockedWebsites.insert(trimmed) }
         newBlockedSite = ""
     }
 
@@ -13543,8 +14686,6 @@ struct FocusSessionSettingsView: View {
             }
         }
     }
-
-    // MARK: Social filters
 
     private var socialSection: some View {
         SettingsCard(title: "Social Filters", description: "Hide short-form feeds without blocking the whole app.") {
@@ -13570,10 +14711,8 @@ struct FocusSessionSettingsView: View {
         .toggleStyle(.checkbox)
     }
 
-    // MARK: Triggers & schedules
-
     private var triggersSection: some View {
-        SettingsCard(title: "Start Automatically", description: "Start this profile when a macOS Focus turns on or your phone enters Do Not Disturb.") {
+        SettingsCard(title: "Start With a macOS Focus", description: "Start this profile when one of these macOS Focus modes turns on.") {
             if availableFocusModes.isEmpty {
                 Text("No Focus modes found. Allow Focus Status access and set up Focus modes in System Settings.")
                     .font(.caption)
@@ -13586,25 +14725,16 @@ struct FocusSessionSettingsView: View {
                     Divider().padding(.leading, 20)
                 }
             }
-            ToggleRow(
-                title: "Android Do Not Disturb",
-                description: "Requires Continuity.",
-                isOn: Binding(
-                    get: { profileStore.activeProfile.triggers.androidDND || profileStore.activeProfile.triggers.syncPeerSystemFocus },
-                    set: { v in
-                        profileStore.updateActive {
-                            $0.triggers.androidDND = v
-                            $0.triggers.syncPeerSystemFocus = v
-                        }
-                    }
-                )
-            )
         }
     }
 
     private func focusModeBinding(_ mode: (id: String, name: String)) -> Binding<Bool> {
         Binding(
-            get: { profileStore.activeProfile.triggers.macOSFocusModeIDs.contains(mode.id) },
+            get: {
+                let triggers = profileStore.activeProfile.triggers
+                return triggers.macOSFocusModeIDs.contains(mode.id)
+                    || triggers.macOSFocusModeNames.contains { $0.caseInsensitiveCompare(mode.name) == .orderedSame }
+            },
             set: { on in
                 profileStore.updateActive { p in
                     if on {
@@ -13616,7 +14746,7 @@ struct FocusSessionSettingsView: View {
                         }
                     } else {
                         p.triggers.macOSFocusModeIDs.removeAll { $0 == mode.id }
-                        p.triggers.macOSFocusModeNames.removeAll { $0 == mode.name }
+                        p.triggers.macOSFocusModeNames.removeAll { $0.caseInsensitiveCompare(mode.name) == .orderedSame }
                     }
                 }
             }
@@ -13643,8 +14773,6 @@ struct FocusSessionSettingsView: View {
             AddFocusScheduleView().environment(settings)
         }
     }
-
-    // MARK: Environment
 
     private var environmentSection: some View {
         SettingsCard(title: "Environment", description: "Changes to the whole Mac while a session runs.") {
@@ -13730,8 +14858,6 @@ struct FocusSessionSettingsView: View {
         }
     }
 
-    // MARK: Notch
-
     private var notchSection: some View {
         SettingsCard(title: "Notch") {
             ToggleRow(
@@ -13759,8 +14885,6 @@ struct FocusSessionSettingsView: View {
             )
         }
     }
-
-    // MARK: Shortcuts
 
     private var shortcutsSection: some View {
         SettingsCard(title: "Shortcuts") {
@@ -13848,8 +14972,6 @@ struct FocusSessionSettingsView: View {
     }
 }
 
-// MARK: - Scheduled Focus Sessions
-
 private struct FocusScheduleRowView: View {
     @EditingSettings private var settings: SettingsEditingSession
     @Binding var schedule: ScheduledFocusSession
@@ -13896,7 +15018,12 @@ private struct FocusScheduleRowView: View {
     }
 
     private var subtitle: String {
-        var text = String(localized: "\(String(Int(schedule.duration / 60))) min session")
+        var text: String
+        if let id = schedule.profileId, let profile = FocusProfileStore.shared.profile(id: id) {
+            text = profile.name
+        } else {
+            text = String(localized: "\(String(Int(schedule.duration / 60))) min session")
+        }
         if schedule.isActive,
            let next = FocusScheduleManager.shared.nextFireDate(for: schedule) {
             let day = Calendar.current.isDateInToday(next)
@@ -13930,6 +15057,7 @@ private struct AddFocusScheduleView: View {
     @State private var repeatInterval: FocusScheduleRepeat = .daily
     @State private var repeatWeekdays: [Int] = []
     @State private var durationMinutes: Double = 90
+    @State private var profileID: UUID?
 
     var body: some View {
         VStack(spacing: 20) {
@@ -13950,6 +15078,14 @@ private struct AddFocusScheduleView: View {
                     weekdayPicker
                 }
 
+                Picker("Profile:", selection: $profileID) {
+                    Text("Current profile, custom length").tag(UUID?.none)
+                    ForEach(FocusProfileStore.shared.profiles) { profile in
+                        Text(verbatim: profile.name).tag(Optional(profile.id))
+                    }
+                }
+
+                if profileID == nil {
                 HStack {
                     Text("Duration:")
                     Spacer()
@@ -13965,8 +15101,9 @@ private struct AddFocusScheduleView: View {
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
                 }
+                }
 
-                Text("Scheduled sessions use the same blocking, environment and sound settings as sessions you start yourself.")
+                Text("Scheduled sessions use the profile's rounds, breaks and blocking, and sync to your phone.")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -13982,6 +15119,7 @@ private struct AddFocusScheduleView: View {
                     schedule.startTime = startTime
                     schedule.repeatInterval = repeatInterval
                     schedule.duration = durationMinutes * 60
+                    schedule.profileId = profileID
                     if repeatInterval == .custom {
                         schedule.repeatWeekdays = repeatWeekdays
                     }
@@ -13994,7 +15132,7 @@ private struct AddFocusScheduleView: View {
         .padding(30)
         .frame(width: 420)
         .onAppear {
-            durationMinutes = settings.settings.focusSessionDuration / 60
+            durationMinutes = TimeInterval(FocusProfileStore.shared.activeProfile.durationSeconds) / 60
         }
     }
 
@@ -14045,7 +15183,6 @@ private struct AddFocusScheduleView: View {
     }
 }
 
-/// The single "when does the music widget show" control, shared by the Widgets and Music panes.
 struct MusicWidgetVisibilityRow: View {
     @Binding var visibility: MusicWidgetVisibility
 

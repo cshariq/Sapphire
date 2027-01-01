@@ -1,9 +1,3 @@
-//
-//  AuthenticationManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import Foundation
 import Combine
 import AppKit
@@ -13,9 +7,6 @@ import ApplicationServices
 import os.log
 import Darwin
 import OpenDirectory
-
-@_silgen_name("CGSessionCopyCurrentDictionary")
-private func CGSessionCopyCurrentDictionary() -> CFDictionary?
 
 enum FaceIDAuthResult: Equatable {
     case success
@@ -32,7 +23,6 @@ struct ContinuityDeviceOption: Equatable, Identifiable {
     let peerID: String
     let name: String
     let isTablet: Bool
-    /// Nil until the device has connected to this Mac over Bluetooth LE, which is what proximity is measured on.
     let peripheralID: String?
     var id: String { peerID }
 }
@@ -79,7 +69,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
     @Published var monitoredPeripheralState: CBPeripheralState = .disconnected
     @Published private(set) var continuityDevices: [ContinuityDeviceOption] = []
 
-    /// The selected Continuity device, or else the most recently seen phone that can be monitored.
     var continuityPhoneSuggestion: ContinuityDeviceOption? {
         let usable = continuityDevices.filter { $0.peripheralID != nil }
         return usable.first { $0.peerID == settings.current.bluetoothUnlockContinuityPeerID }
@@ -99,21 +88,24 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
 
     private var isBluetoothAuthenticating = false
     private var isFaceIDAuthenticating = false
-    private var isUnlockInProgress = false
+    private var isUnlockInProgress = false {
+        didSet {
+            if oldValue, !isUnlockInProgress { (NSApp.delegate as? AppDelegate)?.setFaceIDRecognized(false) }
+        }
+    }
 
     private var pendingAppLockFaceIDCompletion: ((FaceIDAuthResult) -> Void)?
 
     private var isFaceIDSessionForAppLock = false
 
-    /// Face ID matched on the lock screen and is waiting for a key press before unlocking.
     @Published private(set) var isAwaitingUnlockConfirmation = false
     private var unlockConfirmKeyListener: UnlockConfirmKeyListener?
     private var unlockConfirmationExpiry: DispatchWorkItem?
-    /// How long a match stays valid. After that Face ID scans again, so a match can't wait for someone else to press a key.
     private static let unlockConfirmationWindow: TimeInterval = 15
 
     private var unlockAttemptID = UUID()
     private let passwordAccount = "SapphireUserPassword"
+    private let passwordEntry = LockScreenPasswordEntry()
 
     private var rssiUpdateWorkItem: DispatchWorkItem?
     private var wasPreviouslyPresent = false
@@ -132,8 +124,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         setupContinuityPhoneObserver()
         fetchRegisteredFaces()
     }
-
-    // MARK: - Face ID Profile Management
 
     func fetchRegisteredFaces() {
         self.registeredFaceProfiles = FaceIDDataStore.shared.getRegisteredProfileNames()
@@ -157,8 +147,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         fetchRegisteredFaces()
     }
 
-    // MARK: - Face ID Authentication
-
     func startFaceIDAuthentication() {
         let isForAppLock = pendingAppLockFaceIDCompletion != nil
         guard !isUnlockInProgress, !isFaceIDAuthenticating,
@@ -181,6 +169,16 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         controller.onSecurityEvent = { [weak self] event in
             Task { @MainActor in self?.handleFaceIDSecurityEvent(event) }
         }
+        controller.onFaceMismatch = { [weak self] in
+            Task { @MainActor in
+                guard let self, self.isFaceIDAuthenticating, !self.isFaceIDSessionForAppLock else { return }
+                (NSApp.delegate as? AppDelegate)?.noteFaceIDMiss()
+            }
+        }
+        if !isForAppLock {
+            controller.isStillNeeded = { LockScreenSession.isLocked }
+            passwordEntry.prepare()
+        }
         self.cameraController = controller
         if !isForAppLock { FaceIDIlluminator.shared.sessionStarted() }
         cameraController?.startAuthentication()
@@ -201,7 +199,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
     }
 
     func handleFaceIDAuthenticated() {
-        // A frame still in flight when the session was torn down must not unlock.
         guard isFaceIDAuthenticating else { return }
         if let completion = pendingAppLockFaceIDCompletion {
             pendingAppLockFaceIDCompletion = nil
@@ -211,22 +208,19 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
             if settings.current.faceIDRequireKeyToUnlock {
                 awaitUnlockConfirmation()
             } else {
-                handleUnlock(fromFaceID: true)
+                unlockAfterFaceMatch()
             }
         }
     }
-
-    // MARK: - Confirm Before Unlocking
 
     private func awaitUnlockConfirmation() {
         guard isScreenLocked, !isUnlockInProgress else { return }
         tearDownFaceID(result: .success)
 
-        let listener = UnlockConfirmKeyListener { [weak self] in
+        let listener = UnlockConfirmKeyListener(accept: settings.current.faceIDConfirmKey) { [weak self] _ in
             Task { @MainActor in self?.confirmUnlock() }
         }
         guard listener.start() else {
-            // Without Input Monitoring no key can confirm, so leave the Mac locked rather than unlock unasked.
             setStatusThrottled(String(localized: "Allow Input Monitoring for Sapphire to confirm Face ID with a key press."))
             (NSApp.delegate as? AppDelegate)?.markFaceIDRequiresPassword()
             return
@@ -234,7 +228,7 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         unlockConfirmKeyListener = listener
         isAwaitingUnlockConfirmation = true
         (NSApp.delegate as? AppDelegate)?.setFaceIDAwaitingConfirmation(true)
-        setStatusThrottled(String(localized: "Face recognized. Press Return or any key to unlock."))
+        setStatusThrottled(String(localized: "Face recognized. Press \(settings.current.faceIDConfirmKey.keyNames) to unlock."))
 
         let expiry = DispatchWorkItem { [weak self] in
             guard let self, self.isAwaitingUnlockConfirmation else { return }
@@ -248,8 +242,12 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
     private func confirmUnlock() {
         guard isAwaitingUnlockConfirmation, isScreenLocked else { return }
         endUnlockConfirmation()
-        // Space typed a character into the password field, so clear it before the password goes in.
-        handleUnlock(fromFaceID: true, clearPasswordField: true)
+        unlockAfterFaceMatch(clearPasswordField: true)
+    }
+
+    private func unlockAfterFaceMatch(clearPasswordField: Bool = false) {
+        handleUnlock(fromFaceID: true, clearPasswordField: clearPasswordField)
+        if isUnlockInProgress { (NSApp.delegate as? AppDelegate)?.setFaceIDRecognized(true) }
     }
 
     private func endUnlockConfirmation() {
@@ -264,9 +262,51 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
 
     private var isFaceIDLockedUntilPasswordUnlock = false
 
+    private var isFaceIDSessionForSystemPrompt = false
+
+    func startFaceIDForSystemPrompt(completion: @escaping (FaceIDAuthResult) -> Void) -> Bool {
+        guard settings.current.hasRegisteredFaceID, isPasswordSet,
+              !isFaceIDLockedUntilPasswordUnlock, !isUnlockInProgress, !isScreenLocked,
+              !isFaceIDAuthenticating, faceRegistrationController == nil else { return false }
+        isFaceIDSessionForSystemPrompt = true
+        pendingAppLockFaceIDCompletion = { [weak self] result in
+            self?.isFaceIDSessionForSystemPrompt = false
+            completion(result)
+        }
+        startFaceIDAuthentication()
+        guard isFaceIDAuthenticating else {
+            pendingAppLockFaceIDCompletion = nil
+            isFaceIDSessionForSystemPrompt = false
+            return false
+        }
+        return true
+    }
+
+    func cancelFaceIDForSystemPrompt() {
+        guard isFaceIDSessionForSystemPrompt else { return }
+        cancelFaceIDAuthentication()
+    }
+
+    func loadLoginPassword() -> PasswordBuffer? {
+        guard let encrypted = KeychainManager.shared.load(for: passwordAccount),
+              var decrypted = CryptoManager.shared.decrypt(data: encrypted) else { return nil }
+        defer { decrypted.resetBytes(in: 0..<decrypted.count) }
+        return PasswordBuffer(utf8: decrypted)
+    }
+
+    func withSavedLoginPassword<T>(_ body: (inout [UInt16]) -> T) -> T? {
+        guard let encrypted = KeychainManager.shared.load(for: passwordAccount),
+              var decrypted = CryptoManager.shared.decrypt(data: encrypted) else { return nil }
+        defer { decrypted.resetBytes(in: 0..<decrypted.count) }
+        guard let password = String(data: decrypted, encoding: .utf8), !password.isEmpty else { return nil }
+        var units = Array(password.utf16)
+        defer { for i in units.indices { units[i] = 0 } }
+        return body(&units)
+    }
+
     private func handleFaceIDSecurityEvent(_ event: FaceIDSecurityEvent) {
         guard isFaceIDAuthenticating else { return }
-        if !isFaceIDSessionForAppLock { isFaceIDLockedUntilPasswordUnlock = true }
+        if !isFaceIDSessionForAppLock || isFaceIDSessionForSystemPrompt { isFaceIDLockedUntilPasswordUnlock = true }
         tearDownFaceID()
         (NSApp.delegate as? AppDelegate)?.markFaceIDRequiresPassword()
         switch event {
@@ -356,19 +396,20 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         }
     }
 
-    // MARK: - Auto-Unlock Pipeline
-
     func handleUnlock(fromFaceID: Bool = false, clearPasswordField: Bool = false) {
         guard !isUnlockInProgress else { return }
         isUnlockInProgress = true
 
-        guard self.isScreenLocked else {
+        guard isScreenLocked, passwordEntry.isSessionLocked else {
             print("[AuthManager] Screen already unlocked. Sequence aborted.")
             isUnlockInProgress = false
             stopUnlockAttemptAuthentication()
             return
         }
 
+        let settle = UnlockSettle.wait(
+            sinceLock: lockedAt.map(Self.secondsSince), sinceDisplayWake: displayWokeAt.map(Self.secondsSince),
+            isDisplayAsleep: CGDisplayIsAsleep(CGMainDisplayID()) != 0)
         if settings.current.bluetoothUnlockWakeOnProximity || fromFaceID {
             (NSApp.delegate as? AppDelegate)?.wakeDisplay()
         }
@@ -405,144 +446,102 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         let attemptID = UUID()
         unlockAttemptID = attemptID
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
-            guard let self else { return }
-            guard self.unlockAttemptID == attemptID, self.isUnlockInProgress, self.isScreenLocked else {
-                self.isUnlockInProgress = false
-                return
-            }
-            self.unlockWithPassword(attempt: 1, attemptID: attemptID, clearPasswordField: clearPasswordField)
+        unlockRequestedAt = Date()
+        if !fromFaceID, !settings.current.bluetoothUnlockWakeOnProximity {
+            (NSApp.delegate as? AppDelegate)?.wakeDisplay()
         }
+        let sinceKeyDown = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)
+        let needsClearing = clearPasswordField || UnlockSettle.needsClearing(
+            sinceLock: lockedAt.map(Self.secondsSince), sinceKeyDown: sinceKeyDown)
+        enterPassword(attemptID: attemptID, clearing: needsClearing ? 32 : 0, after: settle)
     }
+
+    private var lockedAt: ContinuousClock.Instant?
+    private var displayWokeAt: ContinuousClock.Instant?
+    private var unlockRequestedAt: Date?
+
+    private static func secondsSince(_ instant: ContinuousClock.Instant) -> TimeInterval {
+        let elapsed = instant.duration(to: .now).components
+        return TimeInterval(elapsed.seconds) + TimeInterval(elapsed.attoseconds) / 1e18
+    }
+
+    func screenDidLock() { lockedAt = .now }
 
     func didCompleteUnlock() {
         unlockAttemptID = UUID()
+        unlockRequestedAt = nil
         isUnlockInProgress = false
+    }
+
+    func abandonPasswordEntry() {
+        unlockAttemptID = UUID()
+        passwordEntry.cancel()
+        FaceIDTiming.mark("unlocked, since the match", since: unlockRequestedAt)
+        unlockRequestedAt = nil
     }
 
     func cancelPendingPasswordInjection(reason: String) {
         print("[AuthManager] Cancelling pending password injection: \(reason)")
-        unlockAttemptID = UUID()
+        abandonPasswordEntry()
         isUnlockInProgress = false
         stopUnlockAttemptAuthentication()
     }
 
-    // MARK: - Password & HID Injection
-
-    private func unlockWithPassword(attempt: Int = 1, attemptID: UUID, clearPasswordField: Bool = false) {
-        guard unlockAttemptID == attemptID, isUnlockInProgress, isScreenLocked else {
-            isUnlockInProgress = false
-            return
-        }
-
-        guard let encrypted = KeychainManager.shared.load(for: passwordAccount),
-              let decrypted = CryptoManager.shared.decrypt(data: encrypted),
-              let password = String(data: decrypted, encoding: .utf8) else {
-            setStatusThrottled(String(localized: "Password not set"))
-            showPasswordPrompt()
-            isUnlockInProgress = false
-            return
-        }
-
-        var passwordData = decrypted
-        defer { passwordData.resetBytes(in: 0..<passwordData.count) }
-
-        guard let source = CGEventSource(stateID: .hidSystemState) else {
-            setStatusThrottled(String(localized: "Unlock failed"))
-            isUnlockInProgress = false
-            return
-        }
-
-        let tapLocation = CGEventTapLocation.cghidEventTap
-        (NSApp.delegate as? AppDelegate)?.wakeDisplay()
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
+    private func enterPassword(attemptID: UUID, clearing: Int, after settle: TimeInterval) {
+        Task { [weak self] in
+            if settle > 0 { try? await Task.sleep(for: .seconds(settle)) }
             guard let self else { return }
-            guard self.unlockAttemptID == attemptID, self.isUnlockInProgress,
-                  self.isScreenLocked, Self.isScreenActuallyLocked() else {
-                self.isUnlockInProgress = false
-                return
-            }
+            let outcome = await self.passwordEntry.enter(
+                clearing: clearing,
+                isWanted: { [weak self] in self?.isUnlockAttemptCurrent(attemptID) == true },
+                password: { self.loadLoginPassword() }
+            )
+            guard self.unlockAttemptID == attemptID else { return }
+            self.finishPasswordEntry(outcome, attemptID: attemptID)
+        }
+    }
 
-            var utf16chars = Array(password.utf16)
-            defer { for i in utf16chars.indices { utf16chars[i] = 0 } }
+    private func isUnlockAttemptCurrent(_ attemptID: UUID) -> Bool {
+        unlockAttemptID == attemptID && isUnlockInProgress && isScreenLocked
+    }
 
-            // Key events posted at the HID tap go to whatever has focus when they are delivered, not to
-            // the lock screen in particular. Re-check before every step that the Mac is still locked and
-            // loginwindow's lock screen is in front, and stop for good the moment either check fails, so
-            // the password can never be typed (and sent with Return) into an app after unlock.
-            @MainActor func lockScreenStillTargeted() -> Bool {
-                self.unlockAttemptID == attemptID && self.isUnlockInProgress && self.isScreenLocked
-                    && Self.isScreenActuallyLocked() && Self.isLockScreenFrontmost()
-            }
-            @MainActor func abortInjection() {
-                print("[AuthManager] Lock screen no longer in front — password entry aborted.")
-                self.didCompleteUnlock()
-            }
-
-            guard lockScreenStillTargeted() else { return abortInjection() }
-
-            if clearPasswordField {
-                // Delete is harmless on an empty field. Keys other than Return confirm ~0.5 s late,
-                // so a few more characters may have landed by now; clear generously.
-                for _ in 0..<16 {
-                    guard lockScreenStillTargeted() else { return abortInjection() }
-                    CGEvent(keyboardEventSource: source, virtualKey: 51, keyDown: true)?.post(tap: tapLocation)
-                    CGEvent(keyboardEventSource: source, virtualKey: 51, keyDown: false)?.post(tap: tapLocation)
-                }
-            }
-
-            for start in stride(from: 0, to: utf16chars.count, by: 20) {
-                guard lockScreenStillTargeted() else { return abortInjection() }
-                var chunk = Array(utf16chars[start..<min(start + 20, utf16chars.count)])
-                defer { for i in chunk.indices { chunk[i] = 0 } }
-                if let pwDown = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true) {
-                    pwDown.keyboardSetUnicodeString(stringLength: chunk.count, unicodeString: &chunk)
-                    pwDown.post(tap: tapLocation)
-                }
-                if let pwUp = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) {
-                    pwUp.post(tap: tapLocation)
-                }
-            }
-
-            guard lockScreenStillTargeted() else { return abortInjection() }
-            let retDown = CGEvent(keyboardEventSource: source, virtualKey: 36, keyDown: true)
-            let retUp = CGEvent(keyboardEventSource: source, virtualKey: 36, keyDown: false)
-            retDown?.post(tap: tapLocation)
-            retUp?.post(tap: tapLocation)
-
-            // No automatic retry: loginwindow keeps reporting "locked" while it verifies the password,
-            // so a timed retry can pass every check and then land in the app that comes forward. Hold the
-            // attempt open briefly (blocking a second injection), then release it. If the Mac is still
-            // locked, the user can try Face ID again or type the password.
-            self.setStatusThrottled(String(localized: "Unlocking..."))
+    private func finishPasswordEntry(_ outcome: LockScreenPasswordEntry.Outcome, attemptID: UUID) {
+        switch outcome {
+        case .submitted:
+            FaceIDTiming.mark("password entered, since the match", since: unlockRequestedAt)
+            setStatusThrottled(String(localized: "Unlocking..."))
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
                 guard let self, self.unlockAttemptID == attemptID else { return }
-                if self.isScreenLocked {
-                    self.setStatusThrottled(String(localized: "Unlock failed"))
-                    (NSApp.delegate as? AppDelegate)?.markFaceIDRequiresPassword()
-                }
+                self.reportUnlockFailureIfStillLocked()
                 self.didCompleteUnlock()
             }
+        case .noPassword:
+            setStatusThrottled(String(localized: "Password not set"))
+            showPasswordPrompt()
+            didCompleteUnlock()
+        case .notLocked, .noLockScreen, .interrupted, .cancelled:
+            print("[AuthManager] Password entry stopped: \(outcome)")
+            reportUnlockFailureIfStillLocked()
+            didCompleteUnlock()
         }
     }
 
-    /// True only when a loginwindow-owned window is on screen above the screen-saver level, i.e. the
-    /// lock screen is what keyboard input will reach. Fails closed if the window list is unavailable.
-    private static func isLockScreenFrontmost() -> Bool {
-        guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
-            return false
-        }
-        let minLayer = Int(CGWindowLevelForKey(.screenSaverWindow))
-        return windows.contains { info in
-            (info[kCGWindowOwnerName as String] as? String) == "loginwindow"
-                && ((info[kCGWindowLayer as String] as? Int) ?? Int.min) >= minLayer
-        }
+    private func reportUnlockFailureIfStillLocked() {
+        guard isScreenLocked, passwordEntry.isSessionLocked else { return }
+        setStatusThrottled(String(localized: "Unlock failed"))
+        (NSApp.delegate as? AppDelegate)?.markFaceIDRequiresPassword()
     }
 
-    // MARK: - Bluetooth Auth Control
+    func unlockWithTrustedPhone() {
+        handleUnlock(fromFaceID: true)
+    }
+
+    func lockForWalkAway() {
+        handleLock()
+    }
 
     func startBluetoothAuthentication() {
+        guard settings.current.bluetoothUnlockContinuityPeerID == nil else { return }
         guard !isBluetoothAuthenticating, isEnabled, isPasswordSet,
               let deviceID = selectedDeviceID, let uuid = UUID(uuidString: deviceID) else { return }
 
@@ -595,8 +594,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         settings.settings.bluetoothUnlockDeviceID = nil
     }
 
-    // MARK: - Continuity Phone
-
     private func setupContinuityPhoneObserver() {
         NotificationCenter.default.publisher(for: .continuityPairedPeersDidChange)
             .map { _ in () }
@@ -618,7 +615,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
             .store(in: &cancellables)
     }
 
-    /// True unless the trusted device is the Continuity phone, the option is on, and the phone hasn't reported being unlocked.
     var isPhoneUnlockRequirementMet: Bool {
         let current = settings.current
         guard current.bluetoothUnlockRequirePhoneUnlocked,
@@ -630,7 +626,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         settings.current.bluetoothUnlockDeviceID.flatMap { TrustedWatchStore.shared.watch(id: $0) }
     }
 
-    /// A trusted watch unlocks the Mac only while it is on the wrist and unlocked.
     var isWatchUnlockRequirementMet: Bool {
         guard selectedWatch != nil else { return true }
         return watchFlags?.isSuperset(of: [.onWrist, .unlocked]) == true
@@ -665,7 +660,7 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
     private func refreshContinuityPhone() {
         let current = settings.current
         let devices = ContinuityKeystore.shared.pairedPeers
-            .filter { $0.deviceType == .phone || $0.deviceType == .tablet }
+            .filter { ($0.deviceType == .phone || $0.deviceType == .tablet) && !$0.isIOS }
             .sorted { ($0.lastSeenAt ?? .distantPast) > ($1.lastSeenAt ?? .distantPast) }
             .map { ContinuityDeviceOption(peerID: $0.id, name: $0.name, isTablet: $0.deviceType == .tablet, peripheralID: $0.blePeripheralID) }
         if continuityDevices != devices { continuityDevices = devices }
@@ -678,8 +673,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         settings.settings.bluetoothUnlockContinuityPeerID = suggestion.peerID
         settings.settings.bluetoothUnlockDeviceID = peripheralID
     }
-
-    // MARK: - Passwords & Lifecycle
 
     func manualLock() { handleLock() }
 
@@ -706,8 +699,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         return stored.utf8.elementsEqual(password.utf8)
     }
 
-    // MARK: - System Observers & Delegates
-
     private func setupBindings() {
         settings.changes(of: { $0.bluetoothUnlockEnabled })
             .prepend(settings.current.bluetoothUnlockEnabled)
@@ -719,6 +710,13 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
             .store(in: &cancellables)
         $isEnabled.combineLatest($selectedDeviceID, $isPasswordSet.removeDuplicates())
             .sink { [weak self] (enabled, deviceID, _) in self?.updateMonitoringConfig(enabled: enabled, deviceID: deviceID) }
+            .store(in: &cancellables)
+        settings.changes(of: { $0.bluetoothUnlockContinuityPeerID })
+            .dropFirst()
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.updateMonitoringConfig(enabled: self.isEnabled, deviceID: self.selectedDeviceID)
+            }
             .store(in: &cancellables)
         TrustedWatchStore.shared.$watches.dropFirst()
             .receive(on: DispatchQueue.main)
@@ -755,20 +753,35 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
     }
 
     func handleDisplayWillSleep() {
+        displayWokeAt = nil
         FaceIDIlluminator.shared.end()
         if isFaceIDAuthenticating { cameraController?.stopCameraSession() }
     }
 
     func handleDisplayDidWake() {
+        displayWokeAt = .now
         if isFaceIDAuthenticating {
-            print("[FaceID timing] display wake: resuming session")
+            UnlockLog.note("display wake: resuming session")
             cameraController?.resumeAfterDisplayWake()
         }
     }
 
     func handleSystemDidWake() {
-        guard isFaceIDAuthenticating else { return }
-        print("[FaceID timing] system wake: restarting Face ID")
+        guard isFaceIDAuthenticating, let camera = cameraController else { return }
+        guard settings.current.faceIDLocationPolicy != .selectedWiFiNetworks else { return restartFaceIDAfterWake() }
+        let grace = CameraFeed.graceAfterWake(sinceDisplayWake: displayWokeAt.map { $0.duration(to: .now) })
+        UnlockLog.note("system wake: \(camera.isDeliveringFrames ? "camera is running" : "camera is starting"), keeping it")
+        if !isFaceIDSessionForAppLock { FaceIDIlluminator.shared.sessionStarted() }
+        Task { [weak self, weak camera] in
+            try? await Task.sleep(for: grace)
+            guard let self, let camera, self.cameraController === camera, self.isFaceIDAuthenticating,
+                  CGDisplayIsAsleep(CGMainDisplayID()) == 0, !camera.isDeliveringFrames else { return }
+            self.restartFaceIDAfterWake()
+        }
+    }
+
+    private func restartFaceIDAfterWake() {
+        UnlockLog.note("system wake: restarting Face ID")
         tearDownFaceID()
         handleSystemWakeFaceID()
     }
@@ -820,13 +833,12 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         }
     }
 
-    // MARK: - Utilities
-
     private func updateMonitoringConfig(enabled: Bool, deviceID: String?) {
         let watchKey = deviceID.flatMap { TrustedWatchStore.shared.watch(id: $0)?.keyBase64 }
         ble.watchVerifier = watchKey.map { key in { data in TrustedWatchStore.verify(serviceData: data, keyBase64: key) } }
         if watchKey == nil { watchFlags = nil }
-        if enabled, self.isPasswordSet, let id = deviceID, let uuid = UUID(uuidString: id) {
+        if enabled, self.isPasswordSet, settings.current.bluetoothUnlockContinuityPeerID == nil,
+           let id = deviceID, let uuid = UUID(uuidString: id) {
             if isBluetoothAuthenticating && ble.monitoredUUID == uuid { return }
             isBluetoothAuthenticating = true
             wasPreviouslyPresent = false
@@ -848,11 +860,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
 
     var isBluetoothMonitoringActive: Bool {
         isBluetoothAuthenticating
-    }
-
-    private static func isScreenActuallyLocked() -> Bool {
-        guard let sessionDict = CGSessionCopyCurrentDictionary() as? [String: Any] else { return true }
-        return (sessionDict["CGSSessionScreenIsLocked"] as? Bool) ?? true
     }
 
     private func hasAccessibilityPermission(promptIfNeeded: Bool) -> Bool {
@@ -887,7 +894,6 @@ class AuthenticationManager: NSObject, ObservableObject, BLEDelegate {
         let userName = currentLoginUserName()
         guard !userName.isEmpty else { return false }
 
-        // Same local-node check as `dscl . -authonly`, without putting the password in an argument list other processes can read.
         do {
             let node = try ODNode(session: ODSession.default(), type: ODNodeType(kODNodeTypeLocalNodes))
             let record = try node.record(withRecordType: kODRecordTypeUsers, name: userName, attributes: nil)

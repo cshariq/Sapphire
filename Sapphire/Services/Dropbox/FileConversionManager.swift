@@ -1,10 +1,3 @@
-//
-//  FileConversionManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-12.
-//
-
 import Foundation
 import Combine
 import AppKit
@@ -132,8 +125,6 @@ class FileConversionManager {
         }
     }
 
-    // MARK: - Output placement
-
     nonisolated static func fileExtension(for format: ConversionFormat) -> String {
         switch format.id {
         case "jpeg": return "jpg"
@@ -175,8 +166,6 @@ class FileConversionManager {
         }
         throw FileConversionError.cannotCreateOutput
     }
-
-    // MARK: - Images
 
     private nonisolated static func convertImage(from sourceURL: URL, to destinationURL: URL, as type: UTType) throws {
         guard let source = CGImageSourceCreateWithURL(sourceURL as CFURL, nil), CGImageSourceGetCount(source) > 0 else {
@@ -221,8 +210,6 @@ class FileConversionManager {
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         return context.makeImage()
     }
-
-    // MARK: - Audio / video
 
     private nonisolated static func export(
         from sourceURL: URL,
@@ -281,8 +268,6 @@ class FileConversionManager {
         }
     }
 
-    // MARK: - Documents
-
     private nonisolated static func convertTextDocument(from sourceURL: URL, to destinationURL: URL, as type: UTType) async throws {
         let sourceType = (try? sourceURL.resourceValues(forKeys: [.contentTypeKey]))?.contentType
         let attributedString: NSAttributedString
@@ -336,8 +321,6 @@ class FileConversionManager {
         context.closePDF()
         return pdfData as Data
     }
-
-    // MARK: - Failure feedback
 
     private nonisolated static func notifyFailure(fileName: String, format: String, error: Error) async {
         let center = UNUserNotificationCenter.current()

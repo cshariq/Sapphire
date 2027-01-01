@@ -1,16 +1,7 @@
-//
-//  TidalAPI.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-05.
-//
-
 import Foundation
 import AppKit
 import Combine
 import CryptoKit
-
-// MARK: - JSON:API Envelope Models
 
 struct TidalJSONAPIDocument<T: Decodable>: Decodable {
     let data: T?
@@ -141,8 +132,6 @@ struct TidalRelationship: Decodable {
     }
 }
 
-// MARK: - Domain Models
-
 struct TidalUser {
     let id: String
     let username: String?
@@ -154,8 +143,6 @@ struct TidalSearchHit {
     let track: SpotifyTrack?
     let trackID: String?
 }
-
-// MARK: - Manager
 
 @MainActor
 @Observable
@@ -216,8 +203,6 @@ class TidalAPIManager {
             self.hasApiKeys = nowHasKeys
         }
     }
-
-    // MARK: - Authentication (Authorization Code + PKCE)
 
     private static func generateCodeVerifier() -> String {
         var bytes = [UInt8](repeating: 0, count: 48)
@@ -300,7 +285,7 @@ class TidalAPIManager {
     private func exchangeCodeForToken(code: String) async {
         guard let verifier = pkceCodeVerifier else {
             print("[TidalAPIManager] Token exchange failed: missing PKCE verifier.")
-            loginError = "The login expired. Please try again."
+            loginError = String(localized: "The login expired. Please try again.")
             return
         }
         var request = URLRequest(url: URL(string: tokenURL)!)
@@ -418,8 +403,6 @@ class TidalAPIManager {
         UserDefaults.standard.removeObject(forKey: "tidalAccessTokenExpiresAt")
     }
 
-    // MARK: - User
-
     func fetchUserProfile() async {
         guard isAuthenticated, userProfile == nil else { return }
 
@@ -455,8 +438,6 @@ class TidalAPIManager {
         )
     }
 
-    // MARK: - Search
-
     func searchForTrack(title: String, artist: String) async -> SpotifyTrack? {
         let query = "\(title) \(artist)".trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return nil }
@@ -478,8 +459,6 @@ class TidalAPIManager {
         let included = document?.included ?? []
         return included.first(where: { $0.type == "tracks" && $0.id == firstID })
     }
-
-    // MARK: - Likes (My Collection)
 
     private func userCollectionTracksID() async -> String? {
         if let id = userProfile?.id { return id }
@@ -531,8 +510,6 @@ class TidalAPIManager {
         return result == true
     }
 
-    // MARK: - Playlists
-
     func fetchPlaylists() async -> [SpotifyPlaylist] {
         guard let userID = await userCollectionTracksID() else { return [] }
         var nextURL: URL? = URL(string: "\(baseURL)/userCollectionPlaylists/\(userID)/relationships/items?include=items&page%5Bcursor%5D=")
@@ -581,8 +558,6 @@ class TidalAPIManager {
         ]
         return components.url
     }
-
-    // MARK: - JSON:API → Spotify Model Mapping
 
     private static func artworkURL(for resource: TidalResource, included: [TidalResource]?) -> URL? {
         let relationshipKeys = ["coverArt", "profileArt", "thumbnailArt"]
@@ -682,8 +657,6 @@ class TidalAPIManager {
         )
     }
 
-    // MARK: - Networking
-
     private func get<T: Decodable>(_ path: String) async -> T? {
         guard let url = URL(string: "\(baseURL)\(path)") else { return nil }
         return await requestData(url: url)
@@ -700,7 +673,6 @@ class TidalAPIManager {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let httpResponse = response as? HTTPURLResponse else { return nil }
-            // Retry once; a 401 during a refresh (the profile fetch) would otherwise wait on its own refresh task.
             if httpResponse.statusCode == 401, !retried, refreshTask == nil {
                 guard await refreshTokenIfNeeded(force: true) else { return nil }
                 return await requestData(url: url, retried: true)
@@ -751,8 +723,6 @@ class TidalAPIManager {
         return await refreshTokenIfNeeded(force: true)
     }
 }
-
-// MARK: - Base64 Helpers
 
 extension Data {
     func base64URLEncodedString() -> String {

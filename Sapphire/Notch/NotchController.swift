@@ -1,10 +1,3 @@
-//
-//  NotchController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04
-//
-
 import SwiftUI
 import Combine
 import ScreenCaptureKit
@@ -58,11 +51,9 @@ struct NotchController: View {
     private static let revealSettlingInterval: TimeInterval = 0.7
     private static let activitySwitchBlurWindow: TimeInterval = 0.45
 
-    // MARK: - Environment Objects
     @Environment(LiveActivityManager.self) var liveActivityManager
     @ObservedSettings var settings: SettingsObserver
 
-    // MARK: - State Objects
     @StateObject private var fileShelfState = FileShelfState()
     @StateObject private var dragManager = GlobalDragManager()
     @StateObject private var calendarViewModel: InteractiveCalendarViewModel
@@ -70,7 +61,6 @@ struct NotchController: View {
 
     @ObservedObject private var windowDrag = WindowDragState.shared
     private var dragState: DragStateManager { .shared }
-    // MARK: - State Properties
     @State private var config: ResolvedNotchConfiguration?
     @State private var notchState: NotchState = .initial
     @State private var isHovered: Bool = false
@@ -134,6 +124,7 @@ struct NotchController: View {
         var dropZoneResolutionTask: Task<Void, Never>?
         var isHandlingActiveWindowDrag = false
         var lastActivityShapeSignature: NotchShapeSignature = .none
+        var faceMorphEnd: CFTimeInterval = 0
         var fileDropFlowObserver: NSObjectProtocol?
         var snapZoneEscapeMonitorToken: UUID?
         var spacePlayPauseTapToken: GlobalEventTap.Token?
@@ -176,11 +167,9 @@ struct NotchController: View {
 
     private var isManuallyHidden: Bool { completeHideReason != nil }
 
-    // MARK: - Computed Properties
     private var isLiveActivityActive: Bool { effectiveActivity != .none }
 
     private var shouldSuppressSnapZoneActivation: Bool {
-        // Fractal Windows owns window drags while it runs: dropping docks.
         FractalAppHooks.isRunning
             || (notchState == .clickExpanded && navigationStack.last != .snapZones)
             || (windowDrag.isDragging && windowDrag.isSnapZoneDismissedForCurrentDrag)
@@ -406,7 +395,6 @@ struct NotchController: View {
             || (isHovered && NSEvent.pressedMouseButtons != 0)
     }
 
-    /// A press on the open panel's content (the timer ruler, a slider) is still held.
     private var isHoldingContentPress: Bool {
         notchState == .clickExpanded
             && !dragState.isDraggingFromShelf
@@ -498,8 +486,6 @@ struct NotchController: View {
         return shape
     }
 
-    // MARK: Satellites (extra live activities)
-
     private func satelliteLayout(config: ResolvedNotchConfiguration) -> NotchSatelliteLayout {
         guard settings.settings.showLiveActivitySatellites else { return .none }
         let band = config.initialSize.height
@@ -566,7 +552,6 @@ struct NotchController: View {
         return pieces
     }
 
-    /// A bubble only fits a glyph, so activities whose leading view carries a label use their icon-only form.
     private static func satelliteContent(_ content: LiveActivityContent) -> LiveActivityContent {
         if case let .standard(.battery(state, style, timeRemaining, systemState), id) = content, style != .compact {
             return .standard(data: .battery(state: state, style: .compact, timeRemaining: timeRemaining, systemState: systemState), id: id)
@@ -597,27 +582,27 @@ struct NotchController: View {
 
     private static func satelliteHelp(_ type: ActivityType) -> String {
         switch type {
-        case .music: return "Now Playing"
-        case .timer: return "Timer"
-        case .focusSession: return "Focus Session"
-        case .fileProgress: return "File Transfer"
-        case .microphone: return "Microphone"
-        case .devActivity: return "Developer Activity"
+        case .music: return String(localized: "Now Playing")
+        case .timer: return String(localized: "Timer")
+        case .focusSession: return String(localized: "Focus Session")
+        case .fileProgress: return String(localized: "File Transfer")
+        case .microphone: return String(localized: "Microphone")
+        case .devActivity: return String(localized: "Developer Activity")
         case .geminiLive: return "Blip"
-        case .desktopChange: return "Desktop"
-        case .focusModeChange: return "Focus"
-        case .battery: return "Battery"
-        case .weather: return "Weather"
-        case .calendar: return "Calendar"
-        case .reminder: return "Reminder"
-        case .fileShelf: return "File Shelf"
-        case .bluetooth: return "Bluetooth"
-        case .audioSwitch: return "Audio Output"
-        case .stats: return "Stats"
-        case .eyeBreak: return "Eye Break"
-        case .sports: return "Sports"
-        case .finance: return "Finance"
-        default: return "Live Activity"
+        case .desktopChange: return String(localized: "Desktop")
+        case .focusModeChange: return String(localized: "Focus")
+        case .battery: return String(localized: "Battery")
+        case .weather: return String(localized: "Weather")
+        case .calendar: return String(localized: "Calendar")
+        case .reminder: return String(localized: "Reminder")
+        case .fileShelf: return String(localized: "File Shelf")
+        case .bluetooth: return String(localized: "Bluetooth")
+        case .audioSwitch: return String(localized: "Audio Output")
+        case .stats: return String(localized: "Stats")
+        case .eyeBreak: return String(localized: "Eye Break")
+        case .sports: return String(localized: "Sports")
+        case .finance: return String(localized: "Finance")
+        default: return String(localized: "Live Activity")
         }
     }
 
@@ -642,7 +627,6 @@ struct NotchController: View {
         return scratch.islandBarSize
     }
 
-    // MARK: - Initializer
     public init(
         notchWindow: NSWindow?,
         initialConfiguration: ResolvedNotchConfiguration? = nil,
@@ -671,7 +655,6 @@ struct NotchController: View {
         self.notchWidget = NotchWidgetView(calendarViewModel: calendarViewModel)
     }
 
-    // MARK: - Body
     #if DEBUG
     private static let printsBodyChanges = UserDefaults.standard.bool(forKey: "notchPrintBodyChanges")
     #endif
@@ -826,7 +809,6 @@ struct NotchController: View {
     private static let fluidCarryDuration: CFTimeInterval = 0.9
 
     #if DEBUG
-    /// Set by the `panelGlass:on|off` debug hook.
     @MainActor private static var debugForcesGlassPanel = false
     #endif
 
@@ -853,11 +835,13 @@ struct NotchController: View {
         )
     }
 
-    /// Activities that sit under shorter ones and come back: their pill pieces are kept
-    /// while covered instead of being rebuilt on every return.
     private static let warmActivityTypes: Set<ActivityType> = [
         .music, .timer, .capsLock, .persistentBattery, .persistentStats, .persistentWeather,
     ]
+
+    private func regionIdentity(for activity: ActivityType) -> ActivityType {
+        activity == .unlocked && settings.settings.faceUnlockAnimation != .original ? .lockScreen : activity
+    }
 
     private func activityRegions(config: ResolvedNotchConfiguration, tag: String) -> NotchActivityRegions? {
         var live = liveActivityManager.activityContent
@@ -887,12 +871,14 @@ struct NotchController: View {
                 .onTapGesture(perform: handleTap)
             ))
         }
-        let bottomKind = NotchActivityRegions.bottomKind(for: data)
+        let faceDoesNotFit = data.fullFacePlacement != nil
+            && FaceUnlockFullLayout.resolve(for: data, config: config, screen: screen) == nil
+        let bottomKind = faceDoesNotFit ? nil : NotchActivityRegions.bottomKind(for: data)
         return NotchActivityRegions(
             leading: piece(.leading),
             trailing: piece(.trailing),
             bottom: bottomKind == nil ? nil : piece(.bottom),
-            identity: AnyHashable(activity),
+            identity: AnyHashable(regionIdentity(for: activity)),
             keepsHostsWarm: Self.warmActivityTypes.contains(activity),
             bottomKind: bottomKind ?? "",
             bottomLeading: NotchActivityRegions.bottomIsLeading(for: data),
@@ -994,7 +980,8 @@ struct NotchController: View {
             Notification.Name.sapphireOpenMusicQueue,
             .sapphireOpenMusicDevices,
             .sapphireRevealHiddenNotch,
-            .sapphireOpenCircleToSearch
+            .sapphireOpenCircleToSearch,
+            .sapphireToggleTerminal
         ].map { NotificationCenter.default.publisher(for: $0) }
     )
 
@@ -1003,6 +990,9 @@ struct NotchController: View {
     private func applyNotchNotificationHandlers<V: View>(to view: V) -> some View {
         view
             .background(GeminiPickerBridge())
+            .onChange(of: isShowingTerminal) { _, isShowing in
+                NotchTerminalManager.shared.setPresented(isShowing, in: notchWindow)
+            }
             .onReceive(Self.notchNotifications) { notification in
                 switch notification.name {
                 case .sapphireOpenMusicQueue:
@@ -1022,17 +1012,18 @@ struct NotchController: View {
                 case .sapphireOpenCircleToSearch:
                     guard isTargetOfAppWideRequest(notification) else { return }
                     openCircleToSearch(object: notification.object as? String)
+                case .sapphireToggleTerminal:
+                    guard isTargetOfAppWideRequest(notification) else { return }
+                    toggleTerminal()
                 default:
                     break
                 }
             }
             .onReceive(Self.windowResignedKey) { notification in
-                // The hold for typing just ended while the pointer may already be elsewhere.
                 guard (notification.object as? NSWindow) === notchWindow,
-                      navigationStack.last == .notesPlayer,
+                      Self.typingModes.contains(navigationStack.last ?? .defaultWidgets),
                       notchState == .clickExpanded,
                       !isHovered else { return }
-                // Next turn: revertNotchWindowFocus clears isFocusable only after resigning key.
                 DispatchQueue.main.async { evaluateCollapseIfCursorOutsideHoverZone() }
             }
     }
@@ -1076,8 +1067,6 @@ struct NotchController: View {
         }
     }
 
-    /// With only "Activate on Drag" on, another app's window drag never reaches the probe window, so route it to
-    /// the near-notch activation the same way the window-drag trigger does, for this drag only.
     private func handleNotchHintDragChange(_ isActive: Bool) {
         guard !windowDrag.isDragging else { return }
         hoverMonitor?.setExternalMouseDragActive(isActive)
@@ -1201,8 +1190,7 @@ struct NotchController: View {
                 let modifiers: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift]
                 guard event.flags.intersection(modifiers).isEmpty else { return .pass }
                 guard NSWorkspace.shared.frontmostApplication?.processIdentifier != ownPID else { return .pass }
-                // Typing in the notch (Notes, Blip, replies): the panel is key but Sapphire isn't frontmost.
-                guard !TextInputFocusTracker.isTextInputFocused else { return .pass }
+                guard !TextInputFocusTracker.isTextInputFocused, !TerminalKeyboardFocus.isActive else { return .pass }
                 if type == .keyDown, event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
                     DispatchQueue.main.async { NotchController.toggleMusicPlayback() }
                 }
@@ -1258,8 +1246,6 @@ struct NotchController: View {
     }
 
     private func handleMeasuredClickSizeChange(_ newSize: CGSize) {
-        // A report can land after the panel closed. Left in the binding, it makes the next open's
-        // identical report a no-op, so the panel never sizes up.
         if notchState != .clickExpanded, newSize != .zero {
             measuredClickContentSize = .zero
             return
@@ -1279,6 +1265,9 @@ struct NotchController: View {
         guard notchState == .autoExpanded || notchState == .hoverExpanded else { return }
         let shapeSignature = liveActivityManager.notchShapeSignature
         if shapeSignature != scratch.lastActivityShapeSignature {
+            if shapeSignature.isFace || scratch.lastActivityShapeSignature.isFace {
+                scratch.faceMorphEnd = CACurrentMediaTime() + 0.5
+            }
             scratch.lastActivityShapeSignature = shapeSignature
             handleStateChange(from: notchState, to: notchState, refreshSize: false)
         } else {
@@ -1342,7 +1331,6 @@ struct NotchController: View {
         }
     }
 
-    // MARK: - Subviews
     private func expandedTopReserve(config: ResolvedNotchConfiguration) -> CGFloat {
         config.isFloatingIsland ? 0 : config.initialSize.height
     }
@@ -1442,7 +1430,6 @@ struct NotchController: View {
         return pieces
     }
 
-    // MARK: - Setup and Teardown
     private func setupMonitors() {
         (notchWindow as? DynamicFocusWindow)?.monitorsTornDown = false
         if let runtimeStateSource {
@@ -1543,8 +1530,6 @@ struct NotchController: View {
         }
     }
 
-    // MARK: - Profiling hook
-
     private static let debugHookPublisher: AnyPublisher<Notification, Never> = {
         #if DEBUG
         let enabled = true
@@ -1584,20 +1569,28 @@ struct NotchController: View {
         case "navigateMusic": navigationStack.append(.musicPlayer)
         case "back": if navigationStack.count > 1 { navigationStack.removeLast() }
         #if DEBUG
-        // In-memory only: the open panel (and closed notch) use the Liquid Glass surface, like the
-        // default appearance with bottom fade on macOS 26, without touching the saved appearance.
+        case "toggleTerminal": NotificationCenter.default.post(name: .sapphireToggleTerminal, object: nil)
         case "panelGlass:on": Self.debugForcesGlassPanel = true
         case "panelGlass:off": Self.debugForcesGlassPanel = false
         case "capsLockOn": liveActivityManager.debugSimulateCapsLock(true)
         case "capsLockOff": liveActivityManager.debugSimulateCapsLock(false)
         case "lockOn": (NSApp.delegate as? AppDelegate)?.debugSimulateLockScreen(true)
         case "lockOff": (NSApp.delegate as? AppDelegate)?.debugSimulateLockScreen(false)
+        case "faceRecognized": (NSApp.delegate as? AppDelegate)?.setFaceIDRecognized(true)
+        case "faceAwaitingKey": (NSApp.delegate as? AppDelegate)?.setFaceIDAwaitingConfirmation(true)
+        case "faceRejected": (NSApp.delegate as? AppDelegate)?.markFaceIDRequiresPassword()
+        case "faceMissed": (NSApp.delegate as? AppDelegate)?.debugFaceIDMiss()
+        case let action? where action.hasPrefix("faceAnimation:"):
+            if let style = FaceUnlockAnimationStyle(rawValue: String(action.dropFirst("faceAnimation:".count))) {
+                settings.settings.faceUnlockAnimation = style
+            }
         case let action? where action.hasPrefix("navigate:"):
             let modes: [String: NotchWidgetMode] = [
                 "music": .musicPlayer, "fileShelf": .fileShelf, "notes": .notesPlayer,
                 "clipboard": .clipboardPlayer, "multiAudio": .multiAudio, "focus": .focusSessionDetailView,
                 "continuity": .continuityDetail, "battery": .batteryDetailView, "weather": .weatherPlayer,
                 "calendar": .calendarPlayer, "queue": .musicQueueAndPlaylists, "devices": .musicDevices,
+                "terminal": .terminal,
             ]
             guard let mode = modes[String(action.dropFirst("navigate:".count))] else { return }
             navigationStack.append(mode)
@@ -1630,7 +1623,6 @@ struct NotchController: View {
         case let action? where action.hasPrefix("blip:"):
             startDebugBlipTask(String(action.dropFirst("blip:".count)))
         case let action? where action.hasPrefix("blipWith:"):
-            // blipWith:<backend raw value>:<prompt>, e.g. blipWith:Apple Intelligence:Open Calculator
             let rest = action.dropFirst("blipWith:".count)
             guard let colon = rest.firstIndex(of: ":"), let backend = LLMBackend(rawValue: String(rest[..<colon])) else { return }
             startDebugBlipTask(String(rest[rest.index(after: colon)...]), backend: backend)
@@ -1650,8 +1642,6 @@ struct NotchController: View {
     }
 
     #if DEBUG
-    /// Starts a Blip task with the configured backend (or `backend`), the same way the notch's Blip hub does.
-    /// Every display's controller receives the hook, so only the first one starts the run.
     private func startDebugBlipTask(_ prompt: String, backend override: LLMBackend? = nil) {
         let prompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty, let vm = (NSApp.delegate as? AppDelegate)?.intelligenceViewModel, !vm.isRunning else { return }
@@ -1756,7 +1746,6 @@ struct NotchController: View {
         try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
-    // MARK: - Event Handlers
     private func handleTap() {
         #if DEBUG
         NSLog("CLICK-TRACE handleTap state=%@ hidden=%d locked=%d", String(describing: notchState), isManuallyHidden ? 1 : 0, shouldBlockNotchExpansionWhileLocked ? 1 : 0)
@@ -1848,7 +1837,6 @@ struct NotchController: View {
 
     private static let hoverExitGrace: TimeInterval = 0.12
     private static let expandedHoverExitGrace: TimeInterval = 0.3
-    /// Time to come back after letting go of a slider dragged past the panel.
     private static let pressReleaseHoverExitGrace: TimeInterval = 0.7
 
     private func handleHover(hovering: Bool) {
@@ -1986,8 +1974,6 @@ struct NotchController: View {
             handleStateChange(from: nextState, to: nextState, refreshSize: false)
             scratch.lastActivityShapeSignature = liveActivityManager.notchShapeSignature
         } else {
-            // Handle the transition in the same view update that changes the state, instead of
-            // waiting for onChange(of: notchState) to start a second one.
             scratch.inlineHandledTransition = (previousState, nextState, CACurrentMediaTime())
             handleStateChange(from: previousState, to: nextState, commit: { notchState = nextState })
         }
@@ -2020,7 +2006,7 @@ struct NotchController: View {
         }
         let animation: Animation
         if isContentUpdate {
-            animation = config.bottomContentAnimation
+            animation = faceMorphAnimation ?? config.bottomContentAnimation
         } else {
             switch newState {
             case .initial:
@@ -2046,8 +2032,6 @@ struct NotchController: View {
         }
     }
 
-    /// Runs inside the state change's own transaction, so the radii, the render flags and the
-    /// size all land in one view update instead of one update each.
     private func applyStateTransition(from oldState: NotchState, to newState: NotchState, config: ResolvedNotchConfiguration) {
         let transition = scratch.stateTransitionGeneration &+ 1
         scratch.stateTransitionGeneration = transition
@@ -2063,8 +2047,6 @@ struct NotchController: View {
         if oldState == .clickExpanded && newState != .clickExpanded && config.couplesContentToMorph && !reduceMotion {
             planeMorphDetached = false
             isAnimatingPlaneOut = true
-            // Always clear: a later state change would otherwise leave the panel mounted while collapsed.
-            // A newer collapse is still carried by the lastExpandedStagePass window in the stage pass.
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.fluidCarryDuration) {
                 self.isAnimatingPlaneOut = false
             }
@@ -2498,14 +2480,12 @@ struct NotchController: View {
 
             self.noteCollapseReason("direct in handleDragActivationChange")
             self.notchState = isLiveActivityActive ? .autoExpanded : .initial
-            // The zones view can outlive the collapse; stop feeding it the cursor so it shows no previews.
             activeSnapZone = nil
             notchDragLocationState.update(nil)
             SnapPreviewManager.shared.hidePreview()
         }
     }
 
-    /// Snap Zones are on screen, not just left on the navigation stack by a drag that moved away from the notch.
     private var isShowingSnapZones: Bool {
         navigationStack.last == .snapZones && notchState == .clickExpanded
     }
@@ -2655,6 +2635,12 @@ struct NotchController: View {
 
         let isCollapsed = notchState == .initial || notchState == .hoverExpanded
         let isSwipeUp = vector.dy < 0
+
+        if notchState != .clickExpanded, !liveActivityManager.isScreenLocked,
+           NotchSwipePerformer.perform(vector, swipes: GameLink.shared.options?.swipes ?? settings.settings.gaming.usualSwipes) {
+            haptic()
+            return
+        }
 
         if settings.settings.swipeToHideNotch, isCollapsed {
             let verticalThreshold: CGFloat = 10.0
@@ -2951,6 +2937,26 @@ struct NotchController: View {
         (NSApp.delegate as? AppDelegate)?.makeNotchWindowFocusable(notchWindow)
     }
 
+    private var isShowingTerminal: Bool {
+        notchState == .clickExpanded && navigationStack.last == .terminal
+    }
+
+    private func toggleTerminal() {
+        if isShowingTerminal {
+            noteCollapseReason("direct in toggleTerminal")
+            notchState = isLiveActivityActive ? .autoExpanded : .initial
+            return
+        }
+        guard !shouldBlockNotchExpansionWhileLocked,
+              (NSApp.delegate as? AppDelegate)?.isScreenLocked != true else { return }
+        if isManuallyHidden { revealNotchFromCompleteHide() }
+        scratch.collapseTask?.cancel()
+        scratch.isCollapseTimerActive = false
+        measuredClickContentSize = .zero
+        navigationStack = [.defaultWidgets, .terminal]
+        notchState = .clickExpanded
+    }
+
     private func openCircleToSearch(object: String?) {
         measuredClickContentSize = .zero
         switch object {
@@ -2997,7 +3003,6 @@ struct NotchController: View {
         }
     }
 
-    // MARK: - Helper Methods
     private func startNotchInteractionMonitoring() {
         guard let window = notchWindow else { return }
         (window as? DynamicFocusWindow)?.onMouseUp = {
@@ -3057,7 +3062,6 @@ struct NotchController: View {
             scratch.dragEndCollapseTask?.cancel()
             scratch.dragEndCollapseTask = nil
         }
-        // Dragging the panel's own content is never a window drag toward the snap zones.
         if isHoldingContentPress {
             dragManager.cancelActivation()
             return
@@ -3085,8 +3089,6 @@ struct NotchController: View {
             dragManager.cancelActivation()
             return
         }
-        // A window drag only counts once the cursor reaches the notch itself; the probe's frame and the wide
-        // file-drag outset fire while the window is still well below it.
         let isInActivationZone = windowDrag.isNotchHintActive
             ? isNearNotchForSnapActivation(screenLocation)
             : isInside || isNearNotchForSnapActivation(screenLocation)
@@ -3117,8 +3119,6 @@ struct NotchController: View {
 
     private func handleProbeMouseDragEnded(at screenLocation: NSPoint) {
         let finalLocation = updateNotchDragLocation(from: screenLocation)
-        // A drag that left the notch collapses the panel but keeps .snapZones on the stack; dropping then
-        // must not snap to a zone the user can no longer see.
         let wasShowingSnapZones = isShowingSnapZones
         let finalSnapZone: SnapZone?
         if !wasShowingSnapZones {
@@ -3280,7 +3280,6 @@ struct NotchController: View {
             if !isPointerInside, notchState == .clickExpanded, scratch.widgetSwitchProtectionTask != nil {
                 return
             }
-            // A slider dragged past the panel keeps it open until the press ends.
             if isPointerInside || !isHoldingContentPress {
                 receivePointerHover(isPointerInside)
             }
@@ -3366,7 +3365,7 @@ struct NotchController: View {
                 .multiAudioDeviceAdjust, .multiAudioAppEQ, .multiAudioApp8D, .multiAudioAppSurround, .multiAudioEQ, .earbudControls, .dragActivated,
                 .agentS, .blipHub, .circleToSearch, .updateAvailable, .focusSessionDetailView, .batteryDetailView,
                 .storageDetailView, .continuityDetail, .continuityActivityDetail,
-                .fileProgressDetail, .appActivityDetail, .devDashboard, .devActivityDetail:
+                .fileProgressDetail, .appActivityDetail, .devDashboard, .devActivityDetail, .terminal:
             return nil
         }
     }
@@ -3386,15 +3385,31 @@ struct NotchController: View {
         }
     }
 
+    private var faceMorphAnimation: Animation? {
+        let showsFace = liveActivityManager.notchShapeSignature.isFace
+        guard showsFace || CACurrentMediaTime() < scratch.faceMorphEnd else { return nil }
+        return FaceUnlockFullLayout.morph(opening: showsFace, reduceMotion: reduceMotion)
+    }
+
+    private var faceUnlockCornerRadius: CGFloat? {
+        guard let config, case .standard(let data, _) = liveActivityManager.activityContent else { return nil }
+        return FaceUnlockFullLayout.resolve(for: data, config: config, screen: assignedScreen)?.cornerRadius
+    }
+
     private func updateRadiiForCurrentState(state: NotchState) {
         guard let config = config else { return }
+        if state == .autoExpanded || state == .hoverExpanded, let radius = faceUnlockCornerRadius {
+            animatedCornerRadius = config.isFloatingIsland ? radius : config.autoExpandedCornerRadius
+            animatedBottomCornerRadius = radius
+            return
+        }
         if config.isFloatingIsland {
             let radius = islandCornerRadius(for: state, config: config)
             animatedCornerRadius = radius
             animatedBottomCornerRadius = radius
             return
         }
-        let hasBottom = liveActivityManager.activityHasBottomContent
+        let hasBottom = liveActivityManager.activityHasBottomContent && !liveActivityManager.notchShapeSignature.isFace
 
         switch state {
         case .initial:
@@ -3444,9 +3459,6 @@ struct NotchController: View {
               (abs(targetWidth - animatedWidth) > epsilon || abs(targetHeight - animatedHeight) > epsilon) else { return }
 
         let currentActivityType = liveActivityManager.currentActivity
-        // Region activities stay pinned to the outline's edges while it resizes, and their
-        // switches have their own transition, so a width change from updating text (a
-        // counter, a percentage) must not blur the pill every time.
         let resizesAsRegions: Bool = {
             if case .standard = liveActivityManager.activityContent { return true }
             return false
@@ -3459,7 +3471,7 @@ struct NotchController: View {
             effects.update(.notchMorphTiming(.easeIn, duration: config.activityBlurUpdateDelay)) { $0.activityBlurRadius = 15 }
         }
 
-        withAnimation(config.activityToActivityAnimation) {
+        withAnimation(faceMorphAnimation ?? config.activityToActivityAnimation) {
             animatedWidth = targetWidth
             animatedHeight = targetHeight
         }
@@ -3632,9 +3644,11 @@ struct NotchController: View {
         #endif
     }
 
-    /// Typing in Notes keeps the notch open when the pointer drifts off; it closes once the note does or another app takes focus.
+    private static let typingModes: Set<NotchWidgetMode> = [.notesPlayer, .terminal]
+
     private var isHeldOpenForTyping: Bool {
-        guard navigationStack.last == .notesPlayer, let window = notchWindow as? DynamicFocusWindow else { return false }
+        guard Self.typingModes.contains(navigationStack.last ?? .defaultWidgets),
+              let window = notchWindow as? DynamicFocusWindow else { return false }
         return window.isFocusable && window.isKeyWindow
     }
 
@@ -3726,7 +3740,12 @@ enum NotchShapeSignature: Equatable {
     case none
     case full(bottomCornerRadius: CGFloat?)
     case music(MusicBottomContentKind)
+    case face(FaceUnlockFullPlacement)
     case standard
+
+    var isFace: Bool {
+        if case .face = self { true } else { false }
+    }
 }
 
 extension LiveActivityManager {
@@ -3754,6 +3773,7 @@ extension LiveActivityManager {
             if case .music(let bottomContentType) = data {
                 return .music(MusicBottomContentKind(bottomContentType))
             }
+            if let placement = data.fullFacePlacement { return .face(placement) }
             return .standard
         }
     }
@@ -3769,7 +3789,7 @@ extension LiveActivityManager {
             case .focusSession:
                 return true
             default:
-                return false
+                return data.fullFacePlacement != nil
             }
         case .none:
             return false

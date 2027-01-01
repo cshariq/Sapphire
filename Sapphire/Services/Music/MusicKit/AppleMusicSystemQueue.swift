@@ -1,10 +1,3 @@
-//
-//  AppleMusicSystemQueue.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-26
-//
-
 import Foundation
 import os
 
@@ -59,16 +52,12 @@ final class AppleMusicSystemQueue {
 
     var isAvailable: Bool { Self.paths != nil }
 
-    // MARK: - Reads
-
     func snapshot(limit: Int = 60) async -> Snapshot? {
         guard let data = await run("queue", environment: ["SMQ_LIMIT": String(limit)]),
               let response = try? JSONDecoder().decode(QueueResponse.self, from: data),
               response.ok, let items = response.items else { return nil }
         return Snapshot(location: response.location ?? 0, items: items)
     }
-
-    // MARK: - Queue edits
 
     func playItem(id: String) async -> Bool {
         await status("play_item", environment: ["SMQ_ITEM": id])
@@ -106,8 +95,6 @@ final class AppleMusicSystemQueue {
     nonisolated static func isCatalogID(_ id: String) -> Bool {
         !id.isEmpty && id.allSatisfy(\.isNumber)
     }
-
-    // MARK: - Plumbing
 
     private func status(_ function: String, environment: [String: String]) async -> Bool {
         guard let data = await run(function, environment: environment),

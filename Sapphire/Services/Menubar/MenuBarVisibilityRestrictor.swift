@@ -1,10 +1,3 @@
-//
-//  MenuBarVisibilityRestrictor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 import os
 
@@ -58,8 +51,6 @@ final class MenuBarVisibilityRestrictor {
 
     private init() {}
 
-    // MARK: - Public
-
     func conceal(_ keys: Set<String>) {
         concealedKeys = keys
         apply()
@@ -81,8 +72,6 @@ final class MenuBarVisibilityRestrictor {
         temporarilyAllowed.removeAll()
         apply()
     }
-
-    // MARK: - Applying
 
     private func apply() {
         reapplyWorkItem?.cancel()
@@ -156,8 +145,6 @@ final class MenuBarVisibilityRestrictor {
         NotificationCenter.default.post(name: .menuBarHidingStateDidChange, object: nil)
     }
 
-    // MARK: - Newly launched apps
-
     private func startObservingLaunches() {
         guard launchObserver == nil else { return }
         launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -186,8 +173,6 @@ final class MenuBarVisibilityRestrictor {
         reapplyWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: work)
     }
-
-    // MARK: - Clock bridge
 
     private func setClockBridgeArmed(_ armed: Bool) {
         if armed, clockTapToken == nil {

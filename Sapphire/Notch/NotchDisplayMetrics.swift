@@ -1,9 +1,3 @@
-//
-//  NotchDisplayMetrics.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-
 import AppKit
 import SwiftUI
 
@@ -62,8 +56,6 @@ struct NotchDisplayMetrics: Equatable {
         scale: 2
     )
 
-    // MARK: Rules
-
     static let plausibleMenuBarGap: ClosedRange<CGFloat> = 16...64
     static let menuBarSeparator: CGFloat = 1
     static let fallbackMenuBarHeight: CGFloat = 24
@@ -117,8 +109,6 @@ struct NotchDisplayMetrics: Equatable {
     static func current(for screen: NSScreen) -> NotchDisplayMetrics {
         resolve(Input(screen: screen), cache: .shared, statusBarThickness: NSStatusBar.system.thickness)
     }
-
-    // MARK: Pixel snapping
 
     static func snapToPixel(_ value: CGFloat, scale: CGFloat) -> CGFloat {
         guard value.isFinite, scale > 0 else { return value }
@@ -211,8 +201,6 @@ final class MenuBarHeightCache: @unchecked Sendable {
     }
 }
 
-// MARK: - Environment
-
 private struct NotchDisplayWidthKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
@@ -231,7 +219,6 @@ extension EnvironmentValues {
         set { self[NotchIsFloatingIslandKey.self] = newValue }
     }
 
-    /// Widest a row of home widgets may be before the menu wraps onto another row. Zero keeps one row.
     var notchWidgetRowWidthLimit: CGFloat {
         get { self[NotchWidgetRowWidthLimitKey.self] }
         set { self[NotchWidgetRowWidthLimitKey.self] = newValue }

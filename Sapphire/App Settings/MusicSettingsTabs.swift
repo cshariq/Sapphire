@@ -1,9 +1,3 @@
-//
-//  MusicSettingsTabs.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-26
-
 import AppKit
 import MusicKit
 import SwiftUI
@@ -37,8 +31,6 @@ enum MusicSettingsTab: String, CaseIterable, Identifiable {
         }
     }
 }
-
-// MARK: - Player features (shared by Spotify and Apple Music)
 
 struct MusicPlayerFeaturesCard: View {
     @EditingSettings var settings: SettingsEditingSession
@@ -128,8 +120,6 @@ struct MusicPlayerFeaturesCard: View {
         .opacity(available ? 1 : 0.5)
     }
 }
-
-// MARK: - Apple Music account
 
 struct AppleMusicAccountCard: View {
     private var musicKit: MusicKitAppleMusicManager { .shared }

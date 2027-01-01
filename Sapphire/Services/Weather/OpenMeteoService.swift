@@ -1,13 +1,5 @@
-//
-//  OpenMeteoService.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import Foundation
 import CoreLocation
-
-// MARK: - Response Models
 
 private struct OpenMeteoResponse: Decodable {
     let current: CurrentWeather?
@@ -69,8 +61,6 @@ private struct OpenMeteoResponse: Decodable {
     }
 }
 
-// MARK: - WMO Weather Code Mapping
-
 private func wmcCodeToTWCIcon(_ wmo: Int, isDay: Bool) -> Int {
     switch wmo {
     case 0:          return isDay ? 32 : 31
@@ -128,8 +118,6 @@ private func wmcDescription(_ wmo: Int) -> String {
     default:     return String(localized: "Unknown")
     }
 }
-
-// MARK: - Service
 
 enum OpenMeteoServiceError: LocalizedError {
     case invalidURL
@@ -240,8 +228,6 @@ final class OpenMeteoService {
         return try process(response: response, locationName: locationName)
     }
 
-    // MARK: - Processing
-
     private func process(
         response: OpenMeteoResponse,
         locationName: String
@@ -306,8 +292,6 @@ final class OpenMeteoService {
             isAvailable:        true
         )
     }
-
-    // MARK: - Helpers
 
     private func celsiusToFahrenheit(_ c: Double) -> Int {
         Int((c * 9.0 / 5.0 + 32).rounded())

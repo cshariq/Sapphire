@@ -880,6 +880,12 @@ class Helper: NSObject, HelperProtocol {
             return
         }
 
+        if let attributes = try? fileManager.attributesOfItem(atPath: currentURL.path),
+           let owner = attributes[.ownerAccountID] as? NSNumber,
+           let group = attributes[.groupOwnerAccountID] as? NSNumber {
+            Self.setOwner(of: stagingURL, uid: owner.uint32Value, gid: group.uint32Value)
+        }
+
         var stagedCode: SecStaticCode?
         let stagedBundle = Bundle(url: stagingURL)
         let stagedVersion = stagedBundle?.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -917,6 +923,14 @@ class Helper: NSObject, HelperProtocol {
         logger.log("[Helper] installUpdate succeeded; new app is in place at \(currentAppPath)")
         completion(true, nil)
     }
+    private static func setOwner(of bundleURL: URL, uid: uid_t, gid: gid_t) {
+        lchown(bundleURL.path, uid, gid)
+        guard let enumerator = FileManager.default.enumerator(atPath: bundleURL.path) else { return }
+        for case let relativePath as String in enumerator {
+            lchown(bundleURL.appendingPathComponent(relativePath).path, uid, gid)
+        }
+    }
+
     // MARK: - Continuity Microphone driver
 
     private static let halPluginDirectory = "/Library/Audio/Plug-Ins/HAL"

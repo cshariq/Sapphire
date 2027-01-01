@@ -1,9 +1,3 @@
-//
-//  FaceIDEngine.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-22
-
 import Vision
 import CoreML
 import Combine
@@ -15,8 +9,6 @@ import os
 import CryptoKit
 import Darwin
 import IOKit
-
-// MARK: - FACE ID TUNING CONFIGURATION
 
 enum FaceIDConfig {
     static var antiSpoofVisionBoxScale: CGFloat = 1.256
@@ -31,8 +23,6 @@ enum FaceIDConfig {
 
     static var enableDebugImageCapture: Bool = false
 }
-
-// MARK: - App State & Enums
 
 enum RegistrationStep: Equatable {
     case scanning, finalizing
@@ -79,11 +69,29 @@ enum FacePoseBucket: String, CaseIterable {
         }
     }
 
-    func matches(yaw: Double, pitch: Double, roll: Double, faceWidth: CGFloat) -> Bool {
+    var manualHint: String {
         switch self {
-        case .center: return abs(yaw) < 0.15 && abs(roll) < 0.25 && abs(pitch) < 0.25 && faceWidth >= 0.10 && faceWidth <= 0.34
-        case .left: return yaw < -0.10
-        case .right: return yaw > 0.10
+        case .center: return String(localized: "Look straight at the camera, then click Capture.")
+        case .left: return String(localized: "Turn your head a little to the left, then click Capture.")
+        case .right: return String(localized: "Turn your head a little to the right, then click Capture.")
+        default: return hint
+        }
+    }
+
+    static let centerFaceWidth: ClosedRange<CGFloat> = 0.10...0.34
+
+    func hint(faceWidth: CGFloat) -> String {
+        guard self == .center else { return hint }
+        if faceWidth > Self.centerFaceWidth.upperBound { return FacePoseBucket.farther.hint }
+        if faceWidth < Self.centerFaceWidth.lowerBound { return FacePoseBucket.closer.hint }
+        return hint
+    }
+
+    func matches(turn: FaceTurn, pitch: Double, roll: Double, faceWidth: CGFloat) -> Bool {
+        switch self {
+        case .center: return turn.isCentered && abs(roll) < 0.25 && abs(pitch) < 0.25 && Self.centerFaceWidth.contains(faceWidth)
+        case .left: return turn.isLeft
+        case .right: return turn.isRight
         case .up: return pitch > 0.08
         case .down: return pitch < -0.08
         case .tiltLeft: return roll < -0.12
@@ -94,7 +102,27 @@ enum FacePoseBucket: String, CaseIterable {
     }
 }
 
-// MARK: - Raw Disk Debugger (Thread-Safe 224x224 Snapshotter)
+enum FaceCaptureProblem {
+    case noFace, outOfFrame, blurry, notReady
+
+    var hint: String {
+        switch self {
+        case .noFace: return String(localized: "Position your face in the camera view.")
+        case .outOfFrame: return String(localized: "Move so your whole face is in the picture.")
+        case .blurry: return String(localized: "Hold still. More light can help.")
+        case .notReady: return String(localized: "Getting Face ID ready…")
+        }
+    }
+
+    var retryHint: String {
+        switch self {
+        case .noFace: return String(localized: "No face found. Look at the camera, then click Capture again.")
+        case .outOfFrame: return String(localized: "Your face was cut off. Move into the picture, then click Capture again.")
+        case .blurry: return String(localized: "The picture was too blurry. Add light, hold still, then click Capture again.")
+        case .notReady: return String(localized: "Face ID isn’t ready yet. Wait a moment, then click Capture again.")
+        }
+    }
+}
 
 struct FaceIDDebugger {
     static let debugFolder: URL = {
@@ -141,12 +169,10 @@ struct FaceIDDebugger {
     }
 }
 
-// MARK: - Anti-Spoof Result & Quality Gate
-
 enum FaceIDTiming {
     static func mark(_ event: String, since start: Date?) {
         guard let start else { return }
-        print(String(format: "[FaceID timing] %@ +%.0f ms", event, Date().timeIntervalSince(start) * 1000))
+        UnlockLog.note(String(format: "%@ +%.0f ms", event, Date().timeIntervalSince(start) * 1000))
     }
 }
 
@@ -171,6 +197,24 @@ struct AntiSpoofResult {
 enum FaceIDSecurityEvent {
     case spoofLocked
     case mismatchTimeout
+}
+
+struct FaceIDLockoutTiming: Equatable {
+    let spoofLock: TimeInterval
+    let noMatch: TimeInterval
+
+    init(settings: Settings) {
+        spoofLock = min(max(settings.faceIDSpoofLockDuration, 1), 15)
+        noMatch = min(max(settings.faceIDMismatchTimeout, 5), 120)
+    }
+
+    func locksForSpoof(since start: Date?, at now: Date) -> Bool {
+        start.map { now.timeIntervalSince($0) >= spoofLock } ?? false
+    }
+
+    func stopsForNoMatch(since start: Date?, at now: Date) -> Bool {
+        start.map { now.timeIntervalSince($0) >= noMatch } ?? false
+    }
 }
 
 enum AntiSpoofQualityGate {
@@ -201,8 +245,6 @@ enum AntiSpoofQualityGate {
     }
 }
 
-// MARK: - Camera & Face ID Controller
-
 final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptureVideoDataOutputSampleBufferDelegate {
     public let id = UUID()
     @Published var appState: CameraState = .idle
@@ -212,6 +254,8 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
     @Published var registrationProgress: Double = 0.0
     @Published var holdProgress: Double = 0.0
     @Published var registrationPoseCaptured: Set<String> = []
+    @Published private(set) var isManualCapture = false
+    @Published private(set) var isCapturing = false
 
     let captureSession = AVCaptureSession()
     private let videoDataOutput = AVCaptureVideoDataOutput()
@@ -246,7 +290,17 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
     private var poseBucketSamples: [FacePoseBucket: [[Float]]] = [:]
 
     private var accumulatedEmbeddings: [[Float]] = []
+    private var accumulatingPose: FacePoseBucket?
+    private var poseStart: Date?
+    private var restTurns: [FaceTurn] = []
+    private let turnReader = FaceTurnReader()
     private let framesPerPose = 4
+
+    private static let manualCaptureTimeout: TimeInterval = 4
+    private var usesManualCapture = false
+    private var capturingPose: FacePoseBucket?
+    private var captureProblem = FaceCaptureProblem.noFace
+    private var captureToken = 0
 
     private let poseOrder: [FacePoseBucket] = [.center, .left, .right]
 
@@ -270,18 +324,31 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
     private var livenessHistory: [Float] = []
     private var clearSpoofStart: Date?
     private var mismatchStart: Date?
+    private var lockoutTiming = FaceIDLockoutTiming(settings: SettingsModel.shared.current)
     private var lastLivenessResult: AntiSpoofResult?
     var onSecurityEvent: ((FaceIDSecurityEvent) -> Void)?
+    var onFaceMismatch: (() -> Void)?
+    private var didReportMismatch = false
 
     private lazy var faceRectanglesRequest = VNDetectFaceRectanglesRequest()
     private var lastFaceSeenAt: CFTimeInterval = 0
     private var lastIdleProbeAt: CFTimeInterval = 0
 
-    private enum IdleSampling {
-        static let faceGrace: CFTimeInterval = 1.5
-        static let probeInterval: CFTimeInterval = 0.2
-        static let deepIdleAfter: CFTimeInterval = 15
-        static let deepIdleProbeInterval: CFTimeInterval = 0.5
+    private static let faceGrace: CFTimeInterval = 1.5
+
+    var isStillNeeded: (() -> Bool)?
+    private let feed = OSAllocatedUnfairLock(initialState: CameraFeed())
+
+    var isDeliveringFrames: Bool { feed.withLock { $0.isDelivering(at: .now) } }
+
+    private func restartMatching() {
+        verifiedConsecutiveFrames = 0
+        embeddingWindow.removeAll()
+        livenessHistory.removeAll()
+        lastLivenessResult = nil
+        clearSpoofStart = nil
+        mismatchStart = nil
+        didReportMismatch = false
     }
 
     private lazy var faceLandmarksRequest: VNDetectFaceLandmarksRequest = {
@@ -531,13 +598,15 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         lastLivenessResult = nil
         clearSpoofStart = nil
         mismatchStart = nil
+        didReportMismatch = false
+        lockoutTiming = FaceIDLockoutTiming(settings: SettingsModel.shared.current)
         sessionStartDate = Date()
         didLogFirstFrame = false
         didLogFirstFace = false
         lastLogTime = 0
         lastFaceSeenAt = CACurrentMediaTime()
 
-        FaceIDModelManager.shared.prewarm()
+        FaceIDModelManager.shared.prepareForSession()
 
         DispatchQueue.main.async {
             self.appState = .authenticating
@@ -552,7 +621,7 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         didLogFirstFrame = false
         didLogFirstFace = false
         lastFaceSeenAt = CACurrentMediaTime()
-        FaceIDModelManager.shared.prewarm()
+        FaceIDModelManager.shared.prepareForSession()
         startCameraSession()
     }
 
@@ -561,7 +630,8 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         isAuthenticating = false
         profileForRegistration = name
         poseBucketSamples.removeAll()
-        accumulatedEmbeddings.removeAll()
+        clearSamples()
+        restTurns.removeAll()
         registrationPoseCaptured.removeAll()
         livenessHistory.removeAll()
         frameCounter = 0
@@ -614,7 +684,10 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
     }
 
     public func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let resumedAfterGap = feed.withLock { $0.noteFrame(at: .now) }
+        if resumedAfterGap, isAuthenticating { restartMatching() }
         guard isAuthenticating || isRegistrationMode, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        if isAuthenticating, let isStillNeeded, !isStillNeeded() { return restartMatching() }
 
         if isProcessingFrame { return }
         isProcessingFrame = true
@@ -634,10 +707,8 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         if !isRegistrationMode {
             let now = CACurrentMediaTime()
             let idleFor = now - lastFaceSeenAt
-            if idleFor > IdleSampling.faceGrace {
-                let interval = idleFor > IdleSampling.deepIdleAfter
-                    ? IdleSampling.deepIdleProbeInterval
-                    : IdleSampling.probeInterval
+            if idleFor > Self.faceGrace {
+                let interval = FaceProbeRate.interval(idleFor: idleFor, sinceInput: FaceProbeRate.sinceInput)
                 guard now - lastIdleProbeAt >= interval else { return }
                 lastIdleProbeAt = now
                 try? handler.perform([faceRectanglesRequest])
@@ -649,13 +720,8 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         try? handler.perform([faceLandmarksRequest])
 
         guard let obs = faceLandmarksRequest.results?.first else {
-            DispatchQueue.main.async {
-                self.smoothedBoundingBox = nil
-                if self.isRegistrationMode {
-                    self.userInstruction = String(localized: "Position your face in the camera view.")
-                    if !self.accumulatedEmbeddings.isEmpty { self.accumulatedEmbeddings.removeLast() }
-                }
-            }
+            DispatchQueue.main.async { self.smoothedBoundingBox = nil }
+            if isRegistrationMode { handleMissingRegistrationFace() }
             return
         }
 
@@ -664,7 +730,7 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         DispatchQueue.main.async { self.smoothedBoundingBox = obs.boundingBox }
 
         if isRegistrationMode {
-            handleRegistration(observation: obs, pixelBuffer: pixelBuffer)
+            handleRegistration(observation: obs, pixelBuffer: pixelBuffer, isMirrored: connection.isVideoMirrored)
         } else if isAuthenticating {
             handleAuthentication(observation: obs, pixelBuffer: pixelBuffer)
         }
@@ -701,100 +767,189 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         return 0
     }
 
-    // MARK: - Registration Flow
+    func setManualCapture(_ enabled: Bool) {
+        isManualCapture = enabled
+        visionQueue.async {
+            guard self.isRegistrationMode, self.usesManualCapture != enabled else { return }
+            self.usesManualCapture = enabled
+            self.endManualCapture()
+            self.clearSamples()
+            guard let target = self.pendingPose else { return }
+            self.showHoldProgress(for: target)
+            self.showInstruction(enabled ? target.manualHint : target.hint)
+        }
+    }
 
-    private func handleRegistration(observation: VNFaceObservation, pixelBuffer: CVPixelBuffer) {
-        let activeOrder = poseOrder
+    func capturePose() {
+        visionQueue.async {
+            guard self.isRegistrationMode, self.usesManualCapture, self.capturingPose == nil,
+                  let target = self.pendingPose else { return }
+            self.clearSamples()
+            self.capturingPose = target
+            self.captureProblem = .noFace
+            self.captureToken += 1
+            let token = self.captureToken
+            DispatchQueue.main.async { self.isCapturing = true }
+            self.showInstruction(String(localized: "Hold Still"))
+            self.visionQueue.asyncAfter(deadline: .now() + Self.manualCaptureTimeout) { [weak self] in
+                guard let self, self.captureToken == token, self.capturingPose != nil else { return }
+                self.endManualCapture()
+                self.clearSamples()
+                guard self.isRegistrationMode else { return }
+                self.showHoldProgress(for: target)
+                self.showInstruction(self.captureProblem.retryHint)
+            }
+        }
+    }
 
-        guard let currentTarget = activeOrder.first(where: { (poseBucketSamples[$0]?.count ?? 0) < targetCount(for: $0) }) else {
+    private func endManualCapture() {
+        capturingPose = nil
+        captureToken += 1
+        DispatchQueue.main.async { self.isCapturing = false }
+    }
+
+    private var pendingPose: FacePoseBucket? { poseOrder.first(where: needsSamples) }
+
+    private func needsSamples(_ pose: FacePoseBucket) -> Bool {
+        (poseBucketSamples[pose]?.count ?? 0) < targetCount(for: pose)
+    }
+
+    private func clearSamples() {
+        accumulatedEmbeddings.removeAll()
+        accumulatingPose = nil
+        poseStart = nil
+    }
+
+    private func dropSample(for target: FacePoseBucket) {
+        poseStart = nil
+        guard !accumulatedEmbeddings.isEmpty else { return }
+        accumulatedEmbeddings.removeLast()
+        showHoldProgress(for: accumulatingPose ?? target)
+    }
+
+    private func showInstruction(_ text: String) {
+        DispatchQueue.main.async {
+            if self.userInstruction != text { self.userInstruction = text }
+        }
+    }
+
+    private func showHoldProgress(for pose: FacePoseBucket) {
+        let captured = (poseBucketSamples[pose]?.count ?? 0) * framesPerPose + accumulatedEmbeddings.count
+        let progress = Double(captured) / Double(targetCount(for: pose) * framesPerPose)
+        DispatchQueue.main.async { self.holdProgress = progress }
+    }
+
+    private func report(_ problem: FaceCaptureProblem) {
+        if usesManualCapture {
+            captureProblem = problem
+        } else {
+            showInstruction(problem.hint)
+        }
+    }
+
+    private func handleMissingRegistrationFace() {
+        guard let target = pendingPose else { return }
+        guard !usesManualCapture else {
+            if capturingPose != nil { report(.noFace) }
+            return
+        }
+        dropSample(for: target)
+        if target.category == .turn {
+            showInstruction(String(localized: "That’s too far. Turn back a little."))
+        } else {
+            report(.noFace)
+        }
+    }
+
+    private func matchedPose(target: FacePoseBucket, turn: FaceTurn, observation: VNFaceObservation) -> FacePoseBucket? {
+        let pitch = getPitch(from: observation)
+        let roll = observation.roll?.doubleValue ?? 0
+        let relativeTurn = turn.relative(to: FaceTurn.average(restTurns))
+        let candidates = [target] + poseOrder.filter { $0 != target && $0.category == target.category }
+        return candidates.first { pose in
+            needsSamples(pose) && pose.matches(
+                turn: pose == .center ? turn : relativeTurn,
+                pitch: pitch,
+                roll: roll,
+                faceWidth: observation.boundingBox.width
+            )
+        }
+    }
+
+    private func handleRegistration(observation: VNFaceObservation, pixelBuffer: CVPixelBuffer, isMirrored: Bool) {
+        guard let target = pendingPose else {
             checkRegistrationComplete()
             return
         }
+        if usesManualCapture && capturingPose == nil { return }
 
-        let yaw = observation.yaw?.doubleValue ?? 0
-        let pitch = getPitch(from: observation)
-        let roll = observation.roll?.doubleValue ?? 0
-        let faceW = observation.boundingBox.width
+        let turn = turnReader.turn(of: observation, in: pixelBuffer, isMirrored: isMirrored)
+        guard let pose = capturingPose ?? matchedPose(target: target, turn: turn, observation: observation) else {
+            dropSample(for: target)
+            showInstruction(target.hint(faceWidth: observation.boundingBox.width))
+            return
+        }
 
-        var actualPose: FacePoseBucket? = nil
-        if currentTarget.matches(yaw: yaw, pitch: pitch, roll: roll, faceWidth: faceW) {
-            actualPose = currentTarget
-        } else {
-            for bucket in activeOrder where bucket.category == currentTarget.category {
-                if bucket.matches(yaw: yaw, pitch: pitch, roll: roll, faceWidth: faceW) {
-                    actualPose = bucket
-                    break
-                }
+        if accumulatingPose != pose {
+            clearSamples()
+            accumulatingPose = pose
+        }
+        let start = poseStart ?? Date()
+        poseStart = start
+
+        guard AntiSpoofQualityGate.passes(observation: observation, pixelBuffer: pixelBuffer) else {
+            report(.outOfFrame)
+            return
+        }
+
+        let debugTag = FaceIDConfig.enableDebugImageCapture ? "enroll_f\(frameCounter)" : nil
+        if false && SettingsModel.shared.current.faceIDAntiSpoofEnabled,
+           let spoof = FaceIDModelManager.shared.evaluateAntiSpoof(
+            pixelBuffer: pixelBuffer,
+            observation: observation,
+            debugTag: debugTag
+        ) {
+            if spoof.logit <= FaceIDModelManager.shared.livenessLogitThreshold {
+                showInstruction(String(localized: "Live face required — photo detected."))
+                return
             }
         }
 
-        if let pose = actualPose {
-            let capturedCount = poseBucketSamples[pose]?.count ?? 0
-            if capturedCount < targetCount(for: pose) {
-                guard AntiSpoofQualityGate.passes(observation: observation, pixelBuffer: pixelBuffer) else { return }
+        switch FaceIDDataStore.shared.generateEnrollmentEmbedding(
+            for: observation,
+            from: pixelBuffer,
+            blurThreshold: FaceSharpness.enrollmentThreshold(waited: Date().timeIntervalSince(start))
+        ) {
+        case .blurry: report(.blurry)
+        case .unavailable: report(.notReady)
+        case .embedding(let embedding): addSample(embedding, turn: turn, for: pose)
+        }
+    }
 
-                let debugTag = FaceIDConfig.enableDebugImageCapture ? "enroll_f\(frameCounter)" : nil
-                if false && SettingsModel.shared.current.faceIDAntiSpoofEnabled,
-                   let spoof = FaceIDModelManager.shared.evaluateAntiSpoof(
-                    pixelBuffer: pixelBuffer,
-                    observation: observation,
-                    debugTag: debugTag
-                ) {
-                    if spoof.logit <= FaceIDModelManager.shared.livenessLogitThreshold {
-                        DispatchQueue.main.async { self.userInstruction = String(localized: "Live face required — photo detected.") }
-                        return
-                    }
-                }
+    private func addSample(_ embedding: [Float], turn: FaceTurn, for pose: FacePoseBucket) {
+        accumulatedEmbeddings.append(embedding)
+        if pose == .center { restTurns.append(turn) }
+        if !usesManualCapture { showInstruction(pose.hint) }
+        showHoldProgress(for: pose)
+        guard accumulatedEmbeddings.count >= framesPerPose else { return }
 
-                guard let embedding = FaceIDDataStore.shared.generateEnrollmentEmbedding(
-                    for: observation,
-                    from: pixelBuffer,
-                    tag: "enroll_\(pose.rawValue)_\(capturedCount)",
-                    checkSharpness: true
-                ) else { return }
+        poseBucketSamples[pose, default: []].append(FaceIDDataStore.averageEmbeddings(accumulatedEmbeddings))
+        accumulatedEmbeddings.removeAll()
 
-                accumulatedEmbeddings.append(embedding)
-                let currentPoseTotalNeeded = targetCount(for: pose) * framesPerPose
-                let currentPoseCaptured = capturedCount * framesPerPose + accumulatedEmbeddings.count
-
-                DispatchQueue.main.async {
-                    self.holdProgress = Double(currentPoseCaptured) / Double(currentPoseTotalNeeded)
-                }
-
-                if accumulatedEmbeddings.count >= framesPerPose {
-                    let averaged = FaceIDDataStore.averageEmbeddings(accumulatedEmbeddings)
-                    if poseBucketSamples[pose] == nil { poseBucketSamples[pose] = [] }
-                    poseBucketSamples[pose]?.append(averaged)
-                    accumulatedEmbeddings.removeAll()
-
-                    let newCapturedCount = poseBucketSamples[pose]?.count ?? 0
-                    if newCapturedCount >= targetCount(for: pose) {
-                        DispatchQueue.main.async {
-                            self.registrationPoseCaptured.insert(pose.rawValue)
-                            self.holdProgress = 0.0
-                        }
-                    }
-
-                    let totalNeeded = activeOrder.reduce(0) { $0 + targetCount(for: $1) }
-                    let totalCurrent = activeOrder.reduce(0) { $0 + (poseBucketSamples[$1]?.count ?? 0) }
-                    DispatchQueue.main.async { self.registrationProgress = Double(totalCurrent) / Double(totalNeeded) }
-                    checkRegistrationComplete()
-                }
-            }
-        } else {
+        if !needsSamples(pose) {
+            clearSamples()
             DispatchQueue.main.async {
-                if self.userInstruction != currentTarget.hint {
-                    self.userInstruction = currentTarget.hint
-                }
+                self.registrationPoseCaptured.insert(pose.rawValue)
+                self.holdProgress = 0.0
             }
-            if !accumulatedEmbeddings.isEmpty {
-                accumulatedEmbeddings.removeLast()
-                let capturedCount = poseBucketSamples[currentTarget]?.count ?? 0
-                let currentPoseTotalNeeded = targetCount(for: currentTarget) * framesPerPose
-                let currentPoseCaptured = capturedCount * framesPerPose + accumulatedEmbeddings.count
-                DispatchQueue.main.async { self.holdProgress = Double(currentPoseCaptured) / Double(currentPoseTotalNeeded) }
-            }
+            if capturingPose != nil { endManualCapture() }
+            if let next = pendingPose { showInstruction(usesManualCapture ? next.manualHint : next.hint) }
         }
+
+        let totalNeeded = poseOrder.reduce(0) { $0 + targetCount(for: $1) }
+        let totalCurrent = poseOrder.reduce(0) { $0 + (poseBucketSamples[$1]?.count ?? 0) }
+        DispatchQueue.main.async { self.registrationProgress = Double(totalCurrent) / Double(totalNeeded) }
+        checkRegistrationComplete()
     }
 
     private func checkRegistrationComplete() {
@@ -803,8 +958,6 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         guard isComplete else { return }
         finalizeRegistration()
     }
-
-    // MARK: - Authentication Flow (Strict Synchronized 3-Frame Gate)
 
     private func stopForSecurityEvent(_ event: FaceIDSecurityEvent) {
         guard isAuthenticating else { return }
@@ -855,7 +1008,7 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
             let now = Date()
             if !frameIsReal {
                 if clearSpoofStart == nil { clearSpoofStart = now }
-                if let start = clearSpoofStart, now.timeIntervalSince(start) >= 2.5 {
+                if lockoutTiming.locksForSpoof(since: clearSpoofStart, at: now) {
                     print("[FaceID Security] Sustained spoof detected — locking Face ID.")
                     stopForSecurityEvent(.spoofLocked)
                     return
@@ -902,10 +1055,14 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         let nowDate = Date()
         if !frameMatched {
             if mismatchStart == nil { mismatchStart = nowDate }
-            if let start = mismatchStart, nowDate.timeIntervalSince(start) >= 6.0 {
+            if lockoutTiming.stopsForNoMatch(since: mismatchStart, at: nowDate) {
                 print("[FaceID] Mismatch timeout reached.")
                 stopForSecurityEvent(.mismatchTimeout)
                 return
+            }
+            if !didReportMismatch, let start = mismatchStart, nowDate.timeIntervalSince(start) >= 2.0 {
+                didReportMismatch = true
+                onFaceMismatch?()
             }
             DispatchQueue.main.async {
                 self.userInstruction = String(format: String(localized: "Verifying... %.0f%%"), min(99, score / FaceIDConfig.unlockIdentityThreshold * 100))
@@ -913,12 +1070,13 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
             return
         } else {
             mismatchStart = nil
+            didReportMismatch = false
         }
 
         if verifiedConsecutiveFrames >= FaceIDConfig.requiredConsecutiveFrames {
             let matchPct = Int((score * 100).rounded())
             print("[FaceID] Unlocked | Match: \(matchPct)% | \(livenessScores) | Streak: 3/3")
-            FaceIDTiming.mark("unlocked", since: sessionStartDate)
+            FaceIDTiming.mark("matched", since: sessionStartDate)
             self.isAuthenticating = false
             self.cleanupFaceIDResources()
 
@@ -931,8 +1089,6 @@ final class CameraController: NSObject, ObservableObject, Identifiable, AVCaptur
         }
     }
 }
-
-// MARK: - Data Store & Model Interface
 
 enum FaceInputOrder: String, Codable {
     case rgb, bgr
@@ -956,8 +1112,6 @@ final class FaceIDDataStore {
     private var centroids: [FaceInputOrder: [Float]] = [:]
 
     private let secureFileURL: URL
-    /// Built on first use (or by the model prewarm), not at launch: creating it maps Core Image's Metal
-    /// archives and costs several MB that an install without Face ID never needs.
     private static let renderContext: CIContext = {
         let context = CIContext(options: [
             .useSoftwareRenderer: false,
@@ -973,6 +1127,15 @@ final class FaceIDDataStore {
 
     func prewarmRenderContext() {
         _ = Self.renderContext
+    }
+
+    func warmRenderer(with frame: CVPixelBuffer) {
+        var pixels = [UInt8](repeating: 0, count: 112 * 112 * 4)
+        let bounds = CGRect(x: 0, y: 0, width: 112, height: 112)
+        let image = CIImage(cvPixelBuffer: frame).clampedToExtent()
+            .transformed(by: CGAffineTransform(scaleX: 0.3, y: 0.3)).cropped(to: bounds)
+        ciContext.render(image, toBitmap: &pixels, rowBytes: 112 * 4, bounds: bounds, format: .RGBA8,
+                         colorSpace: CGColorSpaceCreateDeviceRGB())
     }
     private let bufferLock = NSLock()
 
@@ -1046,7 +1209,7 @@ final class FaceIDDataStore {
         if facePixels.count != 112 * 112 * 4 { facePixels = [UInt8](repeating: 0, count: 112 * 112 * 4) }
         ciContext.render(faceImg, toBitmap: &facePixels, rowBytes: 112 * 4, bounds: CGRect(x: 0, y: 0, width: 112, height: 112), format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB())
 
-        if checkSharpness && !FaceAligner.isBufferSharp(&facePixels, size: 112, blurThreshold: 3.5) { return nil }
+        if checkSharpness && !FaceAligner.isBufferSharp(&facePixels, size: 112, blurThreshold: FaceSharpness.unlock) { return nil }
 
         FaceAligner.normalizeFaceExposure(pixels: &facePixels, size: 112)
         FaceAligner.applyCLAHE(pixels: &facePixels, size: 112)
@@ -1060,27 +1223,27 @@ final class FaceIDDataStore {
         return result
     }
 
-    func generateEnrollmentEmbedding(for observation: VNFaceObservation, from pixelBuffer: CVPixelBuffer, tag: String? = nil, checkSharpness: Bool = true) -> [Float]? {
-        guard let faceImg = FaceAligner.alignFace(pixelBuffer: pixelBuffer, observation: observation, size: 112) else { return nil }
+    func generateEnrollmentEmbedding(for observation: VNFaceObservation, from pixelBuffer: CVPixelBuffer, blurThreshold: Float) -> FaceSample {
+        guard let faceImg = FaceAligner.alignFace(pixelBuffer: pixelBuffer, observation: observation, size: 112) else { return .unavailable }
 
         bufferLock.lock()
         defer { bufferLock.unlock() }
 
         if faceArray == nil { faceArray = try? MLMultiArray(shape: [1, 3, 112, 112], dataType: .float32) }
         if faceArrayFlipped == nil { faceArrayFlipped = try? MLMultiArray(shape: [1, 3, 112, 112], dataType: .float32) }
-        guard let fArr = faceArray, let fArrFlipped = faceArrayFlipped else { return nil }
+        guard let fArr = faceArray, let fArrFlipped = faceArrayFlipped else { return .unavailable }
 
         if facePixels.count != 112 * 112 * 4 { facePixels = [UInt8](repeating: 0, count: 112 * 112 * 4) }
         ciContext.render(faceImg, toBitmap: &facePixels, rowBytes: 112 * 4, bounds: CGRect(x: 0, y: 0, width: 112, height: 112), format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB())
 
-        if checkSharpness && !FaceAligner.isBufferSharp(&facePixels, size: 112, blurThreshold: 5.5) { return nil }
+        if !FaceAligner.isBufferSharp(&facePixels, size: 112, blurThreshold: blurThreshold) { return .blurry }
 
         FaceAligner.normalizeFaceExposure(pixels: &facePixels, size: 112)
         FaceAligner.applyCLAHE(pixels: &facePixels, size: 112)
         FaceAligner.fillInputArray(array: fArr, from: &facePixels, size: 112, flipped: false, order: .rgb)
         FaceAligner.fillInputArray(array: fArrFlipped, from: &facePixels, size: 112, flipped: true, order: .rgb)
 
-        return FaceIDModelManager.shared.predictEmbeddingTTA(original: fArr, flipped: fArrFlipped)
+        return FaceIDModelManager.shared.predictEmbeddingTTA(original: fArr, flipped: fArrFlipped).map(FaceSample.embedding) ?? .unavailable
     }
 
     static func averageEmbeddings(_ embeddings: [FaceAuthEmbedding]) -> FaceAuthEmbedding {
@@ -1133,8 +1296,6 @@ final class FaceIDDataStore {
         updateCentroids()
     }
 }
-
-// MARK: - Fast Image Pre-Processor
 
 struct FaceAligner {
     private static let canonical112: [CGPoint] = [
@@ -1383,8 +1544,6 @@ struct FaceAligner {
     }
 }
 
-// MARK: - CoreML Dynamic RAM Manager (Evicts on Idle, Fast-Loads on Demand)
-
 final class FaceIDModelManager {
     static let shared = FaceIDModelManager()
     private let lock = NSLock()
@@ -1420,13 +1579,61 @@ final class FaceIDModelManager {
 
     private var keepsModelsResident: Bool {
         let settings = SettingsModel.shared.settings
-        return settings.faceIDKeepModelsInMemory && settings.faceIDUnlockEnabled && settings.hasRegisteredFaceID
+        let usesFaceID = settings.faceIDUnlockEnabled
+            || (settings.faceIDSystemPromptsEnabled && settings.passwordPromptAuthMethod.usesFaceID)
+            || settings.faceIDSudoEnabled
+        return settings.faceIDKeepModelsInMemory && usesFaceID && settings.hasRegisteredFaceID
     }
 
     func prewarm() {
         modelLoadingQueue.async { [weak self] in
             self?.loadModelsIfNeeded()
         }
+    }
+
+    private var warmedAt: ContinuousClock.Instant?
+
+    func prepareForSession() {
+        modelLoadingQueue.async { [weak self] in
+            self?.loadModelsIfNeeded()
+            self?.warmPipeline()
+        }
+    }
+
+    private func warmPipeline() {
+        if let warmedAt, warmedAt.duration(to: .now) < .seconds(5) { return }
+        lock.lock()
+        let embedding = embeddingModel, embeddingInput = embeddingInputName
+        let liveness = livenessModel, livenessInput = livenessInputName
+        lock.unlock()
+        guard let embedding, !embeddingInput.isEmpty else { return }
+
+        let started = Date()
+        var frame: CVPixelBuffer?
+        let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:] as CFDictionary] as CFDictionary
+        CVPixelBufferCreate(kCFAllocatorDefault, 1280, 720, kCVPixelFormatType_32BGRA, attributes, &frame)
+        guard let frame else { return }
+
+        let landmarks = VNDetectFaceLandmarksRequest()
+        landmarks.revision = VNDetectFaceLandmarksRequestRevision3
+        try? VNImageRequestHandler(cvPixelBuffer: frame, orientation: .up).perform([landmarks])
+        landmarks.inputFaceObservations = [VNFaceObservation(boundingBox: CGRect(x: 0.3, y: 0.2, width: 0.3, height: 0.5))]
+        try? VNImageRequestHandler(cvPixelBuffer: frame, orientation: .up).perform([landmarks])
+        FaceIDDataStore.shared.warmRenderer(with: frame)
+
+        if let blank = try? MLMultiArray(shape: [1, 3, 112, 112], dataType: .float32) {
+            memset(blank.dataPointer, 0, blank.count * MemoryLayout<Float32>.stride)
+            let input = try? MLDictionaryFeatureProvider(dictionary: [embeddingInput: MLFeatureValue(multiArray: blank)])
+            if let input { _ = try? embedding.prediction(from: input) }
+        }
+        if let liveness {
+            var face: CVPixelBuffer?
+            CVPixelBufferCreate(kCFAllocatorDefault, 224, 224, kCVPixelFormatType_32BGRA, attributes, &face)
+            let input = face.flatMap { try? MLDictionaryFeatureProvider(dictionary: [livenessInput: MLFeatureValue(pixelBuffer: $0)]) }
+            if let input { _ = try? liveness.prediction(from: input) }
+        }
+        warmedAt = .now
+        FaceIDTiming.mark("pipeline warmed in", since: started)
     }
 
     @MainActor
@@ -1576,13 +1783,13 @@ final class FaceIDModelManager {
             let retryAfter: Date
             switch (error as? MLModelError)?.code {
             case .modelDecryptionKeyFetch:
-                reason = "Go online once so Apple can unlock spoof protection. Face ID itself runs only on this Mac."
+                reason = String(localized: "Go online once so Apple can unlock spoof protection. Face ID itself runs only on this Mac.")
                 retryAfter = Date().addingTimeInterval(5)
             case .modelDecryption:
-                reason = "Face ID spoof protection couldn't start. Restart your Mac to restore it; use your password for now."
+                reason = String(localized: "Face ID spoof protection couldn't start. Restart your Mac to restore it; use your password for now.")
                 retryAfter = .distantFuture
             default:
-                reason = "Face ID spoof protection is unavailable. Use your password."
+                reason = String(localized: "Face ID spoof protection is unavailable. Use your password.")
                 retryAfter = Date().addingTimeInterval(5)
             }
             lock.lock(); livenessUnavailableReason = reason; livenessRetryAfter = retryAfter; lock.unlock()

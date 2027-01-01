@@ -1,10 +1,3 @@
-//
-//  EnergyReader.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08.
-//
-
 import Foundation
 import AppKit
 import Darwin
@@ -73,8 +66,6 @@ final class EnergyReader {
             self.previousUptime = nil
         }
     }
-
-    // MARK: - Sampling
 
     private func sample() {
         guard !sampling else { return }
@@ -161,8 +152,6 @@ final class EnergyReader {
         }
         return samples
     }
-
-    // MARK: - Attribution
 
     private typealias ResponsibilityFunction = @convention(c) (pid_t) -> pid_t
 

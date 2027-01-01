@@ -1,10 +1,3 @@
-//
-//  NotchAppearanceDisplaySection.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import SwiftUI
 
@@ -31,8 +24,6 @@ struct NotchAppearanceDisplaySection: View {
             }
         }
     }
-
-    // MARK: Picker
 
     private var displayPicker: some View {
         let current = settings.settings.value
@@ -93,8 +84,6 @@ struct NotchAppearanceDisplaySection: View {
         DisplaySettingsKey.removeValue(from: &settings.settings.perDisplayNotchWidgetAppearance, for: key, connectedKeys: connected)
         DisplaySettingsKey.removeValue(from: &settings.settings.perDisplayNotchLiveActivityAppearance, for: key, connectedKeys: connected)
     }
-
-    // MARK: Bindings
 
     private var widgetBinding: Binding<NotchAppearanceSettings> {
         guard let key = selectedDisplay else { return $settings.settings.notchWidgetAppearance }

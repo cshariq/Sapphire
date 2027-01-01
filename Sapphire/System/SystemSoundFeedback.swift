@@ -1,10 +1,3 @@
-//
-//  SystemSoundFeedback.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-17.
-//
-
 import Foundation
 
 enum SystemSoundFeedback {

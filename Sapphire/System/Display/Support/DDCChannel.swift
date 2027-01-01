@@ -1,10 +1,3 @@
-//
-//  DDCChannel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import CoreGraphics
 import Foundation
 import os.log

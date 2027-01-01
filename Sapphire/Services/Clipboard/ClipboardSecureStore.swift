@@ -1,9 +1,3 @@
-//
-//  ClipboardSecureStore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-
 import CryptoKit
 import Foundation
 import OSLog
@@ -21,8 +15,6 @@ nonisolated final class ClipboardSecureStore: @unchecked Sendable {
         indexURL = directory.appendingPathComponent("index.encrypted")
         self.legacyFileURL = legacyFileURL
     }
-
-    // MARK: Load
 
     func load() -> (items: [ClipboardItem], needsMigration: Bool) {
         if let ids = readIndex() {
@@ -81,8 +73,6 @@ nonisolated final class ClipboardSecureStore: @unchecked Sendable {
         return persistedIDs
     }
 
-    // MARK: Save
-
     func persist(_ snapshot: [ClipboardItem], rewriting: Set<String> = []) {
         lock.lock()
         defer { lock.unlock() }
@@ -132,8 +122,6 @@ nonisolated final class ClipboardSecureStore: @unchecked Sendable {
         }
     }
 
-    // MARK: Item encoding
-
     private static let binaryPlistMagic = Data("bplist".utf8)
 
     private static func encode(_ item: ClipboardItem) -> Data? {
@@ -168,8 +156,6 @@ nonisolated final class ClipboardSecureStore: @unchecked Sendable {
             }
         }
     }
-
-    // MARK: Files
 
     private func readIndex() -> [String]? {
         guard let data = try? Data(contentsOf: indexURL),

@@ -1,10 +1,3 @@
-//
-//  TimerDetailView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-26
-//
-
 import AppKit
 import SwiftUI
 
@@ -36,8 +29,6 @@ struct TimerDetailView: View {
         .animation(.default, value: timerManager.activeStopwatches.map(\.id))
         .animation(.default, value: timerManager.sapphireTimers.map(\.id))
     }
-
-    // MARK: - Duration picker
 
     private var durationPickerSection: some View {
         VStack(spacing: 12) {
@@ -83,8 +74,6 @@ struct TimerDetailView: View {
         let duration = TimeInterval(selectedMinutes * 60)
         _ = timerManager.startSapphireTimer(duration: duration)
     }
-
-    // MARK: - Sapphire-Owned Timers
 
     @ViewBuilder
     private var sapphireTimersSection: some View {
@@ -173,8 +162,6 @@ struct TimerDetailView: View {
         }
         .buttonStyle(.plain)
     }
-
-    // MARK: - System Timers & Stopwatches (detected from the Clock app)
 
     @ViewBuilder
     private var systemTimersSection: some View {

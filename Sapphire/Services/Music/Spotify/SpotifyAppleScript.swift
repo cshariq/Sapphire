@@ -1,10 +1,3 @@
-//
-//  SpotifyAppleScript.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-22.
-//
-
 import Foundation
 import AppKit
 
@@ -57,7 +50,7 @@ class SpotifyAppleScriptManager {
         }
         let script = "tell application \"Spotify\" to play track \"\(uri)\""
         let success = await runAppleScriptInBackground(script)
-        return success ? .success : .failure(reason: "AppleScript command failed.")
+        return success ? .success : .failure(reason: String(localized: "AppleScript command failed."))
     }
 
     func launchAndPlay() async {
@@ -180,7 +173,7 @@ class SpotifyAppleScriptManager {
         if isAppRunning() {
             let script = "tell application \"Spotify\" to set sound volume to \(percent)"
             let success = await runAppleScriptInBackground(script)
-            return success ? .success : .failure(reason: "AppleScript failed")
+            return success ? .success : .failure(reason: String(localized: "AppleScript failed"))
         } else {
             return .requiresSpotifyAppOpen
         }

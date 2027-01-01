@@ -1,16 +1,8 @@
-//
-//  BatteryLogEntry.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-14.
-//
-
 import Foundation
 import IOKit.ps
 import AppKit
 import Combine
 
-// MARK: - Data Model
 struct BatteryLogEntry: Codable, Identifiable, Hashable {
     var id = UUID()
     let timestamp: Date
@@ -76,8 +68,6 @@ class BatteryDataLogger {
         Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now.addingTimeInterval(-31 * 86_400)
     }
 
-    // MARK: - Appending (O(1) per entry)
-
     func logCurrentState() {
         Task(priority: .background) {
             guard let entry = await createLogEntry() else { return }
@@ -138,8 +128,6 @@ class BatteryDataLogger {
         return data
     }
 
-    // MARK: - Migration from legacy JSON array file
-
     private nonisolated static func migrateLegacyJSONLogIfNeeded(logFile: URL, legacyFile: URL) {
         guard !FileManager.default.fileExists(atPath: logFile.path),
               FileManager.default.fileExists(atPath: legacyFile.path) else { return }
@@ -171,8 +159,6 @@ class BatteryDataLogger {
         decoder.dateDecodingStrategy = .iso8601
         return (try? decoder.decode([BatteryLogEntry].self, from: data)) ?? []
     }
-
-    // MARK: - Reading
 
     func readLogFile() async -> [BatteryLogEntry] {
         let cutoff = Self.retentionCutoff(now: Date())
@@ -225,8 +211,6 @@ class BatteryDataLogger {
         return result.entries
     }
 
-    /// Launch only trims the log; nobody needs the entries yet. The log is appended in time order, so
-    /// only the expired lines at its start are read instead of decoding a month of entries.
     private nonisolated static func pruneExpiredPrefixOnDisk(logFile: URL, cutoff: Date) {
         guard let data = try? Data(contentsOf: logFile, options: .mappedIfSafe),
               let kept = pruneExpiredPrefix(data, cutoff: cutoff) else { return }
@@ -241,8 +225,6 @@ class BatteryDataLogger {
         let timestamp: Date
     }
 
-    /// Drops expired lines up to the first line that is still inside the retention window. Lines that do
-    /// not decode are kept, as in `pruneLog`. Returns nil when there is nothing to remove.
     nonisolated static func pruneExpiredPrefix(_ data: Data, cutoff: Date) -> Data? {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -310,8 +292,6 @@ class BatteryDataLogger {
             try? decoder.decode(BatteryLogEntry.self, from: Data(line))
         }
     }
-
-    // MARK: - Entry creation
 
     private func createLogEntry() async -> BatteryLogEntry? {
         guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),

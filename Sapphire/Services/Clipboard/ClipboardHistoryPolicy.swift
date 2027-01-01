@@ -1,14 +1,5 @@
-//
-//  ClipboardHistoryPolicy.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import Combine
 import Foundation
-
-// MARK: - Retention
 
 nonisolated enum ClipboardHistoryBudget {
     static let defaultItemLimit = 200
@@ -56,8 +47,6 @@ nonisolated enum ClipboardTextLimit {
     }
 }
 
-// MARK: - Capture filtering
-
 nonisolated enum ClipboardCaptureFilter {
     static let concealedType = "org.nspasteboard.ConcealedType"
     static let transientType = "org.nspasteboard.TransientType"
@@ -99,8 +88,6 @@ nonisolated enum ClipboardIgnoredApps {
         "com.apple.Passwords",
     ]
 }
-
-// MARK: - Search
 
 nonisolated enum ClipboardSearch {
     static func normalizedQuery(_ query: String) -> String {
@@ -194,8 +181,6 @@ final class ClipboardSearchModel: ObservableObject {
         }
     }
 }
-
-// MARK: - Multi-item paste
 
 nonisolated enum ClipboardMultiPaste {
     enum Entry: Equatable {

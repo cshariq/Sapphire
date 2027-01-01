@@ -1,10 +1,3 @@
-//
-//  SettingsSidebar.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-10.
-//
-
 import SwiftUI
 
 struct SettingsSidebarGroup: Identifiable {
@@ -19,7 +12,7 @@ extension SettingsSection {
     static func sidebarGroups(includingOverview: Bool) -> [SettingsSidebarGroup] {
         [
             .init(id: "general", title: String(localized: "General"), sections: (includingOverview ? [.overview] : []) + [.general, .keyboardShortcuts, .bluetoothUnlock, .intelligence, .nearbyShare, .continuity]),
-            .init(id: "notch", title: String(localized: "Notch"), sections: [.appearance, .widgets, .liveActivities, .appActivities, .fileProgress, .lockScreen, .notifications, .hud]),
+            .init(id: "notch", title: String(localized: "Notch"), sections: [.appearance, .widgets, .liveActivities, .appActivities, .fileProgress, .lockScreen, .notifications, .hud, .gaming]),
             .init(id: "widgetsAndContent", title: String(localized: "Widgets & Content"), sections: [.music, .weather, .calendar, .sports, .finance, .battery, .audio, .bluetooth, .shortcuts, .fileShelf, .notes, .clipboard, .mirror, .caffeine]),
             .init(id: "systemAndUtilities", title: String(localized: "System & Utilities"), sections: [.systemEnhance, .snapZones, .fractalWindows, .dockLayouts, .mediaOptimizer, .mouse, .monitoring, .devActivity, .emoji, .archives, .apps, .storage]),
             .init(id: "focusAndSecurity", title: String(localized: "Focus & Security"), sections: [.eyeBreak, .focusSession, .appLock]),
@@ -34,7 +27,10 @@ extension SettingsSection {
         return sidebarGroups.compactMap { group in
             let matches = group.sections.filter { section in
                 let haystacks = [section.label, section.shortDescription] + section.searchTokens + section.localizedSearchKeywords
-                return haystacks.contains { $0.localizedCaseInsensitiveContains(query) }
+                return haystacks.contains {
+                    $0.localizedCaseInsensitiveContains(query)
+                        || $0.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+                }
             }
             return matches.isEmpty ? nil : SettingsSidebarGroup(id: group.id, title: group.title, sections: matches)
         }
@@ -68,7 +64,6 @@ struct SettingsSidebarView: View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer().frame(height: 45)
 
-            // MARK: 1. Search Settings (Top of Sidebar)
             ClearableSearchField(placeholder: "Search settings", text: $searchText)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -77,7 +72,6 @@ struct SettingsSidebarView: View {
             .padding(.horizontal, 12)
             .padding(.bottom, 12)
 
-            // MARK: 2. Apple ID Style Account Sidebar Card (Below Search Bar)
             SidebarAccountCardView(
                 subscriptionManager: subscriptionManager,
                 isSelected: showAccountPane
@@ -88,7 +82,6 @@ struct SettingsSidebarView: View {
                 }
             }
 
-            // MARK: 3. Settings Sections list
             List(selection: Binding(
                 get: { selectedSection },
                 set: { value in
@@ -157,7 +150,6 @@ struct SettingsSidebarView: View {
     }
 }
 
-// MARK: - Sidebar Profile Card
 struct SidebarAccountCardView: View {
     @ObservedObject var subscriptionManager: SubscriptionManager
     var isSelected: Bool

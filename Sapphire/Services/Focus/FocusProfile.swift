@@ -1,13 +1,5 @@
-//
-//  FocusProfile.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import Foundation
 import SwiftUI
-
-// MARK: - Social filters
 
 struct FocusSocialFilters: Codable, Equatable, Hashable {
     var blockInstagramReels: Bool = false
@@ -92,8 +84,6 @@ struct FocusSocialFilters: Codable, Equatable, Hashable {
     }
 }
 
-// MARK: - Triggers
-
 struct FocusProfileTriggers: Codable, Equatable, Hashable {
     var macOSFocusModeIDs: [String] = []
     var macOSFocusModeNames: [String] = []
@@ -101,11 +91,20 @@ struct FocusProfileTriggers: Codable, Equatable, Hashable {
     var syncPeerSystemFocus: Bool = false
 
     var hasAny: Bool {
-        !macOSFocusModeIDs.isEmpty || !macOSFocusModeNames.isEmpty || androidDND || syncPeerSystemFocus
+        !macOSFocusModeIDs.isEmpty || !macOSFocusModeNames.isEmpty
+    }
+
+    static func isDoNotDisturb(identifier: String, name: String) -> Bool {
+        identifier.lowercased().contains("donotdisturb")
+            || name.caseInsensitiveCompare("Do Not Disturb") == .orderedSame
+            || name.caseInsensitiveCompare(String(localized: "Do Not Disturb")) == .orderedSame
+    }
+
+    mutating func removeDoNotDisturb() {
+        macOSFocusModeIDs.removeAll { Self.isDoNotDisturb(identifier: $0, name: "") }
+        macOSFocusModeNames.removeAll { Self.isDoNotDisturb(identifier: "", name: $0) }
     }
 }
-
-// MARK: - Profile
 
 struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
     var id: UUID
@@ -116,6 +115,10 @@ struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
     var durationSeconds: Int
     var breakEnabled: Bool
     var breakSeconds: Int
+    var rounds: Int
+    var longBreakEnabled: Bool
+    var longBreakSeconds: Int
+    var longBreakEvery: Int
     var intensity: FocusIntensity
     var blockingMode: FocusBlockingMode
     var blockingEnabled: Bool
@@ -143,6 +146,10 @@ struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
             durationSeconds: 90 * 60,
             breakEnabled: true,
             breakSeconds: 10 * 60,
+            rounds: 4,
+            longBreakEnabled: false,
+            longBreakSeconds: 20 * 60,
+            longBreakEvery: 4,
             intensity: .standard,
             blockingMode: .blocklist,
             blockingEnabled: true,
@@ -178,6 +185,7 @@ struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
         windDown.durationSeconds = 30 * 60
         windDown.intensity = .gentle
         windDown.breakEnabled = false
+        windDown.rounds = 1
         windDown.social.blockInstagramReels = true
         windDown.social.blockTikTok = true
         windDown.social.instagramFollowingOnly = true
@@ -185,9 +193,23 @@ struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
         var meeting = makeDefault(name: String(localized: "Meetings"), symbol: "person.3.fill")
         meeting.durationSeconds = 60 * 60
         meeting.intensity = .minimal
+        meeting.rounds = 1
         meeting.blockingEnabled = false
 
         return [deep, study, windDown, meeting]
+    }
+
+    var plan: FocusSessionPlan {
+        FocusSessionPlan(
+            focusSeconds: max(60, durationSeconds),
+            breakSeconds: max(60, breakSeconds),
+            breaksEnabled: breakEnabled,
+            longBreakSeconds: max(60, longBreakSeconds),
+            longBreakEnabled: longBreakEnabled,
+            longBreakEvery: min(12, max(2, longBreakEvery)),
+            rounds: min(12, max(1, rounds)),
+            blockDuringBreaks: blockDuringBreaks
+        )
     }
 
     func effectiveWebsites() -> Set<String> {
@@ -200,6 +222,50 @@ struct FocusProfile: Identifiable, Codable, Equatable, Hashable {
 
     var accentColor: Color {
         Color(focusHex: accentHex) ?? Color.purple
+    }
+
+    static func color(hex: String) -> Color {
+        Color(focusHex: hex) ?? Color.purple
+    }
+}
+
+extension FocusProfile {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, symbolName, accentHex, durationSeconds, breakEnabled, breakSeconds
+        case rounds, longBreakEnabled, longBreakSeconds, longBreakEvery
+        case intensity, blockingMode, blockingEnabled, blockDuringBreaks
+        case blockedMacApps, allowedMacApps, blockedWebsites, blockedPhoneApps
+        case social, triggers, syncActivation, syncSettings, updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let base = FocusProfile.makeDefault()
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? base.name
+        symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? base.symbolName
+        accentHex = try c.decodeIfPresent(String.self, forKey: .accentHex) ?? base.accentHex
+        durationSeconds = try c.decodeIfPresent(Int.self, forKey: .durationSeconds) ?? base.durationSeconds
+        breakEnabled = try c.decodeIfPresent(Bool.self, forKey: .breakEnabled) ?? base.breakEnabled
+        breakSeconds = try c.decodeIfPresent(Int.self, forKey: .breakSeconds) ?? base.breakSeconds
+        rounds = try c.decodeIfPresent(Int.self, forKey: .rounds) ?? (breakEnabled ? base.rounds : 1)
+        longBreakEnabled = try c.decodeIfPresent(Bool.self, forKey: .longBreakEnabled) ?? base.longBreakEnabled
+        longBreakSeconds = try c.decodeIfPresent(Int.self, forKey: .longBreakSeconds) ?? base.longBreakSeconds
+        longBreakEvery = try c.decodeIfPresent(Int.self, forKey: .longBreakEvery) ?? base.longBreakEvery
+        intensity = (try? c.decodeIfPresent(FocusIntensity.self, forKey: .intensity)) ?? base.intensity
+        blockingMode = (try? c.decodeIfPresent(FocusBlockingMode.self, forKey: .blockingMode)) ?? base.blockingMode
+        blockingEnabled = try c.decodeIfPresent(Bool.self, forKey: .blockingEnabled) ?? base.blockingEnabled
+        blockDuringBreaks = try c.decodeIfPresent(Bool.self, forKey: .blockDuringBreaks) ?? base.blockDuringBreaks
+        blockedMacApps = try c.decodeIfPresent(Set<String>.self, forKey: .blockedMacApps) ?? []
+        allowedMacApps = try c.decodeIfPresent(Set<String>.self, forKey: .allowedMacApps) ?? []
+        blockedWebsites = try c.decodeIfPresent(Set<String>.self, forKey: .blockedWebsites) ?? []
+        blockedPhoneApps = try c.decodeIfPresent(Set<String>.self, forKey: .blockedPhoneApps) ?? []
+        social = (try? c.decodeIfPresent(FocusSocialFilters.self, forKey: .social)) ?? FocusSocialFilters()
+        triggers = (try? c.decodeIfPresent(FocusProfileTriggers.self, forKey: .triggers)) ?? FocusProfileTriggers()
+        triggers.removeDoNotDisturb()
+        syncActivation = try c.decodeIfPresent(Bool.self, forKey: .syncActivation) ?? base.syncActivation
+        syncSettings = try c.decodeIfPresent(Bool.self, forKey: .syncSettings) ?? base.syncSettings
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
     }
 }
 

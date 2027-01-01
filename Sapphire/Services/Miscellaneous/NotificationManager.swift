@@ -1,10 +1,3 @@
-//
-//  NotificationManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-07
-//
-
 import SwiftUI
 import Foundation
 import Combine
@@ -333,8 +326,6 @@ class NotificationManager: ObservableObject {
         DispatchQueue.main.async { self.advanceDisplay() }
     }
 
-    // MARK: - Display queue (main)
-
     private func present(_ notifications: [NotificationPayload]) {
         guard !notifications.isEmpty else { return }
         let currentExpired = latestShownAt.map { Date().timeIntervalSince($0) >= Self.displayDwell } ?? true
@@ -365,8 +356,6 @@ class NotificationManager: ObservableObject {
         advanceWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.displayDwell, execute: work)
     }
-
-    // MARK: - Database (workQueue)
 
     private static func darwinUserDirectory() -> String? {
         let length = confstr(_CS_DARWIN_USER_DIR, nil, 0)

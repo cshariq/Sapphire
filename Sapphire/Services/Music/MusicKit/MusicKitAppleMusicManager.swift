@@ -1,10 +1,3 @@
-//
-//  MusicKitAppleMusicManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-30
-//
-
 import Foundation
 import Combine
 import AppKit
@@ -30,7 +23,6 @@ enum AppleMusicPlaybackIdentity {
 final class MusicKitAppleMusicManager {
     static let shared = MusicKitAppleMusicManager()
 
-    // MARK: - Published state
     private(set) var account = AppleMusicAccountState()
     private(set) var isInAppPlaybackActive = false
     private(set) var inAppQueueRevision = 0
@@ -58,8 +50,6 @@ final class MusicKitAppleMusicManager {
 
     private var player: ApplicationMusicPlayer { .shared }
 
-    // MARK: - Authorization & subscription
-
     func requestAuthorization() async {
         let status = await MusicAuthorization.request()
         account.authorization = status
@@ -67,7 +57,7 @@ final class MusicKitAppleMusicManager {
             startSubscriptionUpdates()
         } else {
             account.lastError = status == .denied
-                ? "Apple Music access is off for Sapphire. Turn it on in System Settings → Privacy & Security → Media & Apple Music."
+                ? String(localized: "Apple Music access is off for Sapphire. Turn it on in System Settings → Privacy & Security → Media & Apple Music.")
                 : nil
         }
     }
@@ -119,16 +109,16 @@ final class MusicKitAppleMusicManager {
     var diagnosticsSummary: String {
         var lines: [String] = []
         switch account.authorization {
-        case .authorized: lines.append("Access: granted")
-        case .notDetermined: lines.append("Access: not requested yet")
-        case .denied: lines.append("Access: denied — enable Sapphire under Privacy & Security → Media & Apple Music")
-        case .restricted: lines.append("Access: restricted on this Mac")
-        @unknown default: lines.append("Access: \(account.authorization.rawValue)")
+        case .authorized: lines.append(String(localized: "Access: granted"))
+        case .notDetermined: lines.append(String(localized: "Access: not requested yet"))
+        case .denied: lines.append(String(localized: "Access: denied — enable Sapphire under Privacy & Security → Media & Apple Music"))
+        case .restricted: lines.append(String(localized: "Access: restricted on this Mac"))
+        @unknown default: lines.append(String(localized: "Access: \(account.authorization.rawValue)"))
         }
         if account.isAuthorized {
             lines.append(account.canPlayCatalogContent
-                ? "Subscription: active\(account.countryCode.map { " (\($0.uppercased()))" } ?? "")"
-                : "Subscription: none — catalog playback unavailable")
+                ? String(localized: "Subscription: active") + (account.countryCode.map { " (\($0.uppercased()))" } ?? "")
+                : String(localized: "Subscription: none — catalog playback unavailable"))
             lines.append("iCloud Music Library: \(account.hasCloudLibraryEnabled ? "on" : "off")")
         }
         if let error = account.lastError { lines.append(error) }
@@ -140,13 +130,13 @@ final class MusicKitAppleMusicManager {
         if let tokenError = error as? MusicTokenRequestError {
             switch tokenError {
             case .developerTokenRequestFailed:
-                account.lastError = "MusicKit couldn't get a developer token. Enable the MusicKit App Service for com.cshariq.sapphire in the Apple Developer portal and re-sign."
+                account.lastError = String(localized: "MusicKit couldn't get a developer token. Enable the MusicKit App Service for com.cshariq.sapphire in the Apple Developer portal and re-sign.")
             case .userNotSignedIn:
-                account.lastError = "Sign in to Apple Music in the Music app."
+                account.lastError = String(localized: "Sign in to Apple Music in the Music app.")
             case .privacyAcknowledgementRequired:
-                account.lastError = "Open the Music app once and accept Apple Music's privacy notice."
+                account.lastError = String(localized: "Open the Music app once and accept Apple Music's privacy notice.")
             case .permissionDenied:
-                account.lastError = "Apple Music access is off for Sapphire."
+                account.lastError = String(localized: "Apple Music access is off for Sapphire.")
             default:
                 account.lastError = tokenError.localizedDescription
             }
@@ -158,8 +148,6 @@ final class MusicKitAppleMusicManager {
     private func clearError() {
         if account.lastError != nil { account.lastError = nil }
     }
-
-    // MARK: - Catalog search
 
     func search(_ term: String, limit: Int = 15) async -> AppleMusicSearchResults {
         let term = term.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -219,8 +207,6 @@ final class MusicKitAppleMusicManager {
         }
     }
 
-    // MARK: - Charts & genres
-
     func charts(genreID: String? = nil, limit: Int = 25) async -> AppleMusicChartSet {
         guard await ensureAuthorized() else { return AppleMusicChartSet() }
         var genre: Genre?
@@ -261,8 +247,6 @@ final class MusicKitAppleMusicManager {
             return []
         }
     }
-
-    // MARK: - Catalog resources
 
     private func catalogSongs(_ ids: [String], properties: [PartialMusicAsyncProperty<Song>] = []) async -> [Song] {
         let ids = ids.filter { !$0.isEmpty }
@@ -335,8 +319,6 @@ final class MusicKitAppleMusicManager {
     private func catalogStation(_ id: String) async -> Station? {
         try? await MusicCatalogResourceRequest<Station>(matching: \.id, equalTo: MusicItemID(id)).response().items.first
     }
-
-    // MARK: - Artist / album / playlist pages
 
     func artistDetail(id: String) async -> AppleMusicArtistDetail? {
         guard await ensureAuthorized() else { return nil }
@@ -447,8 +429,6 @@ final class MusicKitAppleMusicManager {
         let match = artists.first { AppleMusicMapper.matchKey($0.name) == key } ?? artists.first!
         return try? await match.with([.topSongs, .similarArtists])
     }
-
-    // MARK: - Library
 
     private func libraryPlaylist(id: String) async -> Playlist? {
         if let cached = libraryPlaylistCache[id] { return cached }
@@ -598,8 +578,6 @@ final class MusicKitAppleMusicManager {
         return ranked.prefix(limit).map { AppleMusicMapper.album($0.element) }
     }
 
-    // MARK: - Personalization
-
     func recommendations(limit: Int = 10) async -> [AppleMusicRecommendationShelf] {
         guard await ensureAuthorized() else { return [] }
         do {
@@ -612,7 +590,7 @@ final class MusicKitAppleMusicManager {
                 guard !items.isEmpty else { return nil }
                 return AppleMusicRecommendationShelf(
                     id: recommendation.id.rawValue,
-                    title: recommendation.title ?? "For You",
+                    title: recommendation.title ?? String(localized: "For You"),
                     reason: recommendation.reason,
                     items: items
                 )
@@ -671,8 +649,6 @@ final class MusicKitAppleMusicManager {
         }
         return summary
     }
-
-    // MARK: - Now playing enrichment
 
     func nowPlayingDetails(title: String, artist: String, album: String?, includeRelated: Bool) async -> AppleMusicNowPlayingDetails {
         guard await ensureAuthorized() else { return AppleMusicNowPlayingDetails() }
@@ -754,8 +730,6 @@ final class MusicKitAppleMusicManager {
         guard let best, score(best) >= 5 else { return nil }
         return best
     }
-
-    // MARK: - In-app playback (ApplicationMusicPlayer)
 
     private func start(_ queue: ApplicationMusicPlayer.Queue) async -> Bool {
         guard await ensureAuthorized() else { return false }

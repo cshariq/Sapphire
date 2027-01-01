@@ -1,9 +1,3 @@
-//
-//  FocusBlocker.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -58,8 +52,6 @@ final class FocusBlocker {
             self.announceRestrictedApp(appName: resolvedAppName, bundleID: bundleID)
         }
     }
-
-    // MARK: - Public API
 
     func setBlocking(enabled: Bool, apps: [String]? = nil, websites: [String]? = nil, intensity: FocusIntensity? = nil, strictCooldown: TimeInterval? = nil, mode: FocusBlockingMode? = nil, allowedApps: [String]? = nil) {
         let intensityChanged = (intensity != nil && intensity != self.intensity)
@@ -159,8 +151,6 @@ final class FocusBlocker {
         return true
     }
 
-    // MARK: - Internals
-
     private func closeRunningBlockedApps() {
         guard intensity.forceClosesBlockedApps else { return }
         for app in NSWorkspace.shared.runningApplications {
@@ -174,8 +164,6 @@ final class FocusBlocker {
             AppShieldManager.forceClose(app, guard: self.isBlocking)
         }
     }
-
-    // MARK: - Force-close announcements
 
     private func announceRestrictedApp(appName: String, bundleID: String) {
         NotificationCenter.default.post(

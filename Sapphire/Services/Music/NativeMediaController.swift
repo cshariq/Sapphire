@@ -1,16 +1,9 @@
-//
-//  NativeMediaController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import Foundation
 import Darwin
 import AppKit
 import Combine
 import ImageIO
 
-// MARK: - Precise Absolute Timing Anchor
 struct PlaybackTimingAnchor: Equatable {
     let elapsedAtSample: TimeInterval
     let sampleEpochTime: TimeInterval
@@ -211,8 +204,6 @@ final class NativeMediaController: NSObject {
         }
     }
 
-    // MARK: - Lifecycle
-
     func startListening() {
         guard !isListening else { return }
         isListening = true
@@ -243,7 +234,6 @@ final class NativeMediaController: NSObject {
         stream?.process.terminate()
     }
 
-    // MARK: - Native Media Remote Transport Commands
     func play() { commands.submit(.send(0)) }
     func pause() { commands.submit(.send(1)) }
     func togglePlayPause() { commands.submit(.send(2)) }
@@ -261,8 +251,6 @@ final class NativeMediaController: NSObject {
     func setTime(seconds: Double) {
         commands.submit(.seek(micros: Self.micros(fromSeconds: max(0, seconds)) ?? 0))
     }
-
-    // MARK: - Stream process
 
     private func launchStream() {
         guard isListening, suspendReasons.isEmpty, stream == nil else { return }
@@ -373,8 +361,6 @@ final class NativeMediaController: NSObject {
         }
     }
 
-    // MARK: - Sleep
-
     private func installPowerObservers() {
         guard powerObservers.isEmpty else { return }
         let center = NSWorkspace.shared.notificationCenter
@@ -405,8 +391,6 @@ final class NativeMediaController: NSObject {
         restartPolicy.reset()
         launchStream()
     }
-
-    // MARK: - Payload handling
 
     private func clearActiveSystemMedia(notify: Bool = true) {
         print("[NativeMediaController] Clearing active system media source.")

@@ -1,9 +1,3 @@
-//
-//  LyricsTimingRefiner.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-
 import Accelerate
 import AVFoundation
 import Foundation
@@ -121,8 +115,6 @@ enum LyricsTimingRefiner {
             return (cursor, cursor + length)
         }
     }
-
-    // MARK: - Word timing from line timing
 
     static let estimatedSyllableDuration: TimeInterval = 0.3
     static let estimatedLineLead: TimeInterval = 0.3

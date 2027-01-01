@@ -1,9 +1,3 @@
-//
-//  BatteryWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-01
-
 import SwiftUI
 
 struct BatteryWidgetView: View {
@@ -11,8 +5,6 @@ struct BatteryWidgetView: View {
     @Environment(\.navigationStack) private var navigationStack
     @StateObject private var stats = BatteryStatsViewModel()
     @State private var statsPollingRequester = "BatteryWidget-\(UUID().uuidString)"
-
-    // MARK: - System Power hero (mirrors the hero card in BatteryDetailView)
 
     private var power: SystemPowerReading {
         SystemPowerReading(

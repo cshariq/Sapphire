@@ -1,9 +1,3 @@
-//
-//  GlobalEventTap.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import ApplicationServices
 import CoreGraphics
 import Foundation
@@ -77,8 +71,6 @@ final class GlobalEventTap: @unchecked Sendable {
     private static let quarantineStrikeResetNanoseconds: UInt64 = 60_000_000_000
     private static let maskShrinkDelayNanoseconds: UInt64 = 3_000_000_000
 
-    // MARK: - Handler registry
-
     typealias Body = (CGEventType, CGEvent) -> EventTapDecision
     typealias Reset = () -> Void
 
@@ -109,8 +101,6 @@ final class GlobalEventTap: @unchecked Sendable {
     private var registrations: [Registration] = []
     private var nextID: UInt64 = 1
 
-    // MARK: - Tap state (all mutations under `lock`)
-
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var installedMask: CGEventMask = 0
@@ -135,8 +125,6 @@ final class GlobalEventTap: @unchecked Sendable {
     )
 
     private init() {}
-
-    // MARK: - Lifecycle
 
     @MainActor
     func installTrustAwareness() {
@@ -214,8 +202,6 @@ final class GlobalEventTap: @unchecked Sendable {
         reconcile()
         log.info("Accessibility granted — shared event tap reinstalled.")
     }
-
-    // MARK: - Tap construction
 
     private struct InstalledTap {
         let tap: CFMachPort
@@ -350,8 +336,6 @@ final class GlobalEventTap: @unchecked Sendable {
         CGEvent.tapEnable(tap: installed.tap, enable: false)
         CFMachPortInvalidate(installed.tap)
     }
-
-    // MARK: - Event dispatch (runs on the EventTapRunLoop thread)
 
     fileprivate func dispatch(
         type: CGEventType,

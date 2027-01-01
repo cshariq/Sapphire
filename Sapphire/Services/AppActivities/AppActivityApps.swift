@@ -1,10 +1,3 @@
-//
-//  AppActivityApps.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-//
-
 import AppKit
 
 enum AppActivityControl: String, CaseIterable, Identifiable {

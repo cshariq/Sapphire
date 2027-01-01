@@ -1,10 +1,3 @@
-//
-//  SharingManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-02.
-//
-
 import AppKit
 
 class SharingManager: NSObject, NSSharingServiceDelegate {
@@ -25,8 +18,6 @@ class SharingManager: NSObject, NSSharingServiceDelegate {
 
         service.perform(withItems: items)
     }
-
-    // MARK: - NSSharingServiceDelegate
 
     func sharingService(_ sharingService: NSSharingService, didShareItems items: [Any]) {
         print("Successfully shared items.")

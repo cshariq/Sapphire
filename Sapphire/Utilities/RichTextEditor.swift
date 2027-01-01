@@ -1,9 +1,3 @@
-//
-//  RichTextEditor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import SwiftUI
 import AppKit
 
@@ -112,7 +106,6 @@ struct RichTextEditor: NSViewRepresentable {
     }
 }
 
-/// Pasted text takes the note's font and colour; rich text from elsewhere (black web text, other sizes) is unreadable in the notch.
 private final class MatchStylePasteTextView: NSTextView {
     override func paste(_ sender: Any?) {
         pasteAsPlainText(sender)
@@ -123,7 +116,6 @@ struct RichTextToolbar: View {
     @ObservedObject var textViewBox: RichTextViewBox
     @Binding var attributedText: NSAttributedString
 
-    // Inline swatches instead of the system colour panel, which opens outside the notch and closes it.
     private static let textColors: [(name: LocalizedStringKey, color: NSColor)] = [
         ("Default", .labelColor),
         ("Red", .systemRed),

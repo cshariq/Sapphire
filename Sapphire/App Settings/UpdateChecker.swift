@@ -1,10 +1,3 @@
-//
-//  UpdateChecker.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-10.
-//
-
 import SwiftUI
 import AppKit
 import CryptoKit
@@ -1068,11 +1061,90 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
     }
 
     private func isInstallPathUserWritable() -> Bool {
-        let appURL = URL(fileURLWithPath: Bundle.main.bundlePath)
-        let parentPath = appURL.deletingLastPathComponent().path
-        // The .pkg leaves a root-owned bundle in admin-writable /Applications; only the helper can replace it.
-        return FileManager.default.isWritableFile(atPath: parentPath)
-            && FileManager.default.isWritableFile(atPath: appURL.path)
+        Self.isBundleUserReplaceable(URL(fileURLWithPath: Bundle.main.bundlePath))
+    }
+
+    nonisolated static func isBundleUserReplaceable(_ appURL: URL) -> Bool {
+        let fileManager = FileManager.default
+        guard fileManager.isWritableFile(atPath: appURL.deletingLastPathComponent().path),
+              fileManager.isWritableFile(atPath: appURL.path) else { return false }
+        var unreadable = false
+        guard let enumerator = fileManager.enumerator(
+            at: appURL,
+            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+            options: [],
+            errorHandler: { _, _ in
+                unreadable = true
+                return false
+            }
+        ) else { return false }
+        for case let url as URL in enumerator {
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            if values?.isDirectory == true, values?.isSymbolicLink != true,
+               !fileManager.isWritableFile(atPath: url.path) {
+                return false
+            }
+        }
+        return !unreadable
+    }
+
+    nonisolated static func repairOwnershipWithAdminPrompt(appURL: URL) async -> Bool {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                func quote(_ value: String) -> String {
+                    "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
+                }
+                let path = quote(appURL.path)
+                let shell = "/usr/sbin/chown -R \(getuid()):\(getgid()) \(path) && /bin/chmod -R u+rwX \(path)"
+                func appleScriptString(_ value: String) -> String {
+                    value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+                }
+                let prompt = String(localized: "Sapphire needs your password to finish installing the update.")
+                let source = "do shell script \"\(appleScriptString(shell))\" with prompt \"\(appleScriptString(prompt))\" with administrator privileges"
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+                process.arguments = ["-e", source]
+                process.standardOutput = FileHandle.nullDevice
+                let errorPipe = Pipe()
+                process.standardError = errorPipe
+                do {
+                    try process.run()
+                    process.waitUntilExit()
+                } catch {
+                    continuation.resume(returning: false)
+                    return
+                }
+                let errorText = String(data: errorPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                if process.terminationStatus != 0 {
+                    NSLog("[UpdateChecker] ownership repair did not run (%d): %@", process.terminationStatus, errorText)
+                }
+                continuation.resume(returning: process.terminationStatus == 0)
+            }
+        }
+    }
+
+    nonisolated static func installedShortVersion(at appURL: URL) -> String? {
+        let infoURL = appURL.appendingPathComponent("Contents/Info.plist")
+        guard let info = NSDictionary(contentsOf: infoURL) else { return nil }
+        return info["CFBundleShortVersionString"] as? String
+    }
+
+    nonisolated static func removeLeftoverStagedUpdates(nextTo appURL: URL) {
+        let parent = appURL.deletingLastPathComponent()
+        let fileManager = FileManager.default
+        guard let names = try? fileManager.contentsOfDirectory(atPath: parent.path) else { return }
+        for name in names where name.hasPrefix(".Sapphire-update-") && name.hasSuffix(".app") {
+            let leftover = parent.appendingPathComponent(name)
+            try? fileManager.removeItem(at: leftover)
+            guard fileManager.fileExists(atPath: leftover.path) else { continue }
+            let unregister = Process()
+            unregister.executableURL = URL(fileURLWithPath: "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
+            unregister.arguments = ["-u", leftover.path]
+            unregister.standardOutput = FileHandle.nullDevice
+            unregister.standardError = FileHandle.nullDevice
+            try? unregister.run()
+            unregister.waitUntilExit()
+        }
     }
 
     nonisolated private static func validateUpdatePublisher(
@@ -1155,8 +1227,6 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
     func installAndRelaunch() {
         installAndRelaunch(strategy: .standard)
     }
-
-    // MARK: - Secure update installation
 
     nonisolated private static func installViaPrivilegedHelper(
         newAppPath: String,
@@ -1274,7 +1344,11 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
                     )
                 }
                 let currentAppPath = Bundle.main.bundlePath
-                let userWritable = await MainActor.run { self.isInstallPathUserWritable() }
+                var userWritable = await MainActor.run { self.isInstallPathUserWritable() }
+                if !userWritable, strategy == .standard,
+                   await Self.repairOwnershipWithAdminPrompt(appURL: currentAppURL) {
+                    userWritable = Self.isBundleUserReplaceable(currentAppURL)
+                }
                 var stagedAppURL: URL?
                 defer {
                     if let stagedAppURL {
@@ -1282,6 +1356,7 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
                     }
                 }
 
+                var installedWithoutHelper = false
                 if userWritable {
                     let stagedURL = try Self.stageForCurrentUserInstallation(
                         candidate: newAppURL,
@@ -1289,12 +1364,23 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
                         expectedVersion: candidateVersion
                     )
                     stagedAppURL = stagedURL
-                    try Self.atomicallyReplaceAppBundle(
-                        installedURL: currentAppURL,
-                        stagedURL: stagedURL
-                    )
-                    stagedAppURL = nil
-                } else {
+                    do {
+                        try Self.atomicallyReplaceAppBundle(
+                            installedURL: currentAppURL,
+                            stagedURL: stagedURL
+                        )
+                        stagedAppURL = nil
+                        installedWithoutHelper = true
+                    } catch {
+                        if let installed = Self.installedShortVersion(at: currentAppURL),
+                           SapphireVersionOrdering.compare(installed, candidateVersion) == .orderedSame {
+                            installedWithoutHelper = true
+                        } else if strategy == .withoutPassword {
+                            throw error
+                        }
+                    }
+                }
+                if !installedWithoutHelper {
                     switch strategy {
                     case .withoutPassword:
                         throw NSError(
@@ -1318,6 +1404,11 @@ class UpdateChecker: NSObject, ObservableObject, @preconcurrency URLSessionDownl
                     }
                 }
 
+                if let stagedAppURL {
+                    try? fileManager.removeItem(at: stagedAppURL)
+                }
+                stagedAppURL = nil
+                Self.removeLeftoverStagedUpdates(nextTo: currentAppURL)
                 try Self.scheduleRelaunch(of: currentAppPath)
                 await MainActor.run {
                     NSApp.terminate(nil)

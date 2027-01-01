@@ -1,9 +1,3 @@
-//
-//  SpotifyLogin.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import SwiftUI
 import WebKit
 import AppKit
@@ -110,8 +104,6 @@ private struct SpotifyLoginWebViewRepresentable: NSViewRepresentable {
             webView.load(request)
         }
 
-        // MARK: - WKNavigationDelegate
-
         override func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             guard let url = webView.url else { return }
             if popupWindows[webView] != nil {
@@ -132,8 +124,6 @@ private struct SpotifyLoginWebViewRepresentable: NSViewRepresentable {
                 checkForFreshSessionCookies(in: webView)
             }
         }
-
-        // MARK: - Cookie harvest
 
         private func observeCookies(in webView: WKWebView) {
             observedCookieStore?.remove(self)

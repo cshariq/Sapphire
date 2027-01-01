@@ -1,14 +1,6 @@
-//
-//  LockScreenView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-11.
-//
-
 import SwiftUI
 import AppKit
 
-// MARK: - Lock Screen Navigation
 enum LockScreenMusicView: Hashable {
     case player
     case queueAndPlaylists
@@ -54,7 +46,6 @@ private struct LockScreenBackButton: View {
     }
 }
 
-// MARK: - Environment Keys
 private struct LockScreenWidgetHeightKey: EnvironmentKey {
     static let defaultValue: CGFloat? = nil
 }
@@ -77,7 +68,6 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - Main View Container
 struct LockScreenMainWidgetContainerView: View {
     @ObservedSettings var settings: SettingsObserver
     @StateObject private var navigationManager = LockScreenNavigationManager()
@@ -195,7 +185,6 @@ private struct LockScreenConditionalMusicView<Content: View>: View {
     }
 }
 
-// MARK: - Reusable Background
 struct LockScreenPaddedBackground<Content: View>: View {
     @Environment(\.lockScreenWidgetHeight) private var _lockScreenWidgetHeight: CGFloat?
     let content: Content
@@ -218,7 +207,6 @@ struct LockScreenPaddedBackground<Content: View>: View {
     }
 }
 
-// MARK: - Specific Widget Views
 struct LockScreenWeatherView: View {
     @Environment(\.lockScreenWidgetHeight) private var _lockScreenWidgetHeight: CGFloat?
 

@@ -1,10 +1,3 @@
-//
-//  WallpaperMedia.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15.
-//
-
 import AppKit
 import AVFoundation
 import CryptoKit

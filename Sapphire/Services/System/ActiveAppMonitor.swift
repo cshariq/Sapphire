@@ -1,10 +1,3 @@
-//
-//  ActiveAppMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-09.
-//
-
 import AppKit
 import Combine
 import ApplicationServices
@@ -24,9 +17,7 @@ final class WindowDragState: ObservableObject {
     @Published private(set) var isSnapZoneDismissedForCurrentDrag = false
     @Published private(set) var isSnapZoneBypassModifierPressed = false
     @Published private(set) var cursorDisplayID: CGDirectDisplayID?
-    /// A window is being dragged while only "Activate on Drag" is on: the notch shows a hint to drag it up there.
     @Published private(set) var isNotchHintActive = false
-    /// The first few hint drags also show the "drag up to snap" live activity; later ones only light the notch's edge.
     @Published private(set) var showsNotchHintActivity = false
     static let notchHintActivityLimit = 3
     private static let notchHintActivityCountKey = "snapDragHintActivityShownCount"
@@ -54,7 +45,6 @@ final class WindowDragState: ObservableObject {
             UserDefaults.standard.set(shownCount + 1, forKey: Self.notchHintActivityCountKey)
         }
         isNotchHintActive = true
-        // Backstop for a missed mouse-up; runs only while the hint is up.
         let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard NSEvent.pressedMouseButtons & 1 == 0 else { return }
@@ -211,8 +201,6 @@ class ActiveAppMonitor: ObservableObject {
     private func updateActiveAppState(reason: String) {
         refreshFullScreenState(reason: reason)
 
-        // The cache reuses the activation notification's instance; a fresh
-        // `NSWorkspace.frontmostApplication` costs two LaunchServices round trips per switch.
         guard let frontmostApp = InputAppIdentityCache.shared.frontmostApplication, let bundleID = frontmostApp.bundleIdentifier else {
             if activeAppBundleID != nil { activeAppBundleID = nil }
             teardownAXObserver()
@@ -234,8 +222,6 @@ class ActiveAppMonitor: ObservableObject {
         guard let screen else { return false }
         return fullScreenDisplayIDs.contains(screen.displayID)
     }
-
-    // MARK: - Full Screen Detection
 
     private func refreshFullScreenState(reason: String) {
         fullScreenGeneration += 1
@@ -264,7 +250,6 @@ class ActiveAppMonitor: ObservableObject {
             hasLoggedUntrustedAccessibility = false
         }
 
-        // Runs on every app switch; log only when the result changes.
         guard fullScreenDisplayIDs != evaluation.displayIDs else { return }
         let previous = Self.describe(fullScreenDisplayIDs)
         let current = Self.describe(evaluation.displayIDs)
@@ -303,8 +288,6 @@ class ActiveAppMonitor: ObservableObject {
         return isBrowser
     }
 
-    // MARK: - Window Drag Detection
-
     private func refreshWindowDragObservation() {
         let workspace = NSWorkspace.shared
         let frontmost = workspace.frontmostApplication.flatMap { application in
@@ -339,7 +322,6 @@ class ActiveAppMonitor: ObservableObject {
         self.axObserver = observer
     }
 
-    /// Window moves are watched for the window-drag trigger and, with only "Activate on Drag" on, for the notch hint.
     nonisolated static func observesWindowDrags(_ settings: Settings) -> Bool {
         settings.snapOnWindowDragEnabled || settings.snapDragEnabled
     }
@@ -380,7 +362,6 @@ class ActiveAppMonitor: ObservableObject {
                 MainActor.assumeIsolated {
                     self.dragActivationTimer = nil
                     let location = NSEvent.mouseLocation
-                    // A plain click can post AXWindowMoved too (e.g. closing a Chrome tab), so the cursor must have moved.
                     guard NSEvent.pressedMouseButtons & 1 != 0,
                           hypot(location.x - origin.x, location.y - origin.y) >= 3 else { return }
                     let settings = self.settingsModel.current
@@ -414,8 +395,6 @@ class ActiveAppMonitor: ObservableObject {
         }
     }
 }
-
-// MARK: - AXFullScreen per display
 
 enum FullScreenDetector {
     struct DisplayResult {

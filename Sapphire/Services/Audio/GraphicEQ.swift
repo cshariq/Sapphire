@@ -1,14 +1,5 @@
-//
-//  GraphicEQ.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import Foundation
 import os
-
-// MARK: - Biquad
 
 struct EQBiquad: Equatable {
     var b0, b1, b2, a1, a2: Double
@@ -29,8 +20,6 @@ struct EQBiquad: Equatable {
     }
 }
 
-// MARK: - Design
-
 enum GraphicEQDesigner {
     static let sectionCount = AudioEQ.bandCount + 1
 
@@ -38,9 +27,6 @@ enum GraphicEQDesigner {
     static let prototypeGainDB = 12.0
     static let maxBandGainDB = 30.0
 
-    /// Cuts and boosts sit in separate banks so adaptive headroom can shrink just the boosts.
-    /// `preamp` is the static pre-cut of the fixed modes; `headroomFloor` < 1 switches the adaptive
-    /// follower on and bounds how far it may turn the level down.
     struct Design: Equatable {
         var cutSections: [EQBiquad]
         var boostSections: [EQBiquad]
@@ -61,8 +47,6 @@ enum GraphicEQDesigner {
         var peakBoostDB: Double
     }
 
-    /// `trimDB` is a pre-cut shared across a device (Raise Output Volume): the design cuts by whichever
-    /// is larger, its own peak boost or the trim, so every app on the device sits at the same level.
     static func design(gains: [Double], bass: Double, sampleRate: Double, headroom: EQHeadroomMode = .fixed, trimDB: Double = 0) -> Design {
         let plan = plan(gains: gains, bass: bass, sampleRate: sampleRate)
         var cuts = Array(repeating: EQBiquad.identity, count: sectionCount), boosts = cuts
@@ -109,8 +93,6 @@ enum GraphicEQDesigner {
         let w = 2 * .pi * frequency / sampleRate
         return biquads.reduce(0) { $0 + ($1.isIdentity ? 0 : $1.responseDB(at: w)) }
     }
-
-    // MARK: Bands
 
     private static func isUsable(band: Int, sampleRate: Double) -> Bool {
         AudioEQ.frequencies[band] < 0.46 * sampleRate
@@ -191,8 +173,6 @@ enum GraphicEQDesigner {
         )
     }
 
-    // MARK: Interaction solve
-
     private static func solveBandGains(targets: [Double], bands: [Int], points pointBands: [Int], sampleRate: Double) -> [Double] {
         var points: [Double] = []
         var pointTargets: [Double] = []
@@ -255,8 +235,6 @@ enum GraphicEQDesigner {
         return x
     }
 
-    // MARK: Headroom
-
     private static func peakResponseDB(_ biquads: [EQBiquad], sampleRate: Double) -> Double {
         let active = biquads.filter { !$0.isIdentity }
         guard !active.isEmpty else { return 0 }
@@ -274,24 +252,18 @@ enum GraphicEQDesigner {
     }
 }
 
-// MARK: - Realtime processor
-
 final class GraphicEQProcessor {
-    // Slots [0, bankSize) hold cuts, [bankSize, capacity) boosts; a band that changes sign glides
-    // out of one slot and into the other.
     static let bankSize = GraphicEQDesigner.sectionCount
     static let capacity = 2 * bankSize
     static let rampStepFrames = 32
     static let rampSteps = 48
     static let blockFrames = 512
 
-    // Headroom follower: just under the output limiter's 0.97 so it rarely has to act.
     static let headroomCeiling = 0.944
     static let headroomChunkFrames = 32
     static let headroomHoldSeconds = 1.0
     static let headroomReleaseDBPerSecond = 2.0
     static let headroomRecoverDBPerSecond = 40.0
-    // Boosts shrink toward the cut-only signal before the level is touched, but keep at least this share.
     static let minimumBoostDepth = 0.25
     static let boostDepthReleasePerSecond = 0.25
     static let boostDepthRecoverPerSecond = 20.0
@@ -371,10 +343,8 @@ final class GraphicEQProcessor {
 
     var activeSectionCount: Int { activeCount }
 
-    /// Level the headroom follower is applying right now (1 = none).
     var currentHeadroomGain: Double { headroomGain }
 
-    /// Share of the boosts currently applied (1 = full curve).
     var currentBoostDepth: Double { boostDepth }
 
     @_optimize(speed)
@@ -396,8 +366,6 @@ final class GraphicEQProcessor {
             offset += n
         }
     }
-
-    // MARK: Rendering
 
     @_optimize(speed)
     private func render(_ samples: UnsafeMutablePointer<Float>, frames: Int, gain start: Double, gainEnd: Double) {
@@ -493,10 +461,6 @@ final class GraphicEQProcessor {
         z1[i2] = r1; z2[i2] = r2; z1[i3] = u1; z2[i3] = u2
     }
 
-    /// Keeps boosted peaks under full scale without turning the track down: the boosts shrink first
-    /// (mixing back toward the cut-only signal in `dry`), and only once they're at their minimum depth does
-    /// the level drop. Both act per chunk with a ramped attack, a one-second hold and a slow release so they
-    /// sit still instead of pumping with the beat, and neither pushes below what the cut-only signal peaks at.
     @_optimize(speed)
     private func followHeadroom(frames: Int) {
         let block = self.block, dry = self.dry, ceiling = Self.headroomCeiling
@@ -572,8 +536,6 @@ final class GraphicEQProcessor {
             start = end
         }
     }
-
-    // MARK: Parameter changes
 
     private static func transparent(poles c: EQBiquad) -> EQBiquad {
         EQBiquad(b0: 1, b1: c.a1, b2: c.a2, a1: c.a1, a2: c.a2)

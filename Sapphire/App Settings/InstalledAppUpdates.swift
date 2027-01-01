@@ -1,17 +1,8 @@
-//
-//  InstalledAppUpdates.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-04
-//
-
 import AppKit
 import Foundation
 import Darwin
 import Network
 @preconcurrency import UserNotifications
-
-// MARK: - Update source
 
 enum InstalledAppUpdateSource: Equatable {
     case none
@@ -358,8 +349,6 @@ enum InstalledAppUpdateSourceDetector {
     }
 }
 
-// MARK: - Sparkle appcast parsing
-
 struct AppcastItem: Equatable {
     let version: String
     let shortVersion: String?
@@ -596,8 +585,6 @@ private final class AppcastParserDelegate: NSObject, XMLParserDelegate {
     }
 }
 
-// MARK: - Google Keystone (Omaha) update check
-
 private struct KeystoneResponse {
     var appStatus: String?
     var updatecheckStatus: String?
@@ -696,8 +683,6 @@ private final class KeystoneResponseDelegate: NSObject, XMLParserDelegate {
         currentText += string
     }
 }
-
-// MARK: - Bounded update metadata transport
 
 private enum InstalledAppHTTPError: LocalizedError {
     case insecureResponse
@@ -937,8 +922,6 @@ private enum InstalledAppHTTPClient {
     }
 }
 
-// MARK: - electron-updater feeds
-
 private struct ElectronGitHubRelease: Codable {
     struct Asset: Codable {
         let name: String
@@ -1090,8 +1073,6 @@ private enum ElectronUpdater {
     }
 }
 
-// MARK: - Mac App Store lookup
-
 private struct AppStoreLookupResponse: Codable {
     struct Result: Codable {
         let bundleId: String?
@@ -1174,8 +1155,6 @@ private enum AppStoreClient {
         return .upToDate(latestVersion: latest)
     }
 }
-
-// MARK: - Homebrew casks
 
 private struct BrewCaskInfo: Codable {
     let token: String?
@@ -1997,8 +1976,6 @@ private enum HomebrewClient {
     }
 }
 
-// MARK: - Mozilla updates
-
 private enum MozillaUpdater {
     static func check(product: MozillaProduct, currentVersion: String) async -> InstalledAppUpdateEntry.Status {
         guard let url = URL(string: "https://product-details.mozilla.org/1.0/\(product.rawValue)_versions.json") else {
@@ -2032,8 +2009,6 @@ private enum MozillaUpdater {
         }
     }
 }
-
-// MARK: - App-declared JSON manifests
 
 struct ParsedJSONUpdateManifest: Equatable {
     let version: String
@@ -2116,8 +2091,6 @@ private enum JSONManifestUpdater {
     }
 }
 
-// MARK: - Visual Studio Code update service
-
 private struct VSCodeUpdateResponse: Decodable {
     let name: String?
     let productVersion: String?
@@ -2170,8 +2143,6 @@ private enum VSCodeUpdater {
         }
     }
 }
-
-// MARK: - Android Studio stable channel
 
 struct AndroidStudioRelease: Equatable {
     let buildNumber: String
@@ -2277,8 +2248,6 @@ private enum AndroidStudioUpdater {
     }
 }
 
-// MARK: - JetBrains product catalog
-
 private struct JetBrainsRelease: Decodable {
     let version: String
     let build: String?
@@ -2338,8 +2307,6 @@ private enum JetBrainsUpdater {
         }
     }
 }
-
-// MARK: - Microsoft Edge catalog
 
 struct MicrosoftEdgeCatalogProduct: Decodable {
     struct Release: Decodable {
@@ -2404,8 +2371,6 @@ private enum MicrosoftEdgeUpdater {
     }
 }
 
-// MARK: - Blender releases
-
 enum BlenderUpdateParser {
     static func latestVersion(in html: String) -> String? {
         let pattern = #"blender-(\d+\.\d+\.\d+)-(?:macos|darwin)"#
@@ -2450,8 +2415,6 @@ private enum BlenderUpdater {
     }
 }
 
-// MARK: - Installed bundle versions
-
 struct InstalledAppBundleVersions: Equatable, Sendable {
     let currentVersion: String
     let currentBuildVersion: String
@@ -2483,8 +2446,6 @@ enum InstalledAppBundleVersionReader {
         return value
     }
 }
-
-// MARK: - Per-app check state
 
 struct InstalledAppUpdateEntry: Identifiable, Sendable {
     enum Status: Equatable, Sendable {
@@ -2525,8 +2486,6 @@ struct InstalledAppUpdateEntry: Identifiable, Sendable {
     let source: InstalledAppUpdateSource
     var status: Status
 }
-
-// MARK: - Checker
 
 @MainActor
 final class InstalledAppUpdatesChecker: ObservableObject {
@@ -2601,8 +2560,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
     private var caskInventoryTask: Task<[String: HomebrewCaskRecord], Never>?
     private let caskInventoryLifetime: TimeInterval = 10 * 60
 
-    // MARK: Homebrew cask ownership
-
     func homebrewCask(forAppAt url: URL) async -> HomebrewCaskRecord? {
         let isFresh = caskInventoryLoadedAt.map { Date().timeIntervalSince($0) < caskInventoryLifetime } ?? false
         let ownership = isFresh ? caskOwnership : await refreshCaskInventory()
@@ -2626,8 +2583,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         let installedVersions: InstalledAppBundleVersions?
         var homebrewRequiresAdministrator: Bool? = nil
     }
-
-    // MARK: Settings integration
 
     private var notificationsEnabled = true
 
@@ -2675,8 +2630,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         }
     }
 
-    // MARK: Summary counts
-
     var updatesAvailableCount: Int { entries.filter { $0.status.isUpdateAvailable && !ignoredBundleIDs.contains($0.id) }.count }
     var upToDateCount: Int { entries.filter { $0.status.isUpToDate && !ignoredBundleIDs.contains($0.id) }.count }
     var checkingCount: Int { entries.filter { $0.status == .checking }.count }
@@ -2686,8 +2639,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         guard let lastCheckedAt else { return String(localized: "Never") }
         return lastCheckedAt.formatted(date: .abbreviated, time: .shortened)
     }
-
-    // MARK: Action routing
 
     func buttonLabel(for entry: InstalledAppUpdateEntry) -> String {
         guard case .updateAvailable = entry.status else { return String(localized: "Update") }
@@ -2726,8 +2677,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
               url.absoluteString.hasPrefix(httpsPrefix) else { return url }
         return URL(string: "macappstore://" + url.absoluteString.dropFirst(httpsPrefix.count)) ?? url
     }
-
-    // MARK: Checking
 
     func checkNow() {
         guard !isChecking else { return }
@@ -3243,8 +3192,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         return .upToDate(latestVersion: currentVersion)
     }
 
-    // MARK: Scanning
-
     nonisolated static func scanInstalledApps(
         caskOwnership: [String: HomebrewCaskRecord] = [:]
     ) -> [InstalledAppUpdateEntry] {
@@ -3305,8 +3252,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         return result.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    // MARK: Ignore list
-
     func isIgnored(_ entry: InstalledAppUpdateEntry) -> Bool {
         ignoredBundleIDs.contains(entry.id)
     }
@@ -3331,8 +3276,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
             checkAgain(entryID: entryID)
         }
     }
-
-    // MARK: Skipped versions
 
     func skippedVersion(for entryID: String) -> String? {
         skippedVersions[entryID]
@@ -3370,8 +3313,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
               let raw = rawStatuses[entryID] else { return }
         entries[index].status = raw
     }
-
-    // MARK: Selection
 
     nonisolated static func supportsBatchUpdate(_ source: InstalledAppUpdateSource) -> Bool {
         switch source {
@@ -3414,8 +3355,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
     var selectedUpdatableCount: Int {
         entries.filter { selectedEntryIDs.contains($0.id) && isSelectable($0) }.count
     }
-
-    // MARK: Update actions
 
     func updateAction(for entryID: String) {
         guard let entry = entries.first(where: { $0.id == entryID }),
@@ -3602,8 +3541,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         }
     }
 
-    // MARK: Background checks
-
     func setBackgroundChecksEnabled(_ enabled: Bool) {
         guard enabled != backgroundChecksEnabled else { return }
         backgroundChecksEnabled = enabled
@@ -3710,8 +3647,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
         }
     }
 
-    // MARK: Settings integration
-
     func applySettings(installedAppUpdatesEnabled: Bool, notificationsEnabled: Bool) {
         self.notificationsEnabled = notificationsEnabled
         setBackgroundChecksEnabled(installedAppUpdatesEnabled)
@@ -3720,8 +3655,6 @@ final class InstalledAppUpdatesChecker: ObservableObject {
     func requestNotificationAuthorization() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
-
-    // MARK: Per-app actions
 
     func checkAgain(entryID: String) {
         guard let index = entries.firstIndex(where: { $0.id == entryID }),

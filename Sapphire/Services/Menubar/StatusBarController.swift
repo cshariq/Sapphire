@@ -1,10 +1,3 @@
-//
-//  StatusBarController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-08
-//
-
 import AppKit
 import Combine
 import os
@@ -42,17 +35,14 @@ final class StatusBarController {
         controller?.shutdown()
     }
 
-    // MARK: - Status Bar Items
     private let expandCollapseItem: NSStatusItem
     private let separatorItem: NSStatusItem
     private var alwaysHiddenItem: NSStatusItem?
 
-    // MARK: - Sub-Managers
     private var appearanceManager: MenuBarAppearanceManager?
     private var screenCornerManager: ScreenCornerManager?
     private var profileEngine: MenuBarProfileEngine?
 
-    // MARK: - State
     private var isCollapsed: Bool {
         didSet {
             UserDefaults.standard.set(isCollapsed, forKey: "SapphireIsCollapsed")
@@ -93,7 +83,6 @@ final class StatusBarController {
     private var secondaryClickToken: GlobalEventTap.Token?
     private var sectionsObserver: NSObjectProtocol?
 
-    // MARK: - Constants
     private enum Lengths { static let standard: CGFloat = 24; static let separator: CGFloat = 8; static let collapsed: CGFloat = 10_000 }
     private enum AutosaveKeys { static let expandCollapse = "SapphireExpandCollapseItem"; static let separator = "SapphireSeparatorItem"; static let alwaysHidden = "SapphireAlwaysHiddenItem" }
 
@@ -184,8 +173,6 @@ final class StatusBarController {
         MenuBarSearchPanelController.shared.close()
     }
 
-    // MARK: - Setup
-
     private func setupItems() {
         if let button = expandCollapseItem.button {
             button.setAccessibilityIdentifier(AutosaveKeys.expandCollapse)
@@ -246,8 +233,6 @@ final class StatusBarController {
         }
         if refreshItems { updateItems() }
     }
-
-    // MARK: - Core Logic
 
     @objc private func statusBarButtonAction(sender: NSStatusBarButton) {
         guard let event = NSApp.currentEvent else { return }
@@ -339,8 +324,6 @@ final class StatusBarController {
         stopAutoRehide()
     }
 
-    // MARK: - Public Toggles (hotkeys, search, menus)
-
     @objc func toggleHiddenSection() {
         if isZenModeActive { setZenMode(false) }
         isCollapsed ? expand() : collapse()
@@ -419,10 +402,8 @@ final class StatusBarController {
         }
     }
 
-    // MARK: - UI Updates
-
     private var dividerImage: NSImage? {
-        NSImage(systemSymbolName: "circle.fill", accessibilityDescription: "Separator")?
+        NSImage(systemSymbolName: "circle.fill", accessibilityDescription: String(localized: "Separator"))?
             .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 5, weight: .light))
     }
 
@@ -510,8 +491,6 @@ final class StatusBarController {
             return self.isAlwaysHiddenExpanded ? nil : self.alwaysHiddenItem
         }
     )
-
-    // MARK: - MenuBarAgent Hosting (macOS 27)
 
     private nonisolated static let menuBarAgentBundleID = MenuBarAgentHost.bundleIdentifier
 
@@ -733,15 +712,13 @@ final class StatusBarController {
     private func updateExpandCollapseIcon() {
         guard let button = expandCollapseItem.button else { return }
         if isZenModeActive {
-            button.image = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: "Zen Mode")
+            button.image = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: String(localized: "Zen Mode"))
             return
         }
         let style = statusSettings.controlItemIconStyle
         let symbolName = style.symbolName(isHidden: isCollapsed && !isEditing)
-        button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Toggle Hidden Items")
+        button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: String(localized: "Toggle Hidden Items"))
     }
-
-    // MARK: - Control Item Recovery
 
     private func scheduleControlItemPlacementCheck() {
         guard !controlItemPlacementCheckPending else { return }
@@ -859,8 +836,6 @@ final class StatusBarController {
         }
     }
 
-    // MARK: - Application Menu Hiding
-
     private func hideApplicationMenusIfCrowded() {
         guard SettingsModel.shared.current.hideAppMenusWhenShowingItems,
               appWithHiddenMenus == nil,
@@ -909,8 +884,6 @@ final class StatusBarController {
               right.minX > left.maxX else { return nil }
         return CGRect(x: screen.frame.minX + left.maxX, y: 0, width: right.minX - left.maxX, height: screen.safeAreaInsets.top)
     }
-
-    // MARK: - Auto-Rehide Logic
 
     private func configureAutoRehide() {
         stopAutoRehide()
@@ -1033,37 +1006,35 @@ final class StatusBarController {
         return mouse.y >= screen.frame.maxY - metrics.menuBarHeight - NotchDisplayMetrics.menuBarSeparator
     }
 
-    // MARK: - Context Menus
-
     private func createChevronContextMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(withTitle: "Edit Menu Bar Items", action: #selector(enterEditMode), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Search Menu Bar Items…", action: #selector(openItemSearch), keyEquivalent: "").target = self
-        let zenItem = NSMenuItem(title: "Zen Mode", action: #selector(toggleZenMode), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Edit Menu Bar Items"), action: #selector(enterEditMode), keyEquivalent: "").target = self
+        menu.addItem(withTitle: String(localized: "Search Menu Bar Items…"), action: #selector(openItemSearch), keyEquivalent: "").target = self
+        let zenItem = NSMenuItem(title: String(localized: "Zen Mode"), action: #selector(toggleZenMode), keyEquivalent: "")
         zenItem.target = self
         zenItem.state = isZenModeActive ? .on : .off
         menu.addItem(zenItem)
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Open Sapphire Setting", action: #selector(openPreferences), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Open Sapphire Setting"), action: #selector(openPreferences), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Sapphire", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Sapphire"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return menu
     }
 
     private func createAppContextMenu() -> NSMenu {
         let menu = NSMenu()
         if statusSettings.hideMenuBarIcon {
-            menu.addItem(withTitle: "Edit Menu Bar Items", action: #selector(enterEditMode), keyEquivalent: "").target = self
-            menu.addItem(withTitle: "Search Menu Bar Items…", action: #selector(openItemSearch), keyEquivalent: "").target = self
-            let zenItem = NSMenuItem(title: "Zen Mode", action: #selector(toggleZenMode), keyEquivalent: "")
+            menu.addItem(withTitle: String(localized: "Edit Menu Bar Items"), action: #selector(enterEditMode), keyEquivalent: "").target = self
+            menu.addItem(withTitle: String(localized: "Search Menu Bar Items…"), action: #selector(openItemSearch), keyEquivalent: "").target = self
+            let zenItem = NSMenuItem(title: String(localized: "Zen Mode"), action: #selector(toggleZenMode), keyEquivalent: "")
             zenItem.target = self
             zenItem.state = isZenModeActive ? .on : .off
             menu.addItem(zenItem)
             menu.addItem(.separator())
         }
-        menu.addItem(withTitle: "Preferences", action: #selector(openPreferences), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Preferences"), action: #selector(openPreferences), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Sapphire", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Sapphire"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return menu
     }
 

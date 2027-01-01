@@ -1,10 +1,3 @@
-//
-//  BatteryManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-19.
-//
-
 import Foundation
 import IOKit.ps
 import Combine
@@ -96,8 +89,8 @@ class PowerStateController: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var heatProtectionHysteresisTimer: Timer?
     private var isInHeatProtection = false
-    /// Whether this run has asserted control over charging, so turning management off hands it back once.
     private var isManaging = false
+    private var isReleasedForRemoval = false
 
     private lazy var isAppleSilicon: Bool = {
         var sysinfo = utsname()
@@ -147,7 +140,6 @@ class PowerStateController: ObservableObject {
     private func reconcileSleepMonitoring() {
         let current = settings.settings
         if current.logBatteryDuringSleep {
-            // With management off the helper only logs: no limit to re-assert, no charging cut.
             batteryManager.startSleepBatteryLogging(
                 intervalMinutes: max(15, current.sleepLoggingIntervalMinutes),
                 chargeLimit: current.batteryManagementEnabled ? current.batteryChargeLimit : 100,
@@ -159,8 +151,7 @@ class PowerStateController: ObservableObject {
     }
 
     private func applyChargePolicyForSleep() {
-        // Calibration owns charging; inhibiting here would stop "charge to 100%" and evaluateState won't undo it.
-        guard !calibrationManager.isActive else { return }
+        guard !isReleasedForRemoval, !calibrationManager.isActive else { return }
         let currentSettings = settings.settings
         guard currentSettings.batteryManagementEnabled else { return }
         guard let batteryState = batteryMonitor.currentState else {
@@ -189,7 +180,6 @@ class PowerStateController: ObservableObject {
                         batteryManager.setChargeLimit(currentSettings.batteryChargeLimit)
                     }
                 case .adapter:
-                    // The native limit is enforced by firmware during sleep; only cut AC if the user asked to.
                     let nativeLimitActive = NativeChargeLimit.sapphireOwnsLimit
                         && !currentSettings.manualChargePaused
                         && NativeChargeLimit.supportedRange.contains(currentSettings.batteryChargeLimit)
@@ -209,6 +199,7 @@ class PowerStateController: ObservableObject {
     }
 
     private func evaluateState() {
+        guard !isReleasedForRemoval else { return }
         Task {
             guard settings.settings.batteryManagementEnabled else {
                 await releaseBatteryManagement()
@@ -265,9 +256,6 @@ class PowerStateController: ObservableObject {
 
             let mode = await batteryManager.currentChargeControlMode()
 
-            // On gated firmware the adapter is the only SMC lever, so the limit itself is handed to
-            // macOS's native Charge Limit (it keeps the Mac on AC, applies its own hysteresis and
-            // enforces the limit during sleep). Sapphire's sailing hysteresis is ignored in this path.
             var useNativeLimit = ChargeLimitPolicy.usesNativeLimit(
                 mode: mode,
                 limit: currentSettings.batteryChargeLimit,
@@ -300,7 +288,6 @@ class PowerStateController: ObservableObject {
                 )
             }
 
-            // Stay in this block while paused for heat, or charging resumes before the 3° hysteresis is reached.
             if currentSettings.heatProtectionEnabled && shouldCharge && (batteryState.isCharging || isInHeatProtection) {
                 let temp = await batteryManager.getBatteryTemperature()
                 let threshold = currentSettings.heatProtectionThreshold
@@ -369,9 +356,11 @@ class PowerStateController: ObservableObject {
         }
     }
 
-    /// Hands charging back to macOS: stops any discharge, lifts Sapphire's limit or adapter cut, returns the
-    /// native Charge Limit and the MagSafe LED to the system, and ends calibration. Runs when management is
-    /// off; at launch it only acts if an earlier run left a hold in place.
+    func releaseForRemoval() async {
+        isReleasedForRemoval = true
+        await releaseBatteryManagement()
+    }
+
     private func releaseBatteryManagement() async {
         let leftoverHold = batteryManager.hasRecordedChargeHold
         guard isManaging || leftoverHold || NativeChargeLimit.sapphireOwnsLimit || calibrationManager.isActive else {
@@ -624,8 +613,6 @@ class BatteryManager {
         XPCClient.shared.start()
     }
 
-    // MARK: - Sleep Battery Monitoring
-
     private var activeSleepMonitoringConfig: (intervalMinutes: Int, chargeLimit: Int, stopChargingWhileAsleep: Bool)?
 
     private let commandStateLock = NSLock()
@@ -687,19 +674,14 @@ class BatteryManager {
         commandStateLock.unlock()
     }
 
-    // Persisted so a 100% limit can tell its own leftover hold from macOS's Charge Limit; never written counts as held.
     private static let chargeHoldKey = "sapphire.chargeHoldApplied"
 
-    /// ACLC value that returns the MagSafe LED to macOS's own control.
     static let systemMagSafeLED = 0
 
-    /// True only when an earlier hold was recorded and not yet released (unlike `chargeHoldApplied`,
-    /// which assumes a hold when nothing was recorded).
     var hasRecordedChargeHold: Bool {
         UserDefaults.standard.object(forKey: Self.chargeHoldKey) as? Bool == true
     }
 
-    /// Whether a charge limit or pause Sapphire sent may still be holding the battery.
     var chargeHoldApplied: Bool {
         UserDefaults.standard.object(forKey: Self.chargeHoldKey) as? Bool ?? true
     }
@@ -708,7 +690,6 @@ class BatteryManager {
         UserDefaults.standard.set(true, forKey: Self.chargeHoldKey)
     }
 
-    /// Called when a release succeeds; a hold sent after it keeps the flag set.
     private func noteChargeReleased() {
         commandStateLock.lock(); defer { commandStateLock.unlock() }
         guard lastChargingCommand != false, (lastChargeLimitCommand ?? 100) >= 100 else { return }
@@ -791,8 +772,6 @@ class BatteryManager {
             }
         }
     }
-
-    // MARK: - Public API to Helper
 
     func setChargeLimit(_ limit: Int) {
         guard claimChargeLimit(limit) else { return }
@@ -894,7 +873,6 @@ class BatteryManager {
             reply(error)
             return
         }
-        // The helper sets 100% and enables charging itself; forget the cached commands so restoring the limit isn't skipped as a duplicate.
         resetCommandState()
         helper.startCalibration { error in
             if error != nil {
@@ -905,8 +883,6 @@ class BatteryManager {
             reply(error)
         }
     }
-
-    // MARK: - Data Fetching from IOKit
 
     private func getIntValue(for key: CFString) -> Int? {
         guard self.batteryService != 0 else { return nil }
@@ -1022,7 +998,6 @@ class BatteryManager {
         let raw = await withHelperCallback(fallback: -1) { helper, reply in
             helper.getChargeControlMode(reply: reply)
         }
-        // No answer from the helper means nothing it can enforce, not the legacy keys.
         let mode = ChargeControlMode(rawValue: raw) ?? .unsupported
         cachedChargeControlMode = mode
         return mode

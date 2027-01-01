@@ -7,12 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7E2A00000000000000000002 /* GhosttyKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E2A00000000000000000001 /* GhosttyKit.framework */; };
+		7E2A00000000000000000003 /* GhosttyKit.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E2A00000000000000000001 /* GhosttyKit.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		3EA625D8CDF343379815DBE6 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 350EC0B0ACC04131989F6CB6 /* FirebaseAppCheck */; };
 		5AAE00000000000000000010 /* ShareBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000002 /* ShareBridge.swift */; };
 		5AAE00000000000000000011 /* ContinuityShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000003 /* ContinuityShareViewController.swift */; };
+		5AAE00000000000000000012 /* SapphireShare.appex in Embed Finder Extensions */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000001 /* SapphireShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5AAE00000000000000000014 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000013 /* Localizable.xcstrings */; };
 		5AAE00000000000000000016 /* ContinuityShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000015 /* ContinuityShareViewController.swift */; };
-		5AAE00000000000000000012 /* SapphireShare.appex in Embed Finder Extensions */ = {isa = PBXBuildFile; fileRef = 5AAE00000000000000000001 /* SapphireShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A0C100000000000000002001 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A0C100000000000000002002 /* Localizable.xcstrings */; };
 		A17D00000000000000000007 /* SapphireAndroidWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17D00000000000000000003 /* SapphireAndroidWidgets.swift */; };
 		A17D00000000000000000008 /* AndroidWidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17D00000000000000000006 /* AndroidWidgetSnapshotStore.swift */; };
@@ -156,6 +158,7 @@
 		F2DE000000000000000016BB /* HostConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2DE000000000000000005BB /* HostConnection.swift */; };
 		F2DE000000000000000017BB /* ContinuityFileProviderShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2DE000000000000000006BB /* ContinuityFileProviderShared.swift */; };
 		F2DE000000000000000018BB /* SapphireFileProvider.appex in Embed Finder Extensions */ = {isa = PBXBuildFile; fileRef = F2DE000000000000000001BB /* SapphireFileProvider.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F2DE000000000000000023BB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F2DE000000000000000022BB /* Localizable.xcstrings */; };
 		F2DE000000000000000020BB /* Public FileProviderExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2DE000000000000000021BB /* Public FileProviderExtension.swift */; };
 		F3A600000000000000000003 /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = F3A600000000000000000002 /* Yams */; };
 		F4C6BD0940E54C6EBC832604 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = FD831867A2F947938E17E286 /* FirebaseFirestore */; };
@@ -338,6 +341,7 @@
 			dstSubfolderSpec = 10;
 			files = (
 				DACBB01D2E20321D00740C9B /* libNearbyShare.dylib in Embed Frameworks */,
+				7E2A00000000000000000003 /* GhosttyKit.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -368,6 +372,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7E2A00000000000000000001 /* GhosttyKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GhosttyKit.framework; path = SapphireTerminal/GhosttyKit.framework; sourceTree = SOURCE_ROOT; };
 		5AAE00000000000000000001 /* SapphireShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SapphireShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5AAE00000000000000000002 /* ShareBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareBridge.swift; sourceTree = "<group>"; };
 		5AAE00000000000000000003 /* ContinuityShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinuityShareViewController.swift; sourceTree = "<group>"; };
@@ -539,6 +544,7 @@
 		F2DE000000000000000007BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F2DE000000000000000008BB /* SapphireFileProvider.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SapphireFileProvider.entitlements; sourceTree = "<group>"; };
 		F2DE000000000000000019BB /* PhoneDrive.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = PhoneDrive.icns; sourceTree = "<group>"; };
+		F2DE000000000000000022BB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F2DE000000000000000021BB /* Public FileProviderExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Public FileProviderExtension.swift"; path = PublicExtensionStubs/FileProvider/FileProviderExtension.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -728,6 +734,7 @@
 				DAB2D08F2E78CE34002A9778 /* DisplayServices.framework in Frameworks */,
 				DA8FB0462E7CBE9300C9BD1A /* FTServices.framework in Frameworks */,
 				DA7C49AD2E15D3800049937A /* libNearbyShare.dylib in Frameworks */,
+				7E2A00000000000000000002 /* GhosttyKit.framework in Frameworks */,
 				DABC6CDD2E17457A00A5CF83 /* IOKit.framework in Frameworks */,
 				DA8FB0532E7D898F00C9BD1A /* MobileTimerSupport.framework in Frameworks */,
 				DA5E1012304CBB63003D1D37 /* FirebaseCrashlytics in Frameworks */,
@@ -922,6 +929,7 @@
 		DA46CFCE2DCE7B9E00F00EC5 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				7E2A00000000000000000001 /* GhosttyKit.framework */,
 				DAB112562EAAEA32007AEA73 /* IOKit.framework */,
 				DAB112542EAAE7F3007AEA73 /* CoreServices.framework */,
 				DAB112522EAAE7EB007AEA73 /* CoreFoundation.framework */,
@@ -1159,6 +1167,7 @@
 				F2DE000000000000000005BB /* HostConnection.swift */,
 				F2DE000000000000000006BB /* ContinuityFileProviderShared.swift */,
 				F2DE000000000000000019BB /* PhoneDrive.icns */,
+				F2DE000000000000000022BB /* Localizable.xcstrings */,
 				F2DE000000000000000007BB /* Info.plist */,
 				F2DE000000000000000008BB /* SapphireFileProvider.entitlements */,
 			);
@@ -1304,6 +1313,9 @@
 				F1CE00000000000000003AA /* Embed Finder Extensions */,
 				A17D0000000000000000000D /* Embed Widget Extensions */,
 				DA452EBA2EAA5A010070E5C9 /* Resign Sapphire Helper */,
+				7E2A00000000000000000004 /* Build Terminal Launcher */,
+				5AFE00000000000000000001 /* Build sudo Face ID Module */,
+				5AFE00000000000000000002 /* Bundle Uninstaller */,
 				DAC019182E9EA03E00CA587F /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
@@ -1483,6 +1495,25 @@
 				ko,
 				"pt-BR",
 				ru,
+				tr,
+				nl,
+				pl,
+				uk,
+				sv,
+				da,
+				nb,
+				fi,
+				cs,
+				el,
+				hu,
+				ro,
+				ca,
+				hr,
+				sk,
+				id,
+				vi,
+				th,
+				hi,
 			);
 			mainGroup = DA46CF6D2DCBCA0000F00EC5;
 			minimizedProjectReferenceProxies = 1;
@@ -1655,6 +1686,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2DE000000000000000023BB /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1697,6 +1729,54 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\nif [ \"${SAPPHIRE_LOCAL_BUILD:-NO}\" = \"YES\" ]; then\n  echo \"Local public build: Crashlytics symbol upload disabled\"\n  touch \"${SCRIPT_OUTPUT_FILE_0}\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\ntouch \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
+		7E2A00000000000000000004 /* Build Terminal Launcher */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/SapphireTerminal/sapphire-terminal-shell.c",
+			);
+			name = "Build Terminal Launcher";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/sapphire-terminal-shell",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nSRC=\"${SRCROOT}/SapphireTerminal/sapphire-terminal-shell.c\"\nOUT=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/sapphire-terminal-shell\"\nmkdir -p \"$(dirname \"$OUT\")\"\nxcrun clang -arch arm64 -arch x86_64 -mmacosx-version-min=\"${MACOSX_DEPLOYMENT_TARGET}\" -O2 -Wall -Werror -o \"$OUT\" \"$SRC\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ]; then\n  codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --options runtime --timestamp=none \"$OUT\"\nelse\n  codesign --force --sign - \"$OUT\"\nfi\n";
+		};
+		5AFE00000000000000000001 /* Build sudo Face ID Module */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/SapphireSudoPAM/pam_sapphire_faceid.c",
+			);
+			name = "Build sudo Face ID Module";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/pam_sapphire_faceid.so",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nSRC=\"${SRCROOT}/SapphireSudoPAM/pam_sapphire_faceid.c\"\nOUT=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/pam_sapphire_faceid.so\"\nmkdir -p \"$(dirname \"$OUT\")\"\n# sudo loads this module as root; it only trusts a Sapphire signed by this team (see the .c file).\nxcrun clang -bundle -arch arm64 -arch x86_64 -mmacosx-version-min=\"${MACOSX_DEPLOYMENT_TARGET}\" -O2 -Wall -Werror \\\n  -o \"$OUT\" \"$SRC\" -lpam -lbsm -framework Security -framework CoreFoundation\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ]; then\n  codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --options runtime --timestamp=none \"$OUT\"\nelse\n  codesign --force --sign - \"$OUT\"\nfi\n";
+		};
+		5AFE00000000000000000002 /* Bundle Uninstaller */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/script/uninstall.sh",
+			);
+			name = "Bundle Uninstaller";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/uninstall.sh",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nmkdir -p \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\ncp \"${SRCROOT}/script/uninstall.sh\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/uninstall.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1881,13 +1961,13 @@
 			baseConfigurationReference = CAFE0000000000000000A0CC /* Extensions.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "$(SAPPHIRE_SHARE_ENTITLEMENTS)";
-				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_SHARE_EXCLUDED_SOURCES)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KVQFWJ7C7S;
 				ENABLE_HARDENED_RUNTIME = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_SHARE_EXCLUDED_SOURCES)";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "$(SAPPHIRE_SHARE_INFOPLIST_FILE)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1913,13 +1993,13 @@
 			baseConfigurationReference = CAFE0000000000000000A0CC /* Extensions.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "$(SAPPHIRE_SHARE_ENTITLEMENTS)";
-				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_SHARE_EXCLUDED_SOURCES)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KVQFWJ7C7S;
 				ENABLE_HARDENED_RUNTIME = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_SHARE_EXCLUDED_SOURCES)";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "$(SAPPHIRE_SHARE_INFOPLIST_FILE)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1942,6 +2022,10 @@
 		A0C100000000000000001009 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -1965,6 +2049,10 @@
 		A0C10000000000000000100A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -2243,6 +2331,10 @@
 		DA46CF882DCBCA0100F00EC5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -2266,6 +2358,10 @@
 		DA46CF892DCBCA0100F00EC5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -2442,7 +2538,10 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_APP_EXCLUDED_SOURCES)";
-				FRAMEWORK_SEARCH_PATHS = "$(PROJECT_DIR)/Sapphire/Services/Music";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Sapphire/Services/Music",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				GCC_OPTIMIZATION_LEVEL = s;
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/PrivateHeaders";
@@ -2479,7 +2578,7 @@
 					"$(PROJECT_DIR)/Sapphire/Services/Music",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.6;
+				MARKETING_VERSION = 3.8;
 				OTHER_CODE_SIGN_FLAGS = "";
 				OTHER_LDFLAGS = "";
 				OTHER_SWIFT_FLAGS = "";
@@ -2528,7 +2627,10 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = YES;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = YES;
 				EXCLUDED_SOURCE_FILE_NAMES = "$(SAPPHIRE_APP_EXCLUDED_SOURCES)";
-				FRAMEWORK_SEARCH_PATHS = "$(PROJECT_DIR)/Sapphire/Services/Music";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Sapphire/Services/Music",
+					"$(PROJECT_DIR)/SapphireTerminal",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/PrivateHeaders";
 				INFOPLIST_FILE = Sapphire/App/Info.plist;
@@ -2564,7 +2666,7 @@
 					"$(PROJECT_DIR)/Sapphire/Services/Music",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 3.6;
+				MARKETING_VERSION = 3.8;
 				OTHER_CODE_SIGN_FLAGS = "";
 				OTHER_LDFLAGS = "";
 				OTHER_SWIFT_FLAGS = "";

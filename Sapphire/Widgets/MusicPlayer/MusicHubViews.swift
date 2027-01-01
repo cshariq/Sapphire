@@ -1,16 +1,8 @@
-//
-//  MusicHubViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import SwiftUI
 import AppKit
 import Combine
 import AVKit
 import AVFoundation
-
-// MARK: - Consolidated from QueueAndPlaylistsView.swift
 
 struct CustomUnavailableView: View {
     let title: String, systemImage: String, description: String?
@@ -80,7 +72,6 @@ struct QueueAndPlaylistsView: View {
     @State private var showSpotifyNotOpenAlert = false
     @State private var delayedRefreshTask: Task<Void, Never>?
 
-    // MARK: - Animation State
     @Namespace private var namespace
 
     var isLockScreenMode: Bool = false
@@ -407,7 +398,6 @@ struct QueueAndPlaylistsView: View {
         .overlay(Capsule().stroke(Color.white.opacity(0.06), lineWidth: 1))
     }
 
-    // MARK: - Custom Transitions
     private func slideTransition(edge: Edge) -> AnyTransition {
         let oppositeEdge: Edge = (edge == .leading) ? .trailing : .leading
 
@@ -492,7 +482,7 @@ struct QueueAndPlaylistsView: View {
                             : "Nothing is playing. Open TIDAL or one of your playlists to start.")
                     .font(.subheadline).foregroundColor(.secondary).multilineTextAlignment(.center)
                 HStack(spacing: 8) {
-                    tidalPaneButton("Open TIDAL") { DefaultMusicPlayer.tidal.open() }
+                    tidalPaneButton(String(localized: "Open TIDAL")) { DefaultMusicPlayer.tidal.open() }
                     tidalPaneButton("Open Audio") { selection = MusicHubPane.audio.rawValue }
                 }
             }
@@ -500,7 +490,7 @@ struct QueueAndPlaylistsView: View {
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity)
 
-            materialExpressiveCard(title: "Your TIDAL Playlists", systemImage: "music.note.list", accent: MaterialChartPalette.primary) {
+            materialExpressiveCard(title: String(localized: "Your TIDAL Playlists"), systemImage: "music.note.list", accent: MaterialChartPalette.primary) {
                 tidalPlaylistsList
             }
             .frame(width: 360)
@@ -614,7 +604,7 @@ struct QueueAndPlaylistsView: View {
         let parts = [
             details.genreNames.first,
             details.releaseDate.map { String(Calendar.current.component(.year, from: $0)) },
-            details.composer.map { "Written by \($0)" }
+            details.composer.map { String(localized: "Written by \($0)") }
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -1684,8 +1674,6 @@ struct QueueAndPlaylistsView: View {
 
 }
 
-// MARK: - Subviews
-
 struct ActionButtonsView: View {
     var musicManager: MusicManager { .shared }
     @ObservedSettings var settings: SettingsObserver
@@ -2627,8 +2615,6 @@ fileprivate struct Marquee<Content: View>: View {
     }
 }
 
-// MARK: - Consolidated from DevicesView.swift
-
 fileprivate class Throttler {
     private let delay: TimeInterval
     private var workItem: DispatchWorkItem?
@@ -3064,8 +3050,6 @@ struct DevicesView: View {
         .mask(LinearGradient(gradient: Gradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1.0)]), startPoint: .top, endPoint: .bottom))
     }
 
-    // MARK: - Data Fetching
-
     private func fetchAllAudioData() async {
         await MainActor.run { isLoading = true }
         async let airplay: Void = musicManager.updateAirPlayDevices()
@@ -3148,8 +3132,6 @@ struct DevicesView: View {
         }
     }
 }
-
-// MARK: - Row Views
 
 fileprivate struct AppleMusicDeviceRow: View {
     let device: AirPlayDevice
@@ -3309,8 +3291,6 @@ fileprivate struct FreeUserNoticeView: View {
         }.padding().background(Color.yellow.opacity(0.1)).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
-
-// MARK: - Consolidated from PlaylistView.swift
 
 fileprivate let isoDateFormatter: DateFormatter = {
     let formatter = DateFormatter()
@@ -3595,8 +3575,6 @@ struct PlaylistView: View {
         .onAppear { loadSortState() }
     }
 
-    // MARK: - Hero
-
     private var playlistHero: some View {
         HStack(alignment: .center, spacing: 16) {
             CachedAsyncImage(url: playlist.images.first.flatMap { URL(string: $0.url) }) { image in
@@ -3703,8 +3681,6 @@ struct PlaylistView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Column headers (client-side sort)
-
     private var columnHeaders: some View {
         HStack(spacing: 0) {
             Text("#")
@@ -3751,8 +3727,6 @@ struct PlaylistView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Navigation
-
     private func openArtist(_ viewModel: TrackViewModel) {
         guard let uri = viewModel.firstArtistURI, !uri.isEmpty else { return }
         push(.musicArtistDetail(uri: uri, name: viewModel.firstArtistName))
@@ -3770,8 +3744,6 @@ struct PlaylistView: View {
             navigationStack.append(mode)
         }
     }
-
-    // MARK: - Load / sort persistence
 
     private func loadPlaylistContent() async {
         isLoading = true
@@ -3835,8 +3807,6 @@ struct PlaylistView: View {
         if case .requiresSpotifyAppOpen = result { showSpotifyNotOpenAlert = true }
     }
 }
-
-// MARK: - Track row
 
 private struct PlaylistTrackRow: View {
     let index: Int
@@ -4005,8 +3975,6 @@ extension TimeInterval {
         return musicRelativeDateFormatter.localizedString(for: date, relativeTo: Date())
     }
 }
-
-// MARK: - Consolidated from SpotifyEntityDetailViews.swift
 
 struct SpotifyArtistDetailView: View {
     let uri: String
@@ -4390,8 +4358,6 @@ struct SpotifyAlbumDetailView: View {
     }
 }
 
-// MARK: - Consolidated from SpotifyMusicSearchView.swift
-
 struct SpotifyMusicSearchView: View {
     @Binding var navigationStack: [NotchWidgetMode]
     var onPlaySuccess: () -> Void = {}
@@ -4685,8 +4651,6 @@ private struct FlowWrap<Item: Hashable, Content: View>: View {
     }
 }
 
-// MARK: - Consolidated from SpotifyNowPlayingExtras.swift
-
 struct SpotifyNowPlayingExtras: View {
     var musicManager: MusicManager { .shared }
 
@@ -4952,8 +4916,6 @@ struct MerchCard: View {
     }
 }
 
-// MARK: - Consolidated from SpotifyCanvasView.swift
-
 struct SpotifyCanvasView: View {
     let canvasURL: URL
     var onReadyForDisplay: (Bool) -> Void = { _ in }
@@ -5065,8 +5027,6 @@ struct SpotifyAccountBadge: View {
     }
 }
 
-// MARK: - Consolidated from LoginPromptView.swift
-
 struct LoginPromptView: View {
     @Binding var navigationStack: [NotchWidgetMode]
 
@@ -5127,8 +5087,6 @@ struct GeminiApiKeysMissingView: View {
     }
 }
 
-// MARK: - Apple Music (native MusicKit): search, discover & detail pages
-
 private enum AppleMusicDetailRoute: Hashable {
     case artist(AppleMusicArtist)
     case album(AppleMusicAlbum)
@@ -5186,8 +5144,6 @@ private struct AppleQueueRow: View {
     }
 }
 
-// MARK: - View Model
-
 @MainActor
 private final class AppleMusicSearchViewModel: ObservableObject {
     @Published var query = ""
@@ -5223,8 +5179,6 @@ private final class AppleMusicSearchViewModel: ObservableObject {
     private var toastTask: Task<Void, Never>?
 
     private var apple: AppleMusicManager { MusicManager.shared.appleMusic }
-
-    // MARK: Discover
 
     func loadDiscover(force: Bool = false) async {
         guard force || !discoverLoaded else { return }
@@ -5267,8 +5221,6 @@ private final class AppleMusicSearchViewModel: ObservableObject {
         recommendations.isEmpty && charts.songs.isEmpty && recentlyPlayed.isEmpty
             && recentContainers.isEmpty && mostPlayed.isEmpty && replay.topSongs.isEmpty
     }
-
-    // MARK: Search
 
     func search() {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -5313,8 +5265,6 @@ private final class AppleMusicSearchViewModel: ObservableObject {
         suggestions = []
         hasSearched = false
     }
-
-    // MARK: Navigation
 
     func open(_ destination: AppleMusicDetailRoute) {
         route.append(destination)
@@ -5363,8 +5313,6 @@ private final class AppleMusicSearchViewModel: ObservableObject {
             isLoadingDetail = false
         }
     }
-
-    // MARK: Actions
 
     func perform(_ failure: String, _ operation: @escaping () async -> Bool) {
         Task {
@@ -5431,8 +5379,6 @@ private final class AppleMusicSearchViewModel: ObservableObject {
     }
 }
 
-// MARK: - View
-
 struct AppleMusicSearchView: View {
     @Binding var navigationStack: [NotchWidgetMode]
     var musicManager: MusicManager { .shared }
@@ -5470,8 +5416,6 @@ struct AppleMusicSearchView: View {
         vm.route = []
         vm.open(route)
     }
-
-    // MARK: Search field
 
     private var searchField: some View {
         HStack(spacing: 8) {
@@ -5522,8 +5466,6 @@ struct AppleMusicSearchView: View {
         }
     }
 
-    // MARK: Access
-
     private var accessCard: some View {
         let denied = musicKit.account.authorization == .denied || musicKit.account.authorization == .restricted
         return VStack(spacing: 12) {
@@ -5559,8 +5501,6 @@ struct AppleMusicSearchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-
-    // MARK: Suggestions & results
 
     private var suggestionsList: some View {
         ScrollView(showsIndicators: false) {
@@ -5730,8 +5670,6 @@ struct AppleMusicSearchView: View {
             content()
         }
     }
-
-    // MARK: Discover
 
     private var discoverSections: some View {
         ScrollView(showsIndicators: false) {
@@ -5919,8 +5857,6 @@ struct AppleMusicSearchView: View {
                 .fill(MaterialChartPalette.surface.opacity(0.45))
         )
     }
-
-    // MARK: Detail pages
 
     private func detailHeader(for destination: AppleMusicDetailRoute) -> some View {
         HStack(spacing: 8) {
@@ -6197,8 +6133,6 @@ struct AppleMusicSearchView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: Misc
-
     @ViewBuilder
     private var toastView: some View {
         if let toast = vm.toast {
@@ -6225,8 +6159,6 @@ struct AppleMusicSearchView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
-
-// MARK: - Apple Music tiles & badges
 
 private enum AppleMusicTileItem: Identifiable, Hashable {
     case album(AppleMusicAlbum)
@@ -6359,8 +6291,6 @@ private extension String {
             .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
     }
 }
-
-// MARK: - Apple Music result rows
 
 private struct AppleMusicSongRow: View {
     let song: AppleMusicSong

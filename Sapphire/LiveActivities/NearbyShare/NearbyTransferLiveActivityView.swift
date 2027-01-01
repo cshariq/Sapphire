@@ -1,10 +1,3 @@
-//
-//  NearbyTransferLiveActivityView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04.
-//
-
 import SwiftUI
 import NearbyShare
 

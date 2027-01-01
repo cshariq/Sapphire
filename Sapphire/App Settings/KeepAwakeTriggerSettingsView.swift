@@ -1,9 +1,3 @@
-//
-//  KeepAwakeTriggerSettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers

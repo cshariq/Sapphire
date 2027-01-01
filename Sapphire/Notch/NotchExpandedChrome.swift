@@ -1,10 +1,3 @@
-//
-//  NotchExpandedChrome.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-//
-
 import SwiftUI
 import AppKit
 
@@ -107,6 +100,7 @@ enum NotchExpandedChrome {
         case .musicQueueAndPlaylists: return String(localized: "Queue & Playlists")
         case .multiAudio: return String(localized: "Audio Devices")
         case .continuityDetail: return String(localized: "Phone")
+        case .terminal: return String(localized: "Terminal")
         default: return nil
         }
     }
@@ -119,8 +113,6 @@ enum NotchExpandedChrome {
         )
     }
 }
-
-// MARK: - Pieces
 
 struct NotchChromeIconGroup: View {
     enum Side { case leading, trailing }
@@ -256,6 +248,10 @@ private struct NotchChromeButton: View {
             if settings.settings.clipboardIconEnabled {
                 SubtleIconButton(systemName: "list.clipboard", action: { context.navigationStack.wrappedValue.append(.clipboardPlayer) })
             }
+        case .terminal:
+            if settings.settings.terminalIconEnabled {
+                SubtleIconButton(systemName: "terminal", action: { context.navigationStack.wrappedValue.append(.terminal) })
+            }
         case .intelligence:
             if settings.settings.intelligenceEnabled {
                 NotchIntelligenceControls(
@@ -337,8 +333,6 @@ struct NotchCaffeinateMenu: View {
 }
 
 extension View {
-    /// Right-click or press-and-hold opens the one-off Keep Awake timer menu. Pair it with
-    /// `NotchCaffeinateHoldMenu.toggleUnlessHeld` as the tap action so a hold doesn't also toggle.
     func caffeinateMenu(_ caffeineManager: CaffeineManager) -> some View {
         contextMenu { NotchCaffeinateMenu(caffeineManager: caffeineManager) }
             .simultaneousGesture(
@@ -348,8 +342,6 @@ extension View {
     }
 }
 
-/// SwiftUI's contextMenu only opens on right-click, so a hold pops an equivalent NSMenu while
-/// the mouse is still down - releasing over an item picks it, like a classic held menu.
 @MainActor
 final class NotchCaffeinateHoldMenu: NSObject {
     static let shared = NotchCaffeinateHoldMenu()
@@ -383,7 +375,6 @@ final class NotchCaffeinateHoldMenu: NSObject {
             addItem("Turn Off", to: menu) { caffeineManager.stop() }
         }
 
-        // The release that ends the hold can still reach the button after the menu closes.
         suppressTap = true
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
@@ -433,10 +424,6 @@ private struct NotchBatteryInfoSlot: View {
     }
 }
 
-/// The Blip pill's expansion width, parked at the notch-side end of its icon group. It collapses
-/// on the same spring the pill grows on, so the group's width never changes: items between the
-/// pill and the notch slide over instead of the hosting view re-fitting and re-centering the bar,
-/// which slid the pill out from under the cursor and looped hover on/off.
 private struct NotchBlipSlack: View {
     @Environment(GeminiLiveManager.self) private var geminiLiveManager
     let isHovered: Bool
@@ -519,8 +506,6 @@ private struct NotchIntelligenceControls: View {
                     )
                     .frame(width: baseSize, height: baseSize)
 
-                // Always in the tree and revealed by width, so a hover flicker can't strand a
-                // half-finished insertion/removal transition ("✦lip" ghosts).
                 Text(title)
                     .font(titleFont)
                     .fixedSize()

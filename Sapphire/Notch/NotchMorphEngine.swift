@@ -1,10 +1,3 @@
-//
-//  NotchMorphEngine.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-//
-
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -146,8 +139,6 @@ struct NotchMorphChannel {
         }
         if entries.isEmpty { base = target }
     }
-
-    // MARK: Composition
 
     private mutating func presented(upTo count: Int, at time: CFTimeInterval) -> Double {
         var presented = base
@@ -330,7 +321,6 @@ final class NotchMorphEngine: ObservableObject {
         weak var owner: AnyObject?
         let render: @MainActor (NotchMorphFrame) -> Void
         let animate: (@MainActor (NotchMorphTimeline) -> Void)?
-        /// Drops whatever `animate` installed, because the engine stopped playing that timeline.
         let cancel: (@MainActor () -> Void)?
     }
     private var renderers: [ObjectIdentifier: Renderer] = [:]
@@ -367,8 +357,6 @@ final class NotchMorphEngine: ObservableObject {
         )
     }
 
-    // MARK: Input
-
     func setTargets(_ group: Group, _ first: CGFloat, _ second: CGFloat, animation: Animation?) {
         setTargets(group, values: [first, second], animation: animation)
     }
@@ -403,18 +391,9 @@ final class NotchMorphEngine: ObservableObject {
         }
     }
 
-    /// Ends a timeline that is still playing when the engine switches to driving frames itself.
-    ///
-    /// That switch happens when a renderer without `animate` joins mid-motion: the open panel's glass
-    /// surface arrives while the hover or activity pill's timeline is still running. Left alone, the
-    /// old timeline kept its keyframes on the content clip and stayed `activeTimeline` until it
-    /// settled, so content mounted for the open (widget plane, header) followed the pill-sized
-    /// outline of that old timeline and stayed hidden, then popped in when it ended (about 1 s
-    /// after the hover started).
     private func abandonTimeline() {
         guard activeTimeline != nil else { return }
         #if DEBUG
-        // A/B switch for checking the stale-timeline fix against the old behaviour.
         if UserDefaults.standard.bool(forKey: "notchMorphKeepStaleTimeline") { return }
         #endif
         activeTimeline = nil
@@ -424,8 +403,6 @@ final class NotchMorphEngine: ObservableObject {
             renderer.cancel?()
         }
     }
-
-    // MARK: Timelines
 
     private func scheduleTimelineFlush() {
         guard !flushScheduled else { return }
@@ -571,8 +548,6 @@ final class NotchMorphEngine: ObservableObject {
         }
     }
 
-    // MARK: Clock
-
     func setLinkHost(_ view: NSView) {
         driver.setHost(view)
         if usesTimelines {
@@ -624,8 +599,6 @@ final class NotchMorphEngine: ObservableObject {
         for index in satelliteChannels.indices { satelliteChannels[index].prune(at: time) }
     }
 
-    // MARK: Output
-
     func sample(at time: CFTimeInterval) -> NotchMorphValues {
         NotchMorphValues(
             width: CGFloat(width.value(at: time)),
@@ -658,8 +631,6 @@ final class NotchMorphEngine: ObservableObject {
         }
         return peak
     }
-
-    // MARK: Consumers
 
     func addRenderer(
         _ owner: AnyObject,

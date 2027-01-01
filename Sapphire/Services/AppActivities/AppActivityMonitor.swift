@@ -1,10 +1,3 @@
-//
-//  AppActivityMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-//
-
 import AppKit
 import Combine
 
@@ -88,8 +81,6 @@ final class AppActivityMonitor: ObservableObject {
         let disabled = SettingsModel.shared.current.appActivitiesDisabled
         return AppActivityApp.allCases.filter { !disabled.contains($0.rawValue) }
     }
-
-    // MARK: - Evaluation
 
     func evaluate() {
         guard isRunning else { return }
@@ -283,8 +274,6 @@ final class AppActivityMonitor: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
     }
 
-    // MARK: - Google Meet (browser tabs)
-
     nonisolated private static func browserIsRecording(_ bundleID: String, mic: Set<String>) -> Bool {
         let prefix: String
         switch bundleID {
@@ -354,8 +343,6 @@ final class AppActivityMonitor: ObservableObject {
         var error: NSDictionary?
         return AppleScriptRunner.execute(script, error: &error)?.stringValue == "ok"
     }
-
-    // MARK: - Controls
 
     func perform(_ control: AppActivityControl, on activity: AppActivity) {
         guard let action = activity.app.action(for: control) else { return }

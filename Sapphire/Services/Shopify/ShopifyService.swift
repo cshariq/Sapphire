@@ -1,9 +1,3 @@
-//
-//  ShopifyService.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-31
-
 import Foundation
 
 struct ShopifyOrder: Codable, Identifiable, Hashable {

@@ -1,10 +1,3 @@
-//
-//  Helpers.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04.
-//
-
 import Foundation
 import SwiftUI
 import AppKit
@@ -357,8 +350,6 @@ struct VisualEffectView: NSViewRepresentable {
     }
 }
 
-/// Chinese uses native number and date conventions (for example 万/亿 counts); every other
-/// language keeps Sapphire's English formats (K/M/B abbreviations, fixed date patterns).
 enum ChineseFormatting {
     static var isActive: Bool {
         Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true

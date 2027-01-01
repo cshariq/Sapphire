@@ -1,10 +1,3 @@
-//
-//  AppEQView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import SwiftUI
 
 struct AppEQView: View {
@@ -19,18 +12,6 @@ struct AppEQView: View {
         AudioEQBandLayout.resolved(from: displayedBandCount)
     }
 
-    private var eqPresetBinding: Binding<EQPreset?> {
-        Binding(
-            get: {
-                let currentGains = perAppCtrl.eqGains(for: bundleID)
-                return EQPreset.allCases.filter { $0 != .custom }.first { $0.gainValues == currentGains }
-            },
-            set: { newPreset in
-                guard let preset = newPreset else { return }
-                perAppCtrl.setEQGains(preset.gainValues, for: bundleID)
-            }
-        )
-    }
 
     private var customEQGainsBinding: Binding<[Double]> {
         Binding(
@@ -90,18 +71,8 @@ struct AppEQView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(EQPreset.allCases.filter { $0 != .custom }) { preset in
-                        ModernChip(
-                            title: preset.displayName,
-                            isSelected: eqPresetBinding.wrappedValue == preset
-                        ) {
-                            eqPresetBinding.wrappedValue = preset
-                        }
-                    }
-                }
-                .padding(.horizontal, 24)
+            EQPresetChipRow(currentGains: perAppCtrl.eqGains(for: bundleID)) { gains in
+                perAppCtrl.setEQGains(gains, for: bundleID)
             }
             .padding(.bottom, 10)
 
@@ -145,27 +116,31 @@ struct AppEQView: View {
 
 fileprivate struct AppEQVolumeControl: View {
     let onChange: (Double) -> Void
+    @State private var position: Double
     @State private var volume: Double
+    @AppStorage(AppVolumeLimit.defaultsKey) private var maxVolume = AppVolumeLimit.standard
 
     init(initialVolume: Double, onChange: @escaping (Double) -> Void) {
         self.onChange = onChange
         _volume = State(initialValue: initialVolume)
+        _position = State(initialValue: AppVolumeScale.position(of: initialVolume))
     }
 
     var body: some View {
         ModernGlassSlider(
             label: String(localized: "App Volume"),
-            value: $volume,
-            range: 0...1.0,
-            formatDisplay: { "\(Int($0 * 100))%" }
+            value: $position,
+            range: AppVolumeScale.positionRange,
+            formatDisplay: AppVolumeScale.percentText
         )
-        .onChange(of: volume) { _, newValue in
-            onChange(newValue)
+        .onChange(of: position) { _, newValue in
+            volume = AppVolumeScale.volume(at: newValue)
+            onChange(volume)
         }
+        .onChange(of: maxVolume) { _, _ in position = AppVolumeScale.position(of: volume) }
     }
 }
 
-// MARK: - Reusable Slider adapted for glass backgrounds
 fileprivate struct ModernGlassSlider: View {
     let label: String
     @Binding var value: Double

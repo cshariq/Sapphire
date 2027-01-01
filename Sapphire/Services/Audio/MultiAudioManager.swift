@@ -1,10 +1,3 @@
-//
-//  MultiAudioManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import Foundation
 import AppKit
 import Combine
@@ -28,9 +21,10 @@ struct AudioDeviceSettings: Equatable, Codable {
     var delay: TimeInterval = 0.0
     var customEQGains: [Double] = AudioEQ.flat
     var bassGain: Double = 0.0
+    var protection = SpeakerProtectionMode.automatic
 
     private enum CodingKeys: String, CodingKey {
-        case volume, balance, delay, customEQGains, bassGain
+        case volume, balance, delay, customEQGains, bassGain, protection
     }
 
     init(volume: Double = 1.0, balance: Double = 0.5, delay: TimeInterval = 0.0,
@@ -50,6 +44,7 @@ struct AudioDeviceSettings: Equatable, Codable {
         let storedGains = try values.decodeIfPresent([Double].self, forKey: .customEQGains) ?? AudioEQ.flat
         customEQGains = AudioEQ.normalize(storedGains)
         bassGain = try values.decodeIfPresent(Double.self, forKey: .bassGain) ?? 0.0
+        protection = (try? values.decodeIfPresent(SpeakerProtectionMode.self, forKey: .protection)) ?? .automatic
     }
 }
 
@@ -179,6 +174,7 @@ class MultiAudioManager: ObservableObject {
     private let recentAudioPriorityWindow: TimeInterval = 180
     private var isAuthorized = false
     private var settingsByUID: [String: AudioDeviceSettings] = [:]
+    @Published private var outputKinds: [String: SpeakerOutputKind] = [:]
     private var eightDAudioSettingsByBundleID: [String: EightDAudioSettings] = [:]
     private var surroundAudioSettingsByBundleID: [String: SurroundAudioSettings] = [:]
     private var isRestoringPersistedSelection = false
@@ -198,6 +194,13 @@ class MultiAudioManager: ObservableObject {
         }
         engine.onProcessListChanged = { [weak self] in
             Task { @MainActor in self?.scheduleReconcile() }
+        }
+        for source in MixerExternalSources.all {
+            source.onActiveChanged = { [weak self] in
+                guard let self else { return }
+                self.engine.externalSourcesDidChange()
+                if self.ensureAuthorized() { self.engine.submit(self.makePlan(), force: true) }
+            }
         }
         engine.state.onDeviceTrims = { [weak self] trims in
             Task { @MainActor in
@@ -246,8 +249,6 @@ class MultiAudioManager: ObservableObject {
         }
         return isAuthorized
     }
-
-    // MARK: - DSP Controls (UI to Engine Bridge)
 
     func notifyAdjustmentMade(for bundleID: String) {
         scheduleReconcile()
@@ -364,19 +365,46 @@ class MultiAudioManager: ObservableObject {
         guard previous != settings else { return }
         self.deviceSettings[deviceID] = settings
         guard let uid = availableOutputDevices.first(where: { $0.id == deviceID })?.uid else { return }
+        let processedEveryApp = processesEveryApp(onUID: uid)
         settingsByUID[uid] = settings
         scheduleSettingsPersistence()
-        engine.state.setDeviceParameters(DeviceTapParameters(settings), forUID: uid)
-        if Self.requiresProcessing(previous) != Self.requiresProcessing(settings) {
+        pushDeviceParameters(forUID: uid)
+        if processedEveryApp != processesEveryApp(onUID: uid) {
             scheduleReconcile()
         }
     }
 
-    func clearAllDeviceSettings() {
-        for uid in settingsByUID.keys {
-            engine.state.setDeviceParameters(DeviceTapParameters(), forUID: uid)
+    func automaticProtectionLevel(forUID uid: String) -> SpeakerProtectionLevel {
+        (outputKinds[uid] ?? .speaker).automaticProtection
+    }
+
+    private func protectionLevel(forUID uid: String) -> SpeakerProtectionLevel {
+        (settingsByUID[uid]?.protection ?? .automatic).resolved(automaticLevel: automaticProtectionLevel(forUID: uid))
+    }
+
+    private func processesEveryApp(onUID uid: String) -> Bool {
+        settingsByUID[uid].map(Self.requiresProcessing) == true || protectionLevel(forUID: uid) == .strong
+    }
+
+    private func pushDeviceParameters(forUID uid: String) {
+        let parameters = DeviceTapParameters(settingsByUID[uid] ?? AudioDeviceSettings(), protection: protectionLevel(forUID: uid))
+        engine.state.setDeviceParameters(parameters, forUID: uid)
+    }
+
+    private func refreshOutputKinds() {
+        var kinds: [String: SpeakerOutputKind] = [:]
+        for device in availableOutputDevices {
+            kinds[device.uid] = outputKinds[device.uid] ?? SpeakerOutputKind.detect(device)
         }
+        guard kinds != outputKinds else { return }
+        outputKinds = kinds
+        kinds.keys.forEach { pushDeviceParameters(forUID: $0) }
+    }
+
+    func clearAllDeviceSettings() {
+        let uids = Set(settingsByUID.keys)
         settingsByUID.removeAll()
+        uids.forEach { pushDeviceParameters(forUID: $0) }
         deviceSettings.removeAll()
         UserDefaults.standard.removeObject(forKey: deviceSettingsDefaultsKey)
         notifyAdjustmentMade(for: "ResetAll")
@@ -409,12 +437,8 @@ class MultiAudioManager: ObservableObject {
             .union(surroundAudioSettingsByBundleID.keys)
             .union(engine.state.snapshot().keys)
         bundles.forEach { pushAppParameters(for: $0) }
-        for (uid, settings) in settingsByUID {
-            engine.state.setDeviceParameters(DeviceTapParameters(settings), forUID: uid)
-        }
+        Set(settingsByUID.keys).union(outputKinds.keys).forEach { pushDeviceParameters(forUID: $0) }
     }
-
-    // MARK: - Per-app routing, order and visibility
 
     func route(for bundleID: String) -> String? { appRoutes[bundleID] }
 
@@ -456,13 +480,9 @@ class MultiAudioManager: ObservableObject {
         }
     }
 
-    // MARK: - Output devices
-
     func setSystemDefaultOutput(uid: String, completion: (@Sendable (Bool) -> Void)? = nil) {
         engine.setDefaultDevice(uid: uid, input: false, completion: completion)
     }
-
-    // MARK: - Input Device Controls
 
     func selectInputDevice(_ device: AudioDevice) {
         preferredInputUID = device.uid
@@ -508,8 +528,6 @@ class MultiAudioManager: ObservableObject {
         engine.setInputVolume(clamped, deviceID: deviceID)
     }
 
-    // MARK: - Reconcile
-
     private func scheduleReconcile() {
         reconcileTask?.cancel()
         reconcileTask = Task { @MainActor [weak self] in
@@ -541,9 +559,8 @@ class MultiAudioManager: ObservableObject {
             tapAll = true
         }
         if !tapAll {
-            tapAll = globalOutputs.contains { uid in settingsByUID[uid].map(Self.requiresProcessing) ?? false }
+            tapAll = globalOutputs.contains { processesEveryApp(onUID: $0) }
         }
-        // Raise Output Volume lifts the whole output, so every app on it has to carry the matching pre-cut.
         let activeOutputs = Set(globalOutputs).union(appRoutes.values.filter(available.contains))
         engine.state.setActiveOutputs(activeOutputs)
         if !tapAll {
@@ -573,8 +590,6 @@ class MultiAudioManager: ObservableObject {
         }
     }
 
-    // MARK: - Device snapshots
-
     private func apply(_ snapshot: MixerDeviceSnapshot) {
         let previouslySelectedUIDs = Set(
             availableOutputDevices
@@ -600,6 +615,7 @@ class MultiAudioManager: ObservableObject {
         }
         if outputsChanged || !hasAppliedSnapshot {
             hasAppliedSnapshot = true
+            refreshOutputKinds()
             rematchSelectedDevices(to: previouslySelectedUIDs)
             AudioOutputSwitcher.shared.devicesDidChange(snapshot)
             EQVolumeCompensator.shared.reconcile()
@@ -619,8 +635,6 @@ class MultiAudioManager: ObservableObject {
         preferredInputEnforcements.append(now)
         engine.setDefaultDevice(uid: target, input: true)
     }
-
-    // MARK: - Device Settings Persistence
 
     private func loadPersistedDeviceState() {
         let defaults = UserDefaults.standard
@@ -717,6 +731,17 @@ class MultiAudioManager: ObservableObject {
         rebuildLiveDeviceSettingsFromArchive()
     }
 
+    var canMixExternalSources: Bool { ensureAuthorized() }
+
+    func recentExternalSources(within window: TimeInterval) -> [MixerExternalSource] {
+        let now = Date()
+        return MixerExternalSources.all.filter { source in
+            if latestActiveBundleIDs.contains(source.bundleID) { return true }
+            guard let date = lastAudioActivityByBundleID[source.bundleID] else { return false }
+            return now.timeIntervalSince(date) <= window
+        }
+    }
+
     func activeAudioBundleIDs() -> Set<String> {
         guard ensureAuthorized() else { return [] }
         return latestActiveBundleIDs
@@ -731,8 +756,6 @@ class MultiAudioManager: ObservableObject {
         return Date().timeIntervalSince(date) <= window
     }
 
-    // MARK: - Device format (read on the HAL queue)
-
     func loadFormatInfo(for deviceID: AudioDeviceID, completion: @escaping @Sendable (MixerEngine.DeviceFormatInfo) -> Void) {
         engine.readFormatInfo(deviceID: deviceID, completion: completion)
     }
@@ -742,7 +765,6 @@ class MultiAudioManager: ObservableObject {
     }
 }
 
-// MARK: - Call Audio Attribution
 enum CallAudioAttribution {
     static let callAudioDaemonBundleIDs: Set<String> = [
         "com.apple.avconferenced",
@@ -761,7 +783,19 @@ enum CallAudioAttribution {
     }
 }
 
-// MARK: - Sapphire Process Tap Controller
+private func appTapExternalRender(
+    _ refCon: UnsafeMutableRawPointer,
+    _ flags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
+    _ timeStamp: UnsafePointer<AudioTimeStamp>,
+    _ bus: UInt32,
+    _ frames: UInt32,
+    _ ioData: UnsafeMutablePointer<AudioBufferList>?
+) -> OSStatus {
+    guard let ioData else { return noErr }
+    Unmanaged<AppTapController>.fromOpaque(refCon).takeUnretainedValue().renderExternal(frames: Int(frames), ioData)
+    return noErr
+}
+
 final class AppTapController {
     let bundleID: String
     let targetDeviceUID: String
@@ -769,7 +803,12 @@ final class AppTapController {
     private(set) var tapID: AudioObjectID = 0
     private(set) var aggregateDeviceID: AudioObjectID = 0
     private var procID: AudioDeviceIOProcID?
-    private let tapDescription: CATapDescription
+    private let tapDescription: CATapDescription?
+    private let externalSource: MixerExternalSource?
+    private var externalReader = MixerExternalSource.Reader()
+    private var externalScratch: UnsafeMutablePointer<Float>?
+    private var outputUnit: AudioUnit?
+    private static let externalMaxFrames = 8192
     private let ioQueue: DispatchQueue
     private let ioQueueToken = UUID()
     private static let ioQueueKey = DispatchSpecificKey<UUID>()
@@ -789,10 +828,12 @@ final class AppTapController {
     private var deviceEqKey = EQKey(gains: AudioEQ.flat, bass: 0)
     private var eqHeadroom = EQHeadroomMode.fixed
     private var eqTrimDB = 0.0
+    private var eqBoosts = false
     private var eqSampleRate: Double
     private var installedEQ: (app: EQKey, device: EQKey, headroom: EQHeadroomMode, trimDB: Double, sampleRate: Double)?
     private var pendingEightDSettings = EightDAudioSettings()
     private var pendingSurroundSettings = SurroundAudioSettings()
+    private var protectionLevel = SpeakerProtectionLevel.standard
     private var isInvalidated = false
 
     private var renderAppVolume: Float = 1.0
@@ -802,10 +843,14 @@ final class AppTapController {
     private var renderDeviceDelay: Float = 0.0
     private var renderEightDSettings = EightDAudioSettings()
     private var renderSurroundSettings = SurroundAudioSettings()
+    private var renderProtection = SpeakerProtectionLevel.standard
+    private var renderEQBoosts = false
     private var renderGain: Float = 0
     private let renderCounter: UnsafeMutablePointer<UInt64>
     private let primaryLimiter: LookaheadLimiter
     private let secondaryLimiter: LookaheadLimiter
+    private let primaryProtector = SpeakerProtector()
+    private let secondaryProtector = SpeakerProtector()
 
     private let primaryEQ = GraphicEQProcessor()
     private let secondaryEQ = GraphicEQProcessor()
@@ -852,9 +897,18 @@ final class AppTapController {
 
     var renderCount: UInt64 { renderCounter.pointee }
 
-    init(bundleID: String, processObjectIDs: [AudioObjectID], targetDeviceUID: String, sampleRate: Double) throws {
+    enum Input {
+        case processes([AudioObjectID])
+        case external(MixerExternalSource)
+    }
+
+    convenience init(bundleID: String, processObjectIDs: [AudioObjectID], targetDeviceUID: String, sampleRate: Double) throws {
+        try self.init(bundleID: bundleID, input: .processes(processObjectIDs), targetDeviceUID: targetDeviceUID, sampleRate: sampleRate)
+    }
+
+    init(bundleID: String, input: Input, targetDeviceUID: String, sampleRate: Double) throws {
         self.bundleID = bundleID
-        self.processObjectIDs = processObjectIDs
+        if case .processes(let ids) = input { self.processObjectIDs = ids } else { self.processObjectIDs = [] }
         self.targetDeviceUID = targetDeviceUID
         self.currentSampleRate = sampleRate
         self.roomTapOffsets = Self.roomTapTimes.map { min(Int($0 * sampleRate), Self.roomBufferSamples - 1) }
@@ -881,10 +935,20 @@ final class AppTapController {
         ioQueue = DispatchQueue(label: "com.sapphire.audiotap.\(bundleID)", qos: .userInteractive)
         ioQueue.setSpecific(key: Self.ioQueueKey, value: ioQueueToken)
 
-        tapDescription = CATapDescription(stereoMixdownOfProcesses: processObjectIDs)
+        if case .external(let source) = input {
+            externalSource = source
+            tapDescription = nil
+            let scratch = UnsafeMutablePointer<Float>.allocate(capacity: Self.externalMaxFrames * 2)
+            scratch.initialize(repeating: 0, count: Self.externalMaxFrames * 2)
+            externalScratch = scratch
+            return
+        }
+        externalSource = nil
+        let tapDescription = CATapDescription(stereoMixdownOfProcesses: processObjectIDs)
         tapDescription.uuid = UUID()
         tapDescription.muteBehavior = .mutedWhenTapped
         tapDescription.isPrivate = true
+        self.tapDescription = tapDescription
 
         guard #available(macOS 14.2, *) else {
             invalidate()
@@ -902,7 +966,6 @@ final class AppTapController {
             kAudioAggregateDeviceClockDeviceKey: targetDeviceUID, kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: true, kAudioAggregateDeviceTapAutoStartKey: true,
             kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: targetDeviceUID]],
-            // The tap runs on the clock of the device the app plays to; routed and multi-output taps play on another device's clock.
             kAudioAggregateDeviceTapListKey: [[kAudioSubTapDriftCompensationKey: true, kAudioSubTapUIDKey: tapDescription.uuid.uuidString]]
         ]
 
@@ -921,6 +984,10 @@ final class AppTapController {
     }
 
     func activate() throws {
+        if externalSource != nil {
+            try activateExternalOutput()
+            return
+        }
         var err = AudioDeviceCreateIOProcIDWithBlock(&procID, aggregateDeviceID, ioQueue) { [weak self] _, inData, _, outData, _ in
             self?.process(inData, outData)
         }
@@ -930,8 +997,64 @@ final class AppTapController {
         observeSampleRate()
     }
 
+    private func activateExternalOutput() throws {
+        guard let deviceID = MixerEngine.deviceID(forUID: targetDeviceUID) else {
+            throw NSError(domain: "ExternalOutputError", code: Int(kAudioHardwareBadDeviceError))
+        }
+        var description = AudioComponentDescription(
+            componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
+            componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0)
+        guard let component = AudioComponentFindNext(nil, &description) else {
+            throw NSError(domain: "ExternalOutputError", code: Int(kAudioUnitErr_InvalidElement))
+        }
+        var instance: AudioUnit?
+        var err = AudioComponentInstanceNew(component, &instance)
+        guard err == noErr, let unit = instance else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+        outputUnit = unit
+
+        var device = deviceID
+        err = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
+                                   &device, UInt32(MemoryLayout<AudioDeviceID>.size))
+        guard err == noErr else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+
+        var format = AudioStreamBasicDescription(
+            mSampleRate: currentSampleRate, mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
+            mBytesPerPacket: 8, mFramesPerPacket: 1, mBytesPerFrame: 8,
+            mChannelsPerFrame: 2, mBitsPerChannel: 32, mReserved: 0)
+        err = AudioUnitSetProperty(unit, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Input, 0,
+                                   &format, UInt32(MemoryLayout<AudioStreamBasicDescription>.size))
+        guard err == noErr else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+
+        var maxFrames = UInt32(Self.externalMaxFrames)
+        AudioUnitSetProperty(unit, kAudioUnitProperty_MaximumFramesPerSlice, kAudioUnitScope_Global, 0,
+                             &maxFrames, UInt32(MemoryLayout<UInt32>.size))
+
+        var callback = AURenderCallbackStruct(
+            inputProc: appTapExternalRender,
+            inputProcRefCon: Unmanaged.passUnretained(self).toOpaque())
+        err = AudioUnitSetProperty(unit, kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, 0,
+                                   &callback, UInt32(MemoryLayout<AURenderCallbackStruct>.size))
+        guard err == noErr else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+
+        err = AudioUnitInitialize(unit)
+        guard err == noErr else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+        err = AudioOutputUnitStart(unit)
+        guard err == noErr else { throw NSError(domain: "ExternalOutputError", code: Int(err)) }
+    }
+
+    fileprivate func renderExternal(frames: Int, _ ioData: UnsafeMutablePointer<AudioBufferList>) {
+        guard let externalSource, let scratch = externalScratch else { return }
+        let count = min(frames, Self.externalMaxFrames)
+        externalSource.read(into: scratch, frames: count, outputRate: currentSampleRate, reader: &externalReader)
+        var input = AudioBufferList(
+            mNumberBuffers: 1,
+            mBuffers: AudioBuffer(mNumberChannels: 2, mDataByteSize: UInt32(count * 2 * MemoryLayout<Float>.size), mData: scratch))
+        withUnsafePointer(to: &input) { process($0, ioData) }
+    }
+
     func updateProcesses(_ objectIDs: [AudioObjectID]) -> Bool {
-        guard !objectIDs.isEmpty, tapID != 0 else { return false }
+        guard let tapDescription, !objectIDs.isEmpty, tapID != 0 else { return false }
         let previous = tapDescription.processes
         tapDescription.processes = objectIDs
         var address = AudioObjectPropertyAddress(mSelector: kAudioTapPropertyDescription, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
@@ -954,6 +1077,12 @@ final class AppTapController {
         os_unfair_lock_unlock(parameterLock)
         guard !alreadyInvalidated else { return }
 
+        if let outputUnit {
+            AudioOutputUnitStop(outputUnit)
+            AudioUnitUninitialize(outputUnit)
+            AudioComponentInstanceDispose(outputUnit)
+            self.outputUnit = nil
+        }
         if let procID {
             AudioDeviceStop(aggregateDeviceID, procID)
             AudioDeviceDestroyIOProcID(aggregateDeviceID, procID)
@@ -980,6 +1109,8 @@ final class AppTapController {
         eightDDelayL.deallocate(); eightDDelayR.deallocate()
         eightDReverbL.deallocate(); eightDReverbR.deallocate()
         surroundDelayL.deallocate(); surroundDelayR.deallocate()
+        externalScratch?.deallocate()
+        externalScratch = nil
     }
 
     func updateAppVolume(_ volume: Float) {
@@ -999,6 +1130,12 @@ final class AppTapController {
         deviceVolume = volume
         deviceBalance = balance
         deviceDelay = delay
+        os_unfair_lock_unlock(parameterLock)
+    }
+
+    func updateSpeakerProtection(_ level: SpeakerProtectionLevel) {
+        os_unfair_lock_lock(parameterLock)
+        protectionLevel = level
         os_unfair_lock_unlock(parameterLock)
     }
 
@@ -1022,7 +1159,6 @@ final class AppTapController {
         installEQ(EQKey(gains: AudioEQ.normalize(gains), bass: bassGain), isApp: false)
     }
 
-    /// `trimDB` is the device-wide pre-cut for Raise Output Volume (0 otherwise).
     func updateEQHeadroom(_ mode: EQHeadroomMode, trimDB: Double) {
         os_unfair_lock_lock(parameterLock)
         let changed = eqHeadroom != mode || eqTrimDB != trimDB
@@ -1035,6 +1171,7 @@ final class AppTapController {
     private func installEQ(_ key: EQKey, isApp: Bool) {
         os_unfair_lock_lock(parameterLock)
         if isApp { appEqKey = key } else { deviceEqKey = key }
+        eqBoosts = appEqKey.bass + deviceEqKey.bass > 0 || zip(appEqKey.gains, deviceEqKey.gains).contains { $0 + $1 > 0 }
         os_unfair_lock_unlock(parameterLock)
         scheduleEQDesign()
     }
@@ -1091,15 +1228,20 @@ final class AppTapController {
             renderDeviceDelay = deviceDelay
             renderEightDSettings = pendingEightDSettings
             renderSurroundSettings = pendingSurroundSettings
-            // Delay, surround and 8D timing follow the device rate, which the listener only stored for the EQ.
+            renderProtection = protectionLevel
+            renderEQBoosts = eqBoosts
             currentSampleRate = eqSampleRate
             os_unfair_lock_unlock(parameterLock)
         }
         let targetGain = renderAppMuted ? 0 : renderAppVolume * renderDeviceVolume
+        let sourceGain = renderAppMuted ? 0 : min(renderAppVolume, 1) * renderDeviceVolume
         let startGain = renderGain
         renderGain = targetGain
         let needs8D = renderEightDSettings.enabled
         let needsSurround = renderSurroundSettings.enabled
+        let isPushed = renderAppVolume * renderDeviceVolume > 1 || renderEQBoosts || needs8D || needsSurround
+        let protection = renderProtection == .standard && !isPushed ? .off : renderProtection
+        let drive = protection == .off ? LookaheadLimiter.drive(forGain: targetGain) : 1
 
         for i in 0..<outBuffers.count {
             guard let outBytes = outBuffers[i].mData else { continue }
@@ -1117,6 +1259,11 @@ final class AppTapController {
                 outPtr.advanced(by: frameCount * channels).update(repeating: 0, count: outSampleCount - frameCount * channels)
             }
             guard frameCount > 0 else { continue }
+
+            if i < 2 {
+                (i == 0 ? primaryProtector : secondaryProtector)
+                    .observeSource(inPtr, frames: frameCount, channels: channels, gain: sourceGain)
+            }
 
             GainRamp.apply(input: inPtr, output: outPtr, frames: frameCount, channels: channels, from: startGain, to: targetGain)
 
@@ -1146,6 +1293,14 @@ final class AppTapController {
                     }
                     ptr[0] = l; ptr[1] = r; ptr += 2
                 }
+            }
+
+            if i < 2 {
+                let protector = i == 0 ? primaryProtector : secondaryProtector
+                protector.process(outPtr, frames: frameCount, channels: channels, level: protection, sampleRate: currentSampleRate)
+                let limiter = i == 0 ? primaryLimiter : secondaryLimiter
+                limiter.ceiling = protector.ceiling
+                limiter.drive = drive
             }
 
             switch i {

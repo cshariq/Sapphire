@@ -1,14 +1,6 @@
-//
-//  Accessibility.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import AppKit
 import ApplicationServices
 import os
-
-// MARK: - 1. Global AX messaging timeout
 
 enum AccessibilityMessaging {
 
@@ -22,8 +14,6 @@ enum AccessibilityMessaging {
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), defaultTimeout)
     }
 }
-
-// MARK: - 2. Permission
 
 enum AccessibilityPermission {
 
@@ -51,8 +41,6 @@ enum AccessibilityPermission {
         }
     }
 }
-
-// MARK: - 3. Runtime trust monitor (event-based)
 
 enum AccessibilityTrustTransition: Equatable {
     case none
@@ -307,20 +295,14 @@ final class AccessibilityPermissionService: AccessibilityTrustProviding {
     }
 }
 
-// MARK: - 4. Element access
-
 @_silgen_name("_AXUIElementGetWindow")
 private func _AXUIElementGetWindow(_ element: AXUIElement, _ wid: inout CGWindowID) -> AXError
 
 enum AX {
 
-    // MARK: Setup
-
     static func installGlobalMessagingTimeout() {
         AccessibilityMessaging.installGlobalDefault()
     }
-
-    // MARK: Elements
 
     static var systemWide: AXUIElement {
         AXUIElementCreateSystemWide()
@@ -349,8 +331,6 @@ enum AX {
         String(format: "ax:%lx", CFHash(element))
     }
 
-    // MARK: Receive — raw
-
     static func rawValue(_ attribute: String, of element: AXUIElement) -> CFTypeRef? {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else { return nil }
@@ -371,8 +351,6 @@ enum AX {
         let status = AXUIElementIsAttributeSettable(element, attribute as CFString, &settable)
         return status == .success && settable.boolValue
     }
-
-    // MARK: Receive — typed
 
     static func string(_ attribute: String, of element: AXUIElement) -> String? {
         rawValue(attribute, of: element) as? String
@@ -438,8 +416,6 @@ enum AX {
     static func title(of element: AXUIElement) -> String? {
         string(kAXTitleAttribute as String, of: element)
     }
-
-    // MARK: Receive — geometry
 
     static func point(_ attribute: String, of element: AXUIElement) -> CGPoint? {
         guard let value = rawValue(attribute, of: element),
@@ -514,8 +490,6 @@ enum AX {
         return rect
     }
 
-    // MARK: Receive — focus & hit-testing
-
     static func focusedUIElement() -> AXUIElement? {
         if let systemFocused = element(kAXFocusedUIElementAttribute as String, of: systemWide) {
             return systemFocused
@@ -574,8 +548,6 @@ enum AX {
         return subrole(of: focused) == (kAXSecureTextFieldSubrole as String)
     }
 
-    // MARK: Receive — app menus & windows
-
     struct MenuItem {
         let title: String
         let isEnabled: Bool
@@ -607,8 +579,6 @@ enum AX {
     }
 
     private static func trusted() -> Bool { AccessibilityTrustMonitor.isCurrentlyTrusted() }
-
-    // MARK: Receive — web content (Electron / Chromium / WebKit)
 
     struct WebArea {
         let url: URL?
@@ -707,8 +677,6 @@ enum AX {
         return snapshot
     }
 
-    // MARK: Send — actions & attributes
-
     @discardableResult
     static func press(_ item: MenuItem) -> Bool {
         perform(kAXPressAction as String, on: item.element)
@@ -782,8 +750,6 @@ enum AX {
         return setAXFrame(axFrame, on: window)
     }
 
-    // MARK: Coordinates — AX (top-left) ⇄ Cocoa (bottom-left)
-
     private static let displayHeightLock = NSLock()
     nonisolated(unsafe) private static var cachedPrimaryDisplayHeight: CGFloat = 0
 
@@ -833,8 +799,6 @@ enum AX {
         return cocoaRect(fromAXRect: axFrame)
     }
 }
-
-// MARK: - 5. AX notification observers
 
 final class AXObserverHandle {
 

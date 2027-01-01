@@ -1,9 +1,3 @@
-//
-//  ContinuityCore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-
 #if !SAPPHIRE_FULL_BUILD
 import AppKit
 import Combine
@@ -83,6 +77,8 @@ struct ContinuityPairedPeer: Codable, Equatable, Identifiable {
     var lastSeenAt: Date?
     var blePeripheralID: String?
     var classicAddress: String? = nil
+
+    var isIOS: Bool { false }
 }
 
 final class ContinuityKeystore {
@@ -252,6 +248,8 @@ final class ContinuityManager {
     func stop() {}
     func openWidgets(focus: Int? = nil) {}
     func sendMediaCommand(_ action: ContinuityMediaAction, seekMs: Int? = nil) {}
+    let audioReceiver = ContinuityAudioReceiver()
+    func startAudioCast() {}
     func sendFiles(_ urls: [URL], toPeerID peerID: String) {}
     func dismissNotificationOnPhone(peerID: String, key: String) {}
     func invokeNotificationAction(peerID: String, key: String, actionId: String, replyText: String?) {}
@@ -259,6 +257,12 @@ final class ContinuityManager {
     func scanDocument() {}
     func setActivePeer(id: String) {}
     func unpair(peerID: String) {}
+}
+
+@MainActor
+final class ContinuityAudioReceiver: ObservableObject {
+    @Published private(set) var isPlaying = false
+    @Published private(set) var lastError: String?
 }
 
 @MainActor

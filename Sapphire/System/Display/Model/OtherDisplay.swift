@@ -1,10 +1,3 @@
-//
-//  OtherDisplay.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-14.
-//
-
 import Foundation
 import Cocoa
 import os.log
@@ -27,8 +20,6 @@ final class OtherDisplay: Display {
   var lastKnownSoftwareOnly: Bool {
     self.prefersSoftware || self.readPrefAsBool(key: .unavailableDDC, for: .brightness)
   }
-
-  // MARK: - Brightness
 
   override func getBrightness() -> Float {
     let key = self.getPrefKey(for: .brightness) + PrefKey.value.rawValue
@@ -101,8 +92,6 @@ final class OtherDisplay: Display {
     }
     return DisplayGammaController.shared.setFactor(split.gamma, for: self.identifier, source: .dimming)
   }
-
-  // MARK: - DDC
 
   private var ddcMaximum: Int {
     self.prefExists(key: .maxDDC, for: .brightness) ? self.readPrefAsInt(key: .maxDDC, for: .brightness) : 100

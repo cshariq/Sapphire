@@ -1,10 +1,3 @@
-//
-//  MirrorCameraSelection.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07.
-//
-
 import Foundation
 
 struct MirrorCameraOption: Identifiable, Equatable, Sendable {

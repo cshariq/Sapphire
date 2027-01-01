@@ -1,16 +1,7 @@
-//
-//  FocusSessionManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Foundation
 import Combine
 import AppKit
 import UserNotifications
-
-// MARK: - Models
 
 enum FocusPhase: String, Codable, Equatable {
     case idle
@@ -61,32 +52,6 @@ struct FocusStreakSnapshot: Equatable {
     let upcomingImmunityDays: [DateComponents]
 }
 
-enum FocusBlockCompletion {
-    case focusFinished
-    case breakFinished
-    case sessionFinished
-}
-
-private struct FocusBlockingSettings: Equatable {
-    let blockDuringBreaks: Bool
-    let intensity: FocusIntensity
-    let strictUnblockCooldown: TimeInterval
-    let mode: FocusBlockingMode
-    let blockedApps: Set<String>
-    let allowedApps: Set<String>
-    let blockedWebsites: Set<String>
-
-    init(_ settings: Settings) {
-        blockDuringBreaks = settings.focusBlockingDuringBreaks
-        intensity = settings.focusIntensity
-        strictUnblockCooldown = settings.focusStrictUnblockCooldown
-        mode = settings.focusBlockingMode
-        blockedApps = settings.focusBlockedApps
-        allowedApps = settings.focusAllowedApps
-        blockedWebsites = settings.focusBlockedWebsites
-    }
-}
-
 private struct FocusEnvironmentSettings: Equatable {
     let dimInactiveApps: Bool
     let dimInactiveOpacity: Double
@@ -117,8 +82,6 @@ private struct FocusAmbientSettings: Equatable {
     }
 }
 
-// MARK: - Main Manager
-
 @MainActor
 final class FocusSessionManager: ObservableObject {
     static let shared = FocusSessionManager()
@@ -137,13 +100,15 @@ final class FocusSessionManager: ObservableObject {
         return formatter
     }()
 
-    // MARK: Published state
+    @Published private(set) var timeline = FocusTimeline()
     @Published private(set) var phase: FocusPhase = .idle
     private(set) var remainingSeconds: TimeInterval = 0
     @Published private(set) var totalSeconds: TimeInterval = 0
     @Published private(set) var isPaused: Bool = false
     @Published private(set) var completedToday: TimeInterval = 0
     @Published private(set) var currentBlockIndex: Int = 0
+    @Published private(set) var currentRound: Int = 0
+    @Published private(set) var isLongBreak: Bool = false
 
     @Published private(set) var isFocusBlock: Bool = true
 
@@ -151,6 +116,7 @@ final class FocusSessionManager: ObservableObject {
 
     var isSessionActive: Bool { phase == .focusing || phase == .onBreak }
     var isRunning: Bool { isSessionActive && !isPaused }
+    var totalRounds: Int { timeline.plan.rounds }
 
     var blocksCompletedThisSession: Int { sessionCompletedBlocks }
 
@@ -170,13 +136,23 @@ final class FocusSessionManager: ObservableObject {
         blocker.hasPendingUnblockRequest(bundleID: bundleID)
     }
 
-    var focusIntensity: FocusIntensity { settingsModel.current.focusIntensity }
+    var sessionProfile: FocusProfile {
+        let store = FocusProfileStore.shared
+        if timeline.isActive, let id = UUID(uuidString: timeline.profileId), let profile = store.profile(id: id) {
+            return profile
+        }
+        return store.activeProfile
+    }
+
+    var focusIntensity: FocusIntensity {
+        timeline.isActive ? timeline.focusIntensity : FocusProfileStore.shared.activeProfile.intensity
+    }
 
     func requestProductiveWebsiteAccess(domain: String) -> Bool {
         blocker.requestProductiveWebsiteAccess(domain: domain)
     }
 
-    var canEndSessionEarly: Bool { settingsModel.current.focusIntensity.canEndSessionEarly }
+    var canEndSessionEarly: Bool { focusIntensity.canEndSessionEarly }
 
     var progress: Double {
         progress(at: Date())
@@ -188,8 +164,8 @@ final class FocusSessionManager: ObservableObject {
     }
 
     func remaining(at date: Date = Date()) -> TimeInterval {
-        guard isRunning, let startedAt else { return remainingSeconds }
-        return max(0, accumulatedElapsed - date.timeIntervalSince(startedAt))
+        guard timeline.isActive else { return 0 }
+        return timeline.remaining(at: date)
     }
 
     var remainingLabel: String {
@@ -198,52 +174,40 @@ final class FocusSessionManager: ObservableObject {
 
     var currentBlockEndDate: Date? {
         guard isSessionActive else { return nil }
-        if isPaused { return Date().addingTimeInterval(remainingSeconds) }
-        guard let startedAt else { return nil }
-        return startedAt.addingTimeInterval(accumulatedElapsed)
+        if isPaused { return Date().addingTimeInterval(remaining()) }
+        return timeline.endDateOfCurrentSegment()
     }
 
     static func format(_ time: TimeInterval) -> String {
         time.asStopwatchClock
     }
 
-    // MARK: Private state
-    private var completionTimer: Timer?
+    private var boundaryTimer: Timer?
+    private var appliedState: FocusTimelineState = .idle
+    private var appliedSessionID = ""
+    private var appliedSegmentIndex: Int?
+    private var blockStartDate: Date?
+    private var sessionCompletedBlocks = 0
+    private var localRevision: Int64 = 0
 
-    private func scheduleCompletionTimer() {
-        completionTimer?.invalidate()
-        completionTimer = nil
-        guard isRunning, let endDate = currentBlockEndDate else { return }
+    private static let timelineDefaultsKey = "focus.timeline.v1"
+    private static let revisionDefaultsKey = "focus.timeline.revision"
 
-        let delay = endDate.timeIntervalSinceNow
-        guard delay > 0 else {
-            finishCurrentBlock(completion: isFocusBlock ? .focusFinished : .breakFinished)
-            return
-        }
-
-        completionTimer = Timer.scheduledCoalescing(
+    private func scheduleBoundaryTimer() {
+        boundaryTimer?.invalidate()
+        boundaryTimer = nil
+        guard timeline.state == .running, let end = timeline.endDateOfCurrentSegment() else { return }
+        let delay = max(0.05, end.timeIntervalSinceNow)
+        boundaryTimer = Timer.scheduledCoalescing(
             withTimeInterval: delay,
             repeats: false,
             toleranceFraction: min(0.1, 0.25 / delay)
         ) { [weak self] _ in
             guard let self else { return }
-            self.completionTimer = nil
-            self.remainingSeconds = 0
-            self.finishCurrentBlock(completion: self.isFocusBlock ? .focusFinished : .breakFinished)
+            self.boundaryTimer = nil
+            self.refreshFromTimeline()
         }
     }
-
-    private func cancelCompletionTimer() {
-        completionTimer?.invalidate()
-        completionTimer = nil
-    }
-    private var startedAt: Date?
-    private var accumulatedElapsed: TimeInterval = 0
-    private var blockStartDate: Date?
-    private var plannedFocusDuration: TimeInterval = 25 * 60
-    private var plannedBreakDuration: TimeInterval = 5 * 60
-    private var blockCount = 0
-    private var sessionCompletedBlocks = 0
 
     private let settingsModel = SettingsModel.shared
     private let blocker: FocusBlocker
@@ -256,7 +220,6 @@ final class FocusSessionManager: ObservableObject {
     private var dailyURL: URL
     private var streakURL: URL
 
-    // MARK: Streak persistence
     private var immunityDays: [FocusImmunityDay] = []
     private var restoredStreakDayKeys: Set<String> = []
     private var streakMonthBook: [String: FocusStreakMonth] = [:]
@@ -274,9 +237,22 @@ final class FocusSessionManager: ObservableObject {
         loadDaily()
         loadStreaks()
 
-        settingsModel.changes(of: FocusBlockingSettings.init)
+        settingsModel.changes(of: \.focusStrictUnblockCooldown)
             .sink { [weak self] _ in
                 self?.syncBlocking()
+            }
+            .store(in: &cancellables)
+
+        NotificationCenter.default.publisher(for: .focusProfilesDidChange)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.syncBlocking() }
+            .store(in: &cancellables)
+
+        FocusProfileStore.shared.$activeProfileID
+            .dropFirst()
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.syncBlocking() }
             }
             .store(in: &cancellables)
 
@@ -288,64 +264,63 @@ final class FocusSessionManager: ObservableObject {
             .sink { [weak self] _ in self?.syncAmbientFromSettings() }
             .store(in: &cancellables)
 
+        restoreTimeline()
         syncBlocking()
         syncEnvironment()
         syncAmbientFromSettings()
     }
 
-    // MARK: - Control
-
     func startFocusSession() {
-        plannedFocusDuration = settingsModel.current.focusSessionDuration
-        plannedBreakDuration = settingsModel.current.focusBreakDuration
-        beginSession()
+        let profile = FocusProfileStore.shared.activeProfile
+        start(profile: profile, plan: profile.plan)
     }
 
     func startFocusSession(duration: TimeInterval) {
-        plannedFocusDuration = max(1, duration)
-        plannedBreakDuration = settingsModel.current.focusBreakDuration
-        beginSession()
+        let profile = FocusProfileStore.shared.activeProfile
+        var plan = profile.plan
+        plan.focusSeconds = max(60, Int(duration.rounded()))
+        start(profile: profile, plan: plan)
     }
 
-    private func beginSession() {
-        guard phase == .idle || phase == .finished else { return }
-        phase = .focusing
-        isFocusBlock = true
-        isPaused = false
-        blockCount = 0
-        sessionCompletedBlocks = 0
-        currentBlockIndex = 0
-        blockStartDate = Date()
-        totalSeconds = plannedFocusDuration
-        remainingSeconds = totalSeconds
-        startedAt = Date()
-        accumulatedElapsed = totalSeconds
-        cancelCompletionTimer()
-        scheduleCompletionTimer()
-        syncBlocking()
-        environmentManager.setEnabled(true)
-        startAmbientIfEnabled()
-        runStartAutomationShortcut()
-        refreshShortcutTimerIfNeeded()
-        ensureNotificationAuthorization()
+    func startScheduledSession(profile: FocusProfile, focusSeconds: Int?, sessionID: String, occurrence: Date) {
+        guard !isSessionActive, timeline.sessionId != sessionID else { return }
+        var plan = profile.plan
+        if let focusSeconds { plan.focusSeconds = max(60, focusSeconds) }
+        start(profile: profile, plan: plan, sessionID: sessionID, changedAt: FocusTimeline.epochMillis(occurrence))
+    }
+
+    private func start(profile: FocusProfile, plan: FocusSessionPlan, sessionID: String = UUID().uuidString, changedAt: Int64? = nil) {
+        guard !isSessionActive else { return }
+        let now = Date()
+        commit(changedAt: changedAt) { t in
+            t.sessionId = sessionID
+            t.state = .running
+            t.profileId = profile.id.uuidString
+            t.profileName = profile.name
+            t.intensity = profile.intensity.rawValue
+            t.plan = plan
+            t.extras = []
+            t.anchorAt = FocusTimeline.epochMillis(now)
+            t.anchorElapsed = 0
+        }
     }
 
     func pauseSession() {
         guard isSessionActive, !isPaused else { return }
-        let pausedRemaining = remaining()
-        isPaused = true
-        remainingSeconds = pausedRemaining
-        accumulatedElapsed = pausedRemaining
-        startedAt = nil
-        cancelCompletionTimer()
+        let now = Date()
+        commit { t in
+            t.anchorElapsed = Int(t.elapsed(at: now))
+            t.anchorAt = FocusTimeline.epochMillis(now)
+            t.state = .paused
+        }
     }
 
     func resumeSession() {
         guard isSessionActive, isPaused else { return }
-        isPaused = false
-        startedAt = Date()
-        cancelCompletionTimer()
-        scheduleCompletionTimer()
+        commit { t in
+            t.anchorAt = FocusTimeline.epochMillis()
+            t.state = .running
+        }
     }
 
     func togglePause() {
@@ -354,108 +329,224 @@ final class FocusSessionManager: ObservableObject {
 
     func stopSession() {
         guard canEndSessionEarly else { return }
-        finishStoppedSession()
+        endSession()
     }
 
     func stopSessionFromSync() {
-        finishStoppedSession()
+        endSession()
     }
 
-    private func finishStoppedSession() {
-        guard isSessionActive || phase == .finished else { return }
-        recordCompletedSessionIfNeeded()
-        phase = .idle
-        isFocusBlock = true
-        isPaused = false
-        currentBlockIndex = 0
-        cancelCompletionTimer()
-        startedAt = nil
-        accumulatedElapsed = 0
-        syncBlocking()
-        teardownEnvironment()
-        stopShortcutTimerIfNeeded()
+    func dismissFinishedSession() {
+        guard phase == .finished else { return }
+        endSession()
+    }
+
+    private func endSession() {
+        guard timeline.isActive || phase == .finished else { return }
+        commit { t in
+            t.state = .idle
+        }
     }
 
     func postponeBreak(by extra: TimeInterval = 5 * 60) {
         guard isSessionActive, isFocusBlock else { return }
-        let added = max(0, extra)
-        let updatedRemaining = remaining() + added
-        remainingSeconds = updatedRemaining
-        accumulatedElapsed = updatedRemaining
-        totalSeconds = updatedRemaining
-        if !isPaused { startedAt = Date() }
-        scheduleCompletionTimer()
+        extend(by: extra)
     }
 
-    func skipBlock() {
-        guard isSessionActive, !isFocusBlock else { return }
-        finishCurrentBlock(completion: .breakFinished)
-    }
-
-    private func finishCurrentBlock(completion: FocusBlockCompletion) {
-        cancelCompletionTimer()
-        startedAt = nil
-
-        switch completion {
-        case .focusFinished:
-            sessionCompletedBlocks += 1
-            recordCompletedSessionIfNeeded()
-            blockCount += 1
-            if settingsModel.current.focusBreakEnabled && plannedBreakDuration > 0 {
-                phase = .onBreak
-                isFocusBlock = false
-                currentBlockIndex = blockCount
-                totalSeconds = plannedBreakDuration
-                remainingSeconds = totalSeconds
-                accumulatedElapsed = totalSeconds
-                isPaused = false
-                startedAt = Date()
-                scheduleCompletionTimer()
-                syncBlocking()
-                NotificationCenter.default.post(name: .focusSessionBlockCompleted, object: nil, userInfo: ["phase": "break"])
-                postCompletionNotification(
-                    title: String(localized: "Focus block complete "),
-                    body: String(localized: "Great work! Time for a \(String(Int(plannedBreakDuration / 60))) minute break.")
-                )
-            } else {
-                finishSession()
+    func extend(by extra: TimeInterval = 5 * 60) {
+        guard isSessionActive, let segment = timeline.currentSegment() else { return }
+        let added = max(0, Int(extra.rounded()))
+        guard added > 0 else { return }
+        commit { t in
+            if t.extras.count <= segment.index {
+                t.extras.append(contentsOf: Array(repeating: 0, count: segment.index + 1 - t.extras.count))
             }
-        case .breakFinished:
-            phase = .focusing
-            isFocusBlock = true
-            currentBlockIndex = blockCount
-            totalSeconds = plannedFocusDuration
-            remainingSeconds = totalSeconds
-            accumulatedElapsed = totalSeconds
-            isPaused = false
-            startedAt = Date()
-            blockStartDate = Date()
-            scheduleCompletionTimer()
-            syncBlocking()
-            NotificationCenter.default.post(name: .focusSessionBlockCompleted, object: nil, userInfo: ["phase": "focus"])
-            postCompletionNotification(
-                title: String(localized: "Break over "),
-                body: String(localized: "Back to it — new focus block started.")
-            )
-        case .sessionFinished:
-            finishSession()
+            t.extras[segment.index] += added
         }
     }
 
-    private func finishSession() {
-        phase = .finished
-        isFocusBlock = true
-        isPaused = false
-        currentBlockIndex = 0
-        cancelCompletionTimer()
-        startedAt = nil
-        accumulatedElapsed = 0
+    func skipBlock() {
+        guard isSessionActive, !isFocusBlock, let segment = timeline.currentSegment() else { return }
+        let now = Date()
+        commit { t in
+            t.anchorElapsed = Int(segment.end.rounded(.up))
+            t.anchorAt = FocusTimeline.epochMillis(now)
+        }
+    }
+
+    func applyRemoteTimeline(_ incoming: FocusTimeline, receivedAt: Date = Date()) {
+        let remote = incoming.adjustedForSkew(receivedAt: receivedAt)
+        guard remote.wins(over: timeline) else { return }
+        localRevision = max(localRevision, remote.revision)
+        if remote.isActive, let id = UUID(uuidString: remote.profileId),
+           FocusProfileStore.shared.profile(id: id) != nil,
+           FocusProfileStore.shared.activeProfileID != id {
+            FocusProfileStore.shared.select(id)
+        }
+        timeline = remote
+        persistTimeline()
+        refreshFromTimeline()
+    }
+
+    private func commit(changedAt: Int64? = nil, _ mutate: (inout FocusTimeline) -> Void) {
+        var t = timeline
+        mutate(&t)
+        localRevision = max(localRevision, t.revision) + 1
+        t.revision = localRevision
+        t.changedAt = changedAt ?? FocusTimeline.epochMillis()
+        t.origin = "mac"
+        t.v = 1
+        timeline = t
+        persistTimeline()
+        refreshFromTimeline()
+    }
+
+    private func persistTimeline() {
+        let defaults = UserDefaults.standard
+        if let data = try? JSONEncoder().encode(timeline) {
+            defaults.set(data, forKey: Self.timelineDefaultsKey)
+        }
+        defaults.set(NSNumber(value: localRevision), forKey: Self.revisionDefaultsKey)
+    }
+
+    private func restoreTimeline() {
+        let defaults = UserDefaults.standard
+        localRevision = (defaults.object(forKey: Self.revisionDefaultsKey) as? NSNumber)?.int64Value ?? 0
+        guard let data = defaults.data(forKey: Self.timelineDefaultsKey),
+              var restored = try? JSONDecoder().decode(FocusTimeline.self, from: data) else { return }
+        localRevision = max(localRevision, restored.revision)
+        if restored.state == .finished { restored.state = .idle }
+        timeline = restored
+        refreshFromTimeline(announce: false)
+    }
+
+    private func refreshFromTimeline(now: Date = Date(), announce: Bool = true) {
+        if timeline.isFinished(at: now) {
+            timeline.state = .finished
+            persistTimeline()
+        }
+        let t = timeline
+        let segment = t.isActive ? t.currentSegment(at: now) : nil
+        let wasActive = appliedState == .running || appliedState == .paused
+        let sameSession = appliedSessionID == t.sessionId
+
+        if wasActive, !t.isActive || !sameSession {
+            if t.state == .finished, sameSession {
+                completeSegments(through: t.segments().count - 1, timeline: t, now: now)
+                finishSessionEffects(announce: announce)
+            } else {
+                recordPartialBlock(now: now)
+                stopSessionEffects()
+            }
+        }
+
+        if t.isActive, wasActive, sameSession, let previous = appliedSegmentIndex, let segment, segment.index > previous {
+            completeSegments(through: segment.index - 1, timeline: t, now: now)
+            announceSegment(segment, timeline: t, announce: announce)
+        }
+
+        if t.isActive, !wasActive || !sameSession {
+            let currentIndex = segment?.index ?? 0
+            sessionCompletedBlocks = t.segments().filter { $0.isFocus && $0.index < currentIndex }.count
+            appliedSegmentIndex = segment?.index
+            beginSessionEffects(announce: announce)
+        }
+
+        appliedState = t.state
+        appliedSessionID = t.sessionId
+        if let segment {
+            if appliedSegmentIndex != segment.index || blockStartDate == nil {
+                blockStartDate = segment.isFocus ? now.addingTimeInterval(-(t.elapsed(at: now) - segment.start)) : nil
+            }
+            appliedSegmentIndex = segment.index
+        } else {
+            appliedSegmentIndex = nil
+            blockStartDate = nil
+        }
+
+        let nextPhase: FocusPhase = {
+            guard t.isActive, let segment else { return t.state == .finished ? .finished : .idle }
+            return segment.isFocus ? .focusing : .onBreak
+        }()
+        if phase != nextPhase { phase = nextPhase }
+        let paused = t.state == .paused
+        if isPaused != paused { isPaused = paused }
+        let focusBlock = segment?.isFocus ?? true
+        if isFocusBlock != focusBlock { isFocusBlock = focusBlock }
+        let longBreak = segment?.isLongBreak ?? false
+        if isLongBreak != longBreak { isLongBreak = longBreak }
+        let round = segment?.round ?? 0
+        if currentRound != round { currentRound = round }
+        let index = segment?.index ?? 0
+        if currentBlockIndex != index { currentBlockIndex = index }
+        let length = segment?.duration ?? 0
+        if totalSeconds != length { totalSeconds = length }
+        remainingSeconds = t.isActive ? t.remaining(at: now) : 0
+
         syncBlocking()
+        scheduleBoundaryTimer()
+    }
+
+    private func completeSegments(through lastIndex: Int, timeline t: FocusTimeline, now: Date) {
+        guard let first = appliedSegmentIndex else { return }
+        let segments = t.segments()
+        guard first <= lastIndex, lastIndex < segments.count else { return }
+        for segment in segments[first...lastIndex] where segment.isFocus {
+            sessionCompletedBlocks += 1
+            recordBlock(startedAt: now.addingTimeInterval(-segment.duration), duration: segment.duration, planned: segment.duration)
+        }
+        blockStartDate = nil
+    }
+
+    private func recordPartialBlock(now: Date) {
+        guard isFocusBlock, let start = blockStartDate else { return }
+        let actual = now.timeIntervalSince(start)
+        guard actual >= 5 else { return }
+        recordBlock(startedAt: start, duration: actual, planned: totalSeconds)
+        blockStartDate = nil
+    }
+
+    private func announceSegment(_ segment: FocusSegment, timeline t: FocusTimeline, announce: Bool) {
+        NotificationCenter.default.post(
+            name: .focusSessionBlockCompleted, object: nil,
+            userInfo: ["phase": segment.isFocus ? "focus" : "break"]
+        )
+        guard announce else { return }
+        if segment.isFocus {
+            postCompletionNotification(
+                title: String(localized: "Break over"),
+                body: String(localized: "Round \(segment.round + 1) of \(t.plan.rounds) starts now.")
+            )
+        } else {
+            let minutes = Int((segment.duration / 60).rounded())
+            postCompletionNotification(
+                title: segment.isLongBreak ? String(localized: "Time for a long break") : String(localized: "Focus block complete"),
+                body: String(localized: "Great work! Take a \(minutes) minute break.")
+            )
+        }
+    }
+
+    private func beginSessionEffects(announce: Bool) {
+        environmentManager.setEnabled(true)
+        startAmbientIfEnabled()
+        guard announce else { return }
+        runStartAutomationShortcut()
+        refreshShortcutTimerIfNeeded()
+        ensureNotificationAuthorization()
+    }
+
+    private func stopSessionEffects() {
+        teardownEnvironment()
+        stopShortcutTimerIfNeeded()
+    }
+
+    private func finishSessionEffects(announce: Bool) {
         teardownEnvironment()
         stopShortcutTimerIfNeeded()
         NotificationCenter.default.post(name: .focusSessionEnded, object: nil)
+        guard announce else { return }
         postCompletionNotification(
-            title: String(localized: "Focus session complete "),
+            title: String(localized: "Focus session complete"),
             body: Self.completionMessage(blocks: sessionCompletedBlocks, total: Self.format(completedToday))
         )
     }
@@ -466,8 +557,6 @@ final class FocusSessionManager: ObservableObject {
         }
         return String(localized: "You finished \(String(blocks)) blocks. Total focus today: \(total).")
     }
-
-    // MARK: - Local notifications
 
     private func ensureNotificationAuthorization() {
         let center = UNUserNotificationCenter.current()
@@ -495,16 +584,14 @@ final class FocusSessionManager: ObservableObject {
         }
     }
 
-    private func recordCompletedSessionIfNeeded() {
-        guard isFocusBlock, let blockStart = blockStartDate else { return }
-        let now = Date()
-        let actual = now.timeIntervalSince(blockStart)
+    private func recordBlock(startedAt: Date, duration actual: TimeInterval, planned: TimeInterval) {
         guard actual >= 5 else { return }
+        let finishedAt = startedAt.addingTimeInterval(actual)
         let record = CompletedFocusSession(
             id: UUID(),
-            startedAt: blockStart,
-            finishedAt: now,
-            plannedDuration: plannedFocusDuration,
+            startedAt: startedAt,
+            finishedAt: finishedAt,
+            plannedDuration: planned,
             actualDuration: actual,
             completedBlocks: max(1, sessionCompletedBlocks)
         )
@@ -526,8 +613,6 @@ final class FocusSessionManager: ObservableObject {
             .filter { $0.date == Calendar.current.dateComponents([.year, .month, .day], from: Date()) }
             .reduce(0) { $0 + $1.totalSeconds }
     }
-
-    // MARK: - History persistence
 
     private func loadHistory() {
         guard let data = try? Data(contentsOf: historyURL),
@@ -570,8 +655,6 @@ final class FocusSessionManager: ObservableObject {
         }
     }
 
-    // MARK: - Computed Stats
-
     var totalFocusTimeAllTime: TimeInterval {
         dailyRecords.reduce(0) { $0 + $1.totalSeconds }
     }
@@ -584,8 +667,6 @@ final class FocusSessionManager: ObservableObject {
         guard totalSessionCountAllTime > 0 else { return 0 }
         return totalFocusTimeAllTime / Double(totalSessionCountAllTime)
     }
-
-    // MARK: - Streak (immunity days + streak passes)
 
     private static let immunityLeadDays = 3
 
@@ -654,8 +735,6 @@ final class FocusSessionManager: ObservableObject {
         return true
     }
 
-    // MARK: Monthly streak pass allowance (by subscription tier)
-
     var streakPassBaseAllowance: Int {
         switch SubscriptionAccess.resolvedTier() {
         case .ultra: return 4
@@ -685,8 +764,6 @@ final class FocusSessionManager: ObservableObject {
         month.used += 1
         currentStreakMonth = month
     }
-
-    // MARK: Immunity days
 
     func canScheduleImmunity(on date: Date) -> Bool {
         let cal = Calendar.current
@@ -782,6 +859,14 @@ final class FocusSessionManager: ObservableObject {
             .map { (date: $0.date, seconds: $0.totalSeconds) }
     }
 
+    var totalFocusSeconds: TimeInterval {
+        dailyRecords.reduce(0) { $0 + $1.totalSeconds }
+    }
+
+    var totalRoundsCompleted: Int {
+        dailyRecords.reduce(0) { $0 + $1.sessionCount }
+    }
+
     var weeklyData: [(label: String, seconds: TimeInterval)] {
         let cal = Calendar.current
         let today = cal.startOfDay(for: Date())
@@ -801,28 +886,29 @@ final class FocusSessionManager: ObservableObject {
         }
     }
 
-    // MARK: - Blocking
-
     private func syncBlocking() {
         let settings = settingsModel.settings
-        let enabled = isSessionActive && (isFocusBlock || settings.focusBlockingDuringBreaks)
+        let profile = sessionProfile
+        let blockDuringBreaks = timeline.isActive ? timeline.plan.blockDuringBreaks : profile.blockDuringBreaks
+        let enabled = isSessionActive && profile.blockingEnabled && (isFocusBlock || blockDuringBreaks)
+        let websites = profile.effectiveWebsites()
         blocker.setBlocking(
             enabled: enabled,
-            apps: Array(settings.focusBlockedApps),
-            websites: Array(settings.focusBlockedWebsites),
-            intensity: settings.focusIntensity,
+            apps: Array(profile.blockedMacApps),
+            websites: Array(websites),
+            intensity: focusIntensity,
             strictCooldown: settings.focusStrictUnblockCooldown,
-            mode: settings.focusBlockingMode,
-            allowedApps: Array(settings.focusAllowedApps)
+            mode: profile.blockingMode,
+            allowedApps: Array(profile.allowedMacApps)
         )
         websiteBlocker.setEnabled(
-            enabled && !settings.focusBlockedWebsites.isEmpty,
-            domains: settings.focusBlockedWebsites,
+            enabled && !websites.isEmpty,
+            domains: websites,
             productiveAccessValidator: { [weak self] domain in
                 self?.requestProductiveWebsiteAccess(domain: domain) ?? false
             }
         )
-        syncNotificationSuppression(enabled: enabled, settings: settings)
+        syncNotificationSuppression(enabled: enabled, intensity: focusIntensity, apps: profile.blockedMacApps)
     }
 
     private func syncEnvironment() {
@@ -843,8 +929,6 @@ final class FocusSessionManager: ObservableObject {
         ambientManager.stop()
         runEndAutomationShortcut()
     }
-
-    // MARK: - Ambient sounds
 
     private func startAmbientIfEnabled() {
         let settings = settingsModel.settings
@@ -867,8 +951,6 @@ final class FocusSessionManager: ObservableObject {
         }
     }
 
-    // MARK: - Shortcuts automation (focusedOS-style start/stop hooks)
-
     private func runStartAutomationShortcut() {
         let name = settingsModel.current.focusStartShortcutName
         guard !name.isEmpty else { return }
@@ -889,15 +971,13 @@ final class FocusSessionManager: ObservableObject {
         ShortcutsCatalog.shared.requestRefresh(force: true)
     }
 
-    private func syncNotificationSuppression(enabled: Bool, settings: Settings) {
-        guard enabled, settings.focusIntensity.suppressesNotifications else {
+    private func syncNotificationSuppression(enabled: Bool, intensity: FocusIntensity, apps: Set<String>) {
+        guard enabled, intensity.suppressesNotifications else {
             notificationSuppressor.restoreAll()
             return
         }
-        notificationSuppressor.suppress(Array(settings.focusBlockedApps))
+        notificationSuppressor.suppress(Array(apps))
     }
-
-    // MARK: - System Clock integration (Shortcuts)
 
     private static let shortcutNames: [String: String] = [
         "startTimer": "Start Timer",
@@ -944,8 +1024,6 @@ final class FocusSessionManager: ObservableObject {
         }
     }
 }
-
-// MARK: - Notifications
 
 extension Notification.Name {
     static let focusSessionBlockCompleted = Notification.Name("com.sapphire.focusBlockCompleted")

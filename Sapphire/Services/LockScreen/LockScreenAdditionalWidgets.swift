@@ -1,13 +1,5 @@
-//
-//  LockScreenAdditionalWidgets.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import SwiftUI
 import AppKit
-
-// MARK: - Shared helpers
 
 private func lockScreenFormatTimer(_ seconds: TimeInterval) -> String {
     let clamped = max(0, seconds.isFinite ? seconds : 0)
@@ -20,8 +12,6 @@ private func lockScreenFormatTimer(_ seconds: TimeInterval) -> String {
     }
     return String(format: "%d:%02d", minutes, secs)
 }
-
-// MARK: - Info widgets
 
 struct LockScreenCaffeineInfoView: View {
     @ObservedObject private var caffeineManager = CaffeineManager.shared
@@ -222,8 +212,6 @@ struct LockScreenSystemInfoView: View {
         }
     }
 }
-
-// MARK: - Mini widgets
 
 struct LockScreenCaffeineMiniWidget: View {
     @ObservedObject private var caffeineManager = CaffeineManager.shared
@@ -450,8 +438,6 @@ struct LockScreenSystemMiniWidget: View {
         }
     }
 }
-
-// MARK: - Main widgets
 
 struct LockScreenBatteryMainView: View {
     var body: some View {

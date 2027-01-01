@@ -1,9 +1,3 @@
-//
-//  ClipboardPreviewPane.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-
 import AppKit
 import ImageIO
 import QuickLookThumbnailing

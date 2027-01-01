@@ -1,9 +1,3 @@
-//
-//  FocusProfileStore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import Foundation
 import Combine
 
@@ -13,7 +7,7 @@ final class FocusProfileStore: ObservableObject {
 
     @Published private(set) var profiles: [FocusProfile] = []
     @Published var activeProfileID: UUID {
-        didSet { persist(); pushActiveIntoSettings() }
+        didSet { persist() }
     }
 
     var activeProfile: FocusProfile {
@@ -24,7 +18,6 @@ final class FocusProfileStore: ObservableObject {
 
     private let url: URL
     private var cancellables = Set<AnyCancellable>()
-    private var suppressingSettingsMirror = false
     private var remoteMutationDepth = 0
     private var suppressNotifyUntil = Date.distantPast
 
@@ -35,16 +28,7 @@ final class FocusProfileStore: ObservableObject {
         url = base.appendingPathComponent("focus-profiles.json")
         activeProfileID = UUID()
         loadOrMigrate()
-        SettingsModel.shared.$settings
-            .dropFirst()
-            .debounce(for: .milliseconds(400), scheduler: RunLoop.main)
-            .sink { [weak self] settings in
-                self?.pullFromSettingsIfLegacy(settings)
-            }
-            .store(in: &cancellables)
     }
-
-    // MARK: - CRUD
 
     func profile(id: UUID) -> FocusProfile? {
         profiles.first(where: { $0.id == id })
@@ -59,7 +43,6 @@ final class FocusProfileStore: ObservableObject {
             profiles.append(next)
         }
         persist()
-        if next.id == activeProfileID { pushActiveIntoSettings() }
         notifyProfilesChanged()
     }
 
@@ -86,7 +69,6 @@ final class FocusProfileStore: ObservableObject {
         p.updatedAt = Date()
         profiles[idx] = p
         persist()
-        pushActiveIntoSettings()
         notifyProfilesChanged()
     }
 
@@ -99,31 +81,23 @@ final class FocusProfileStore: ObservableObject {
             activeProfileID = list[0].id
         }
         persist()
-        pushActiveIntoSettings()
         notifyProfilesChanged()
     }
 
     func beginRemoteMutation() {
         remoteMutationDepth += 1
-        suppressingSettingsMirror = true
         suppressNotifyUntil = Date().addingTimeInterval(1.5)
     }
 
     func endRemoteMutation() {
         remoteMutationDepth = max(0, remoteMutationDepth - 1)
         suppressNotifyUntil = Date().addingTimeInterval(1.5)
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.remoteMutationDepth == 0 else { return }
-            self.suppressingSettingsMirror = false
-        }
     }
 
     private func notifyProfilesChanged() {
         guard remoteMutationDepth == 0, Date() >= suppressNotifyUntil else { return }
         NotificationCenter.default.post(name: .focusProfilesDidChange, object: nil)
     }
-
-    // MARK: - Persist
 
     private struct DiskPayload: Codable {
         var profiles: [FocusProfile]
@@ -144,7 +118,6 @@ final class FocusProfileStore: ObservableObject {
             activeProfileID = payload.profiles.contains(where: { $0.id == payload.activeProfileID })
                 ? payload.activeProfileID
                 : payload.profiles[0].id
-            pushActiveIntoSettings()
             return
         }
 
@@ -162,63 +135,6 @@ final class FocusProfileStore: ObservableObject {
         seeded[0].blockedWebsites = settings.focusBlockedWebsites
         profiles = seeded
         activeProfileID = seeded[0].id
-        persist()
-        pushActiveIntoSettings()
-    }
-
-    func pushActiveIntoSettings() {
-        suppressingSettingsMirror = true
-        let p = activeProfile
-        var s = SettingsModel.shared.settings
-        s.focusSessionDuration = TimeInterval(p.durationSeconds)
-        s.focusBreakEnabled = p.breakEnabled
-        s.focusBreakDuration = TimeInterval(p.breakSeconds)
-        s.focusIntensity = p.intensity
-        s.focusBlockingMode = p.blockingMode
-        s.focusBlockingEnabled = p.blockingEnabled
-        s.focusBlockingDuringBreaks = p.blockDuringBreaks
-        s.focusBlockedApps = p.blockedMacApps
-        s.focusAllowedApps = p.allowedMacApps
-        s.focusBlockedWebsites = p.blockedWebsites.union(p.social.resolvedWebsiteDomains())
-        if s != SettingsModel.shared.settings {
-            SettingsModel.shared.settings = s
-        }
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.remoteMutationDepth == 0 else { return }
-            self.suppressingSettingsMirror = false
-        }
-    }
-
-    private func pullFromSettingsIfLegacy(_ settings: Settings) {
-        guard !suppressingSettingsMirror, remoteMutationDepth == 0 else { return }
-        guard let idx = profiles.firstIndex(where: { $0.id == activeProfileID }) else { return }
-        var p = profiles[idx]
-        let socialDomains = p.social.resolvedWebsiteDomains()
-        let nextWebsites = settings.focusBlockedWebsites.subtracting(socialDomains)
-        guard p.durationSeconds != Int(settings.focusSessionDuration)
-            || p.breakEnabled != settings.focusBreakEnabled
-            || p.breakSeconds != Int(settings.focusBreakDuration)
-            || p.intensity != settings.focusIntensity
-            || p.blockingMode != settings.focusBlockingMode
-            || p.blockingEnabled != settings.focusBlockingEnabled
-            || p.blockDuringBreaks != settings.focusBlockingDuringBreaks
-            || p.blockedMacApps != settings.focusBlockedApps
-            || p.allowedMacApps != settings.focusAllowedApps
-            || p.blockedWebsites != nextWebsites
-        else { return }
-
-        p.durationSeconds = Int(settings.focusSessionDuration)
-        p.breakEnabled = settings.focusBreakEnabled
-        p.breakSeconds = Int(settings.focusBreakDuration)
-        p.intensity = settings.focusIntensity
-        p.blockingMode = settings.focusBlockingMode
-        p.blockingEnabled = settings.focusBlockingEnabled
-        p.blockDuringBreaks = settings.focusBlockingDuringBreaks
-        p.blockedMacApps = settings.focusBlockedApps
-        p.allowedMacApps = settings.focusAllowedApps
-        p.blockedWebsites = nextWebsites
-        p.updatedAt = Date()
-        profiles[idx] = p
         persist()
     }
 }

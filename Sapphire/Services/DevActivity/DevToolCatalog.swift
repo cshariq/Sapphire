@@ -1,10 +1,3 @@
-//
-//  DevToolCatalog.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import Foundation
 import SwiftUI
 
@@ -146,8 +139,6 @@ extension String {
 
 enum DevToolCatalog {
 
-    // MARK: - Tools
-
     static let claude = DevTool(id: "claude", displayName: "Claude", symbol: "sparkle", tint: Color(red: 0.85, green: 0.47, blue: 0.29))
     static let codex = DevTool(id: "codex", displayName: "Codex", symbol: "chevron.left.forwardslash.chevron.right", tint: Color(red: 0.10, green: 0.72, blue: 0.61))
     static let cursor = DevTool(id: "cursor", displayName: "Cursor", symbol: "cursorarrow.rays", tint: Color(red: 0.35, green: 0.55, blue: 0.95))
@@ -174,8 +165,6 @@ enum DevToolCatalog {
     static let python = DevTool(id: "python", displayName: "Python", symbol: "chevron.left.forwardslash.chevron.right", tint: Color(red: 0.22, green: 0.45, blue: 0.70))
     static let git = DevTool(id: "git", displayName: "Git", symbol: "arrow.triangle.branch", tint: Color(red: 0.94, green: 0.33, blue: 0.20))
     static let packageManager = DevTool(id: "packages", displayName: "Packages", symbol: "shippingbox.fill", tint: Color(red: 0.85, green: 0.30, blue: 0.30))
-
-    // MARK: - Terminals
 
     static let terminalPathFragments: [String] = [
         "/terminal.app/", "/iterm.app/", "/warp.app/", "/ghostty.app/",
@@ -228,8 +217,6 @@ enum DevToolCatalog {
         }
         return false
     }
-
-    // MARK: - Rules
 
     static let rules: [DevToolRule] = aiRules + buildRules
 

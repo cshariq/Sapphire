@@ -1,9 +1,3 @@
-//
-//  SystemMemorySnapshot.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import Darwin
 import Foundation
 

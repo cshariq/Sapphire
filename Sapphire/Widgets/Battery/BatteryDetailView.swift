@@ -1,9 +1,3 @@
-//
-//  BatteryDetailView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-01
-
 import SwiftUI
 
 @MainActor
@@ -44,14 +38,9 @@ struct BatteryDetailView: View {
         !stats.isCharging && stats.powerAdapterInfo != nil && batteryEstimator.batteryLevel < 100
     }
 
-    // MARK: - Charge limit (drag the pill across the battery bar)
-
     private var chargeLimit: Int { settings.settings.batteryChargeLimit }
-    /// Without battery management there is no limit to show or drag.
     private var managesCharging: Bool { settings.settings.batteryManagementEnabled }
     private var displayedLimit: Double { dragLimit ?? Double(chargeLimit) }
-
-    // MARK: - System Power hero (mirrors the Settings power hero card)
 
     private var power: SystemPowerReading {
         SystemPowerReading(
@@ -89,8 +78,6 @@ struct BatteryDetailView: View {
             chargeLimitMessageTask?.cancel()
         }
     }
-
-    // MARK: - Sections
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {

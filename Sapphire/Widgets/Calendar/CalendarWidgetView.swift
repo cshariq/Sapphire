@@ -1,10 +1,3 @@
-//
-//  CalendarWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-06-27.
-//
-
 import SwiftUI
 import EventKit
 
@@ -126,9 +119,6 @@ struct CalendarWidgetView: View {
                     }
                     .scrollTargetLayout()
                 }
-                // Inset with content margins, not padding on the stack: scroll-to-id and view-aligned
-                // snapping ignore padding outside the scroll target layout, so the strip opened and
-                // snapped with the centred day two cells before the selected one (issues #205, #215).
                 .contentMargins(.horizontal, horizontalPadding, for: .scrollContent)
                 .coordinateSpace(DynamicDayView.stripSpace)
                 .scrollTargetBehavior(.viewAligned)
@@ -139,11 +129,9 @@ struct CalendarWidgetView: View {
                     }
                     recenter(on: viewModel.today, using: scrollProxy)
                 }
-                // The margins depend on the width: keep the selected day centred if the strip resizes.
                 .onChange(of: containerWidth) { _, _ in
                     recenter(on: viewModel.selectedDate, using: scrollProxy)
                 }
-                // Selection changed elsewhere (detail view, day rollover): follow it.
                 .onChange(of: viewModel.selectedDate) { _, newDate in
                     guard !(centeredDate?.isSameDay(as: newDate) ?? false) else { return }
                     recenter(on: newDate, using: scrollProxy)
@@ -158,12 +146,9 @@ struct CalendarWidgetView: View {
                 }
             }
         }
-        // Tall enough for the centred day at full size; the scroll view clips anything taller.
         .frame(height: 42)
     }
 
-    /// Scrolls `date` to the centre without letting the resulting position updates
-    /// (or layout passes around them) count as a user scroll.
     private func recenter(on date: Date, using scrollProxy: ScrollViewProxy) {
         guard let target = viewModel.dates.first(where: { $0.isSameDay(as: date) }) else { return }
         ignoreScrollSelectionUntil = Date().addingTimeInterval(0.35)
@@ -283,7 +268,6 @@ struct DynamicDayView: View {
         .fixedSize()
         .visualEffect { content, proxy in
             let factor = Self.focusFactor(proxy, centerX: centerX)
-            // Drawn at the centred size and only scaled down: scaling rendered text up pixelates it.
             return content
                 .scaleEffect(0.5 + factor * 0.5)
                 .opacity(0.5 + factor * 0.5)
@@ -307,8 +291,6 @@ struct DynamicDayView: View {
         return Color(red: Double(resolved.red), green: Double(resolved.green), blue: Double(resolved.blue))
     }
 
-    /// Named on the strip's scroll view, so x is measured from its visible leading edge.
-    /// (`.scrollView` space starts at the leading content margin instead.)
     static let stripSpace = NamedCoordinateSpace.named("CalendarDayStrip")
 
     private static func focusFactor(_ proxy: GeometryProxy, centerX: CGFloat) -> CGFloat {

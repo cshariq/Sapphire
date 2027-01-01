@@ -1,10 +1,3 @@
-//
-//  DevTerminalBridge.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import ApplicationServices
 import Darwin
@@ -27,8 +20,6 @@ enum DevTerminalSendResult: Equatable {
 }
 
 nonisolated enum DevTerminalBridge {
-
-    // MARK: - Reading
 
     static let outputCharacterLimit = 6000
 
@@ -67,8 +58,6 @@ nonisolated enum DevTerminalBridge {
         guard !trimmed.isEmpty else { return nil }
         return trimmed.count > outputCharacterLimit ? String(trimmed.suffix(outputCharacterLimit)) : trimmed
     }
-
-    // MARK: - Typing
 
     static func send(_ text: String, host: DevTerminalHost, tty: String?) async -> DevTerminalSendResult {
         let line = text.replacingOccurrences(of: "\r\n", with: "\n")
@@ -163,8 +152,6 @@ nonisolated enum DevTerminalBridge {
         }
     }
 
-    // MARK: - Process control
-
     @discardableResult
     static func interrupt(pid: pid_t, foregroundProcessGroup: pid_t?) -> Bool {
         if let group = foregroundProcessGroup, group > 1, killpg(group, SIGINT) == 0 { return true }
@@ -175,8 +162,6 @@ nonisolated enum DevTerminalBridge {
     static func terminate(pid: pid_t) -> Bool {
         kill(pid, SIGTERM) == 0
     }
-
-    // MARK: - Windows
 
     @MainActor
     static func focus(host: DevTerminalHost, tty: String?) {
@@ -232,8 +217,6 @@ nonisolated enum DevTerminalBridge {
         """
         DispatchQueue.global(qos: .userInitiated).async { _ = runOSAScript(script, timeout: 8) }
     }
-
-    // MARK: - osascript
 
     static func runOSAScript(_ source: String, timeout: TimeInterval) -> String? {
         let process = Process()

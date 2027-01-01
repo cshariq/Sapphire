@@ -1,10 +1,3 @@
-//
-//  AppModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 205-07-06.
-//
-
 import SwiftUI
 import NearbyShare
 import EventKit
@@ -64,6 +57,7 @@ enum NotchWidgetMode: Hashable {
     case appActivityDetail
     case devDashboard
     case devActivityDetail
+    case terminal
     case agentS
     case blipHub
     case circleToSearch
@@ -92,6 +86,8 @@ enum NotchWidgetMode: Hashable {
             hasher.combine(25)
         case .clipboardPlayer:
             hasher.combine(26)
+        case .terminal:
+            hasher.combine(45)
         case .mirrorPlayer:
             hasher.combine(27)
         case .musicQueueAndPlaylists:
@@ -313,14 +309,24 @@ enum StandardActivityData: Equatable {
     case nearbyTransfer(payload: NearbyTransferPayload)
     case hud(type: HUDType)
     case reminder(reminder: EKReminder)
-    case lockScreen
-    case unlocked
+    case lockScreen(showsFace: Bool = false)
+    case unlocked(showsFace: Bool = false)
     case capsLock(isOn: Bool)
     case snapDragHint
+    case faceIDPrompt(state: FaceIDPromptBadge.State, showsFace: Bool = false)
     case updateAvailable(version: String)
     case stats(payload: StatsPayload)
+    case game(payload: GameStatsPayload)
     case sports(payload: SportsPayload, bottom: SportsBottomContentType = .none)
     case finance(payload: FinancePayload)
+
+    var fullFacePlacement: FaceUnlockFullPlacement? {
+        switch self {
+        case .lockScreen(let showsFace), .unlocked(let showsFace): return showsFace ? .lockScreen : nil
+        case .faceIDPrompt(let state, let showsFace): return showsFace && state.facePhase != nil ? .prompt : nil
+        default: return nil
+        }
+    }
 
     static func == (lhs: StandardActivityData, rhs: StandardActivityData) -> Bool {
         switch (lhs, rhs) {
@@ -346,12 +352,14 @@ enum StandardActivityData: Equatable {
         case let (.appActivity(a, c1), .appActivity(b, c2)): return a == b && c1 == c2
         case let (.nearbyTransfer(a), .nearbyTransfer(b)): return a == b
         case let (.hud(a), .hud(b)): return a == b
-        case (.lockScreen, .lockScreen): return true
-        case (.unlocked, .unlocked): return true
+        case let (.lockScreen(a), .lockScreen(b)): return a == b
+        case let (.unlocked(a), .unlocked(b)): return a == b
         case let (.capsLock(a), .capsLock(b)): return a == b
         case (.snapDragHint, .snapDragHint): return true
+        case let (.faceIDPrompt(a, f1), .faceIDPrompt(b, f2)): return a == b && f1 == f2
         case let (.updateAvailable(a), .updateAvailable(b)): return a == b
         case let (.stats(a), .stats(b)): return a == b
+        case let (.game(a), .game(b)): return a == b
         case let (.sports(a, bottomA), .sports(b, bottomB)): return a == b && bottomA == bottomB
         case let (.finance(a), .finance(b)): return a == b
         case let (.intelligenceAgent(s1, t1, c1, tot1), .intelligenceAgent(s2, t2, c2, tot2)):

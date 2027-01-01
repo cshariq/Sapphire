@@ -1,10 +1,3 @@
-//
-//  SystemWallpaperOverride.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-28.
-//
-
 import AppKit
 import SQLite
 
@@ -113,8 +106,6 @@ final class SystemWallpaperOverride {
         return url == applied?.standardizedFileURL || WallpaperAssetStore.contains(url)
     }
 
-    // MARK: - Persistence
-
     private func loadState() -> State? {
         if !didLoadState {
             didLoadState = true
@@ -140,8 +131,6 @@ final class SystemWallpaperOverride {
             NSLog("[SystemWallpaperOverride] Failed to persist override state: \(error.localizedDescription)")
         }
     }
-
-    // MARK: - Display helpers
 
     static func displayKey(for screen: NSScreen) -> String {
         let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber

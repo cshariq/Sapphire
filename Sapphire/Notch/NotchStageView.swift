@@ -1,10 +1,3 @@
-//
-//  NotchStageView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-11
-//
-
 import AppKit
 import SwiftUI
 
@@ -91,11 +84,8 @@ final class NotchStageView: NSView {
         wrap: { [unowned self] view in self.environmentWrapped(view) }
     )
     private var planeContainer: NotchWidgetPlaneContainer?
-    /// The closed panel's content, hidden but still in the window so the next open reuses it.
     private var parkedPlaneContainer: NotchWidgetPlaneContainer?
     private var parkedPlaneRelease: Task<Void, Never>?
-    /// How long a closed panel stays mounted. Past this it leaves the window, so widgets
-    /// stop updating in the background and the next open pays the full mount once.
     private static let parkedPlaneLifetime: TimeInterval = 30
     private var chromeHosts: [NotchChromeSlot: NotchHostedContentView] = [:]
     private var chromePieces: [NotchChromeSlot: NotchChromePiece] = [:]
@@ -160,8 +150,6 @@ final class NotchStageView: NSView {
         chromePieces.removeAll()
     }
 
-    // MARK: Window
-
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window != nil {
@@ -219,8 +207,6 @@ final class NotchStageView: NSView {
         if surface.frame != band.bounds { surface.frame = band.bounds }
     }
 
-    // MARK: Content
-
     func apply(_ content: NotchStageContent) {
         let layoutChanged = content.layout != layoutModel
         layoutModel = content.layout
@@ -232,8 +218,6 @@ final class NotchStageView: NSView {
             style.glass?.shadow.opacity = CGFloat(signals.surfaceShadowOpacity)
         }
         surfaceStyle = style
-        // The shadow's radius and offset differ between the hover and open states; easing between them keeps
-        // the shadow from snapping when the state flips mid-morph.
         surface.apply(style, engine: engine, shadowAnimation: .notchMorphTiming(.easeInOut, duration: 0.3))
 
         applyRegions(content)
@@ -463,8 +447,6 @@ final class NotchStageView: NSView {
                     positionChrome(slot: slot, host: host, in: presentedRect, settled: true)
                     host.present(fadeDuration: piece.fade.inDuration, curve: piece.fade.curve)
                     if slot == .islandBar {
-                        // The bar's content rides the bar's own emergence, not the panel's arrival: the plane
-                        // follower would hold it hidden until the outline is nearly full size, then pop it in.
                         syncIslandBarContent()
                     } else if planeContainer?.followsOutline == true {
                         CATransaction.begin()
@@ -478,16 +460,12 @@ final class NotchStageView: NSView {
                 let fade = chromePieces[slot]?.fade ?? .icons
                 host.dismiss(fadeDuration: fade.outDuration, curve: fade.curve) { [weak self, weak host] in
                     guard let self, let host, self.chromeHosts[slot] === host, !host.isPresented else { return }
-                    // The header keeps its views while hidden: the next open with the same content key reuses
-                    // them instead of rebuilding and re-measuring the whole group.
                     host.park(keepingContent: true)
                     self.chromePieces[slot] = nil
                 }
             }
         }
     }
-
-    // MARK: Signals
 
     func applySignals(_ values: NotchStageCoordinator.Values, animation: Animation?) {
         signals = values
@@ -516,8 +494,6 @@ final class NotchStageView: NSView {
         signals.hud = effect
         if let host = chromeHosts[.hud], host.isPresented { host.apply(effect, animation: animation) }
     }
-
-    // MARK: Geometry
 
     private var canvasWidth: CGFloat { band.bounds.width }
 
@@ -579,8 +555,6 @@ final class NotchStageView: NSView {
             host.presentOrigin(frame.origin)
         }
     }
-
-    // MARK: Rendering
 
     private func render(_ frame: NotchMorphFrame) {
         presentedFrame = frame
@@ -653,8 +627,6 @@ final class NotchStageView: NSView {
         return Float(t * t * (3 - 2 * t))
     }
 
-    // MARK: Timelines
-
     private func animate(_ timeline: NotchMorphTimeline) {
         guard engine.hasTarget, timeline.frames.count > 1 else { return }
         let rects = timeline.frames.map { NotchMorphGeometry.outlineRect(for: $0, in: band) }
@@ -721,10 +693,6 @@ final class NotchStageView: NSView {
         }
     }
 
-    /// The engine stopped playing its timeline and now renders every frame itself
-    /// (`NotchMorphEngine.abandonTimeline`). Its keyframes would otherwise keep covering the per-frame
-    /// geometry until they ran out, holding the clip at the old outline, and followers it drove would
-    /// stay hidden at the old outline's size and skip the per-frame follow.
     private func cancelTimeline() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -743,9 +711,6 @@ final class NotchStageView: NSView {
         CATransaction.commit()
     }
 
-    /// The header's counterpart of the plane's `followOutline` for frames the engine renders itself
-    /// (a glass surface has no `animate`, so its opens never get a timeline). Without it the header
-    /// kept the hidden hold from `applyChrome` until the plane detached, ~0.75 s into the open.
     private func followPlanePerFrame(outline: CGSize) {
         guard engine.activeTimeline == nil, let plane = planeContainer, plane.followsOutline,
               plane.bounds.width > 1, plane.bounds.height > 48 else { return }
@@ -806,8 +771,6 @@ final class NotchStageView: NSView {
         )
     }
 
-    // MARK: Inspection
-
     var presentedClipFrame: CGRect { clip.presentedRect }
 
     var settledClipFrame: CGRect { clip.frame }
@@ -824,8 +787,6 @@ final class NotchStageView: NSView {
     func stagePointIsInsideOutline(_ point: CGPoint) -> Bool {
         outlineContains(band.convert(point, from: self))
     }
-
-    // MARK: Hit testing and taps
 
     private func outlineContains(_ pointInBand: CGPoint) -> Bool {
         guard let presentedFrame, let shape = surfaceStyle?.shape, presentedRect.width > 0, presentedRect.height > 0 else {

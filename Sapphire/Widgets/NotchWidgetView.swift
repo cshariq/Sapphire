@@ -1,9 +1,3 @@
-//
-//  NotchWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-11-16
-
 import Combine
 import SwiftUI
 
@@ -166,6 +160,8 @@ struct NotchWidgetView: View {
             NotesPlayerView(navigationStack: navigationStack)
         case .clipboardPlayer:
             ClipboardPlayerView(navigationStack: navigationStack)
+        case .terminal:
+            NotchTerminalView(navigationStack: navigationStack)
         case .mirrorPlayer:
             MirrorPlayerView()
         case .musicLoginPrompt:
@@ -361,7 +357,6 @@ private struct NotchDefaultWidgetsView: View {
         }
         .padding(extraPadding)
         .onAppear {
-            // The view stays alive between openings; each opening starts from the hide rules again.
             keepsMusicWidgetUntilClosed = false
             musicVisibility = MusicWidgetVisibilitySnapshot(manager: musicWidget)
         }
@@ -378,8 +373,6 @@ private struct NotchDefaultWidgetsView: View {
         }
     }
 
-    /// On the island the card's margins should look equal on all four sides, so padding that the widgets at a
-    /// row's ends carry inside their own frames is taken back out.
     private func rowTrim(_ widgets: [WidgetType], isFirst: Bool, isLast: Bool) -> EdgeInsets {
         guard isFloatingIsland, let first = widgets.first, let last = widgets.last else { return EdgeInsets() }
         let vertical = WidgetLayoutPolicy.rowVerticalSlack(for: widgets)
@@ -402,7 +395,6 @@ private struct NotchDefaultWidgetsView: View {
 
     private func applyMusicVisibility(_ snapshot: MusicWidgetVisibilitySnapshot) {
         guard snapshot != musicVisibility else { return }
-        // Pausing from the open notch shouldn't pull the widget out from under the pointer.
         if showsMusicWidget { keepsMusicWidgetUntilClosed = true }
         musicVisibility = snapshot
     }
@@ -522,7 +514,6 @@ private struct NotchDefaultWidgetsView: View {
 private struct MusicWidgetVisibilitySnapshot: Equatable {
     let isPlaying: Bool
     let hasTrack: Bool
-    /// A logged-in Spotify account keeps reporting the last track after the app quits.
     let isClosedSpotifyOnlySource: Bool
 
     @MainActor

@@ -1,10 +1,3 @@
-//
-//  FocusScheduleManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-27.
-//
-
 import Foundation
 import Combine
 import AppKit
@@ -35,6 +28,7 @@ struct ScheduledFocusSession: Codable, Equatable, Identifiable {
     var duration: TimeInterval = 25 * 60
     var isActive: Bool = true
     var lastFiredDate: Date?
+    var profileId: UUID?
 
     private static let weekdayShort = [
         "", String(localized: "Sun"), String(localized: "Mon"), String(localized: "Tue"), String(localized: "Wed"),
@@ -108,8 +102,6 @@ final class FocusScheduleManager: ObservableObject {
         }
     }
 
-    // MARK: - Firing
-
     func checkSchedules() {
         let now = Date()
         var schedules = settings.current.scheduledFocusSessions
@@ -118,8 +110,8 @@ final class FocusScheduleManager: ObservableObject {
         for index in schedules.indices {
             guard schedules[index].isActive else { continue }
             guard !sessionManager.isSessionActive else { break }
-            guard shouldFire(schedules[index], now: now) else { continue }
-            fire(&schedules[index])
+            guard let occurrence = firingOccurrence(schedules[index], now: now) else { continue }
+            fire(&schedules[index], occurrence: occurrence)
             changed = true
         }
 
@@ -150,13 +142,16 @@ final class FocusScheduleManager: ObservableObject {
         timer = nextTimer
     }
 
-    private func shouldFire(_ schedule: ScheduledFocusSession, now: Date) -> Bool {
+    private func firingOccurrence(_ schedule: ScheduledFocusSession, now: Date) -> Date? {
         let cal = Calendar.current
         let sched = cal.dateComponents([.hour, .minute], from: schedule.startTime)
-        guard let hour = sched.hour, let minute = sched.minute else { return false }
+        guard let hour = sched.hour, let minute = sched.minute,
+              let candidate = cal.date(bySettingHour: hour, minute: minute, second: 0, of: now) else { return nil }
+        return shouldFire(schedule, now: now, candidate: candidate) ? candidate : nil
+    }
 
-        guard let candidate = cal.date(bySettingHour: hour, minute: minute, second: 0, of: now) else { return false }
-
+    private func shouldFire(_ schedule: ScheduledFocusSession, now: Date, candidate: Date) -> Bool {
+        let cal = Calendar.current
         let timeSince = now.timeIntervalSince(candidate)
         guard timeSince >= 0, timeSince <= Self.graceWindow else { return false }
 
@@ -186,14 +181,27 @@ final class FocusScheduleManager: ObservableObject {
         return Calendar.current.isDate(last, inSameDayAs: date)
     }
 
-    private func fire(_ schedule: inout ScheduledFocusSession) {
+    static func sessionID(for schedule: ScheduledFocusSession, occurrence: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyyMMddHHmm"
+        return "sched-\(schedule.id.uuidString)-\(formatter.string(from: occurrence))"
+    }
+
+    private func fire(_ schedule: inout ScheduledFocusSession, occurrence: Date) {
         schedule.lastFiredDate = Date()
         if schedule.repeatInterval == .once {
             schedule.isActive = false
         }
-        print("[FocusScheduleManager] Starting scheduled focus session (\(schedule.repeatInterval.displayName), \(Int(schedule.duration / 60)) min).")
-        sessionManager.startFocusSession(duration: schedule.duration)
-        postStartedNotification(duration: schedule.duration)
+        let store = FocusProfileStore.shared
+        let profile = schedule.profileId.flatMap(store.profile(id:)) ?? store.activeProfile
+        let focusSeconds = schedule.profileId == nil ? Int(schedule.duration) : nil
+        let sessionID = Self.sessionID(for: schedule, occurrence: occurrence)
+        guard sessionManager.timeline.sessionId != sessionID else { return }
+        if profile.id != store.activeProfileID { store.select(profile.id) }
+        sessionManager.startScheduledSession(profile: profile, focusSeconds: focusSeconds, sessionID: sessionID, occurrence: occurrence)
+        postStartedNotification(duration: TimeInterval(focusSeconds ?? profile.durationSeconds))
     }
 
     private func postStartedNotification(duration: TimeInterval) {
@@ -208,8 +216,6 @@ final class FocusScheduleManager: ObservableObject {
             center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
         }
     }
-
-    // MARK: - UI helpers
 
     func nextFireDate(for schedule: ScheduledFocusSession) -> Date? {
         let cal = Calendar.current

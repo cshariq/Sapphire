@@ -1,10 +1,3 @@
-//
-//  FocusStreakPanelView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-30
-//
-
 import SwiftUI
 
 struct StreakFlame: View {
@@ -59,8 +52,6 @@ struct FocusStreakPanelView: View {
         .background(panelBackground)
     }
 
-    // MARK: - Hero: big streak
-
     private var heroRow: some View {
         HStack(spacing: 14) {
             StreakFlame(size: 42, isActive: snapshot.streak > 0)
@@ -105,8 +96,6 @@ struct FocusStreakPanelView: View {
         }
     }
 
-    // MARK: - Passes
-
     private var passesRow: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -141,8 +130,6 @@ struct FocusStreakPanelView: View {
             }
         }
     }
-
-    // MARK: - Revive a broken streak
 
     private var reviveRow: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -190,8 +177,6 @@ struct FocusStreakPanelView: View {
               let date = Calendar.current.date(from: day) else { return String(localized: "You missed a day without an immunity slot.") }
         return String(localized: "Missed \(date.formatted(date: .abbreviated, time: .omitted)) — a pass would revive it.")
     }
-
-    // MARK: - Immunity scheduling (expanded only)
 
     private var immunitySection: some View {
         VStack(alignment: .leading, spacing: 8) {

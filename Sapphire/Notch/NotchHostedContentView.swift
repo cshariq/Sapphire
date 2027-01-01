@@ -1,10 +1,3 @@
-//
-//  NotchHostedContentView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-11
-//
-
 import AppKit
 import SwiftUI
 
@@ -184,7 +177,6 @@ final class NotchHostedContentView: NSView {
     func setRootView(_ view: AnyView, key: NotchContentKey? = nil) {
         if let key, key == contentKey { return }
         contentKey = key
-        // Outside Auto Layout, NSHostingView doesn't invalidate its intrinsic size when the content changes.
         hosting.rootView = sizing == .fitting
             ? AnyView(view.onGeometryChange(for: CGSize.self, of: { $0.size }) { [weak self] _ in self?.fittingSizeDidChange() })
             : view
@@ -206,8 +198,6 @@ final class NotchHostedContentView: NSView {
         }
     }
 
-    // MARK: Motion
-
     func presentOrigin(_ origin: CGPoint) {
         guard let layer, let superlayer = layer.superlayer else {
             setFrameOrigin(origin)
@@ -226,8 +216,6 @@ final class NotchHostedContentView: NSView {
         if frame.origin != origin { setFrameOrigin(origin) }
         presentOrigin(origin)
     }
-
-    // MARK: Size
 
     var preferredContentSize: CGSize {
         let size = hosting.intrinsicContentSize
@@ -266,8 +254,6 @@ final class NotchHostedContentView: NSView {
             if before != self.frame.size { self.onFittingSizeChange?() }
         }
     }
-
-    // MARK: Effects
 
     func apply(opacity: Double, animation: Animation?) {
         guard let layer else { return }
@@ -371,8 +357,6 @@ final class NotchHostedContentView: NSView {
         transform = CATransform3DScale(transform, scale, scale, 1)
         return CATransform3DTranslate(transform, -bounds.midX, -bounds.midY, 0)
     }
-
-    // MARK: Presentation
 
     func present(fadeDuration: CFTimeInterval, curve: NotchMorphTiming) {
         follower.reset()

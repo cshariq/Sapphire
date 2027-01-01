@@ -1,9 +1,3 @@
-//
-//  ClamshellDetector.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import AppKit
 import Foundation
 import IOKit
@@ -21,7 +15,6 @@ enum ClamshellDetector {
 
     private static var lastLoggedIsClosed: Bool?
 
-    /// Read on screen-parameter changes, wakes and power-guard refreshes; logs only when the answer changes.
     static var isClosed: Bool {
         let (closed, reason) = evaluateIsClosed()
         if closed != lastLoggedIsClosed {

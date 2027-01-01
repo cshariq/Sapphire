@@ -1,5 +1,3 @@
-// Public-build interfaces for the local headphone controls. The Continuity transport
-// remains unavailable; full builds use the private protocol and transport implementation.
 #if PUBLIC_BUILD
 import Foundation
 import OSLog

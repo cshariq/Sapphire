@@ -1,10 +1,3 @@
-//
-//  AppIconView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-16.
-//
-
 import SwiftUI
 import Combine
 import UniformTypeIdentifiers
@@ -24,14 +17,12 @@ final class LaunchpadPresentationModel: ObservableObject {
     }
 }
 
-// MARK: - Helper Models & Extensions
 extension SystemApp {
     var isDeletable: Bool {
         !url.path.starts(with: "/System")
     }
 }
 
-// MARK: - PreferenceKeys for Reading View Frames
 struct ItemFramePreferenceKey: PreferenceKey {
     typealias Value = [String: CGRect]
     static var defaultValue: Value = [:]
@@ -56,7 +47,6 @@ struct PageFramePreferenceKey: PreferenceKey {
     }
 }
 
-// MARK: - Launchpad View Model
 @MainActor
 class LaunchpadViewModel: ObservableObject {
     @Published var pages: [[LaunchpadPageItem]] = []
@@ -217,7 +207,7 @@ class LaunchpadViewModel: ObservableObject {
 
     func createFolder(with draggedItem: LaunchpadItem, on targetItem: LaunchpadPageItem) {
         guard case let .app(targetAppItem) = targetItem else { return }
-        let newFolder = LaunchpadFolder(id: UUID(), name: "Folder", items: [targetAppItem, draggedItem])
+        let newFolder = LaunchpadFolder(id: UUID(), name: String(localized: "Folder"), items: [targetAppItem, draggedItem])
         guard let targetPath = findPath(for: targetItem.id) else { return }
 
         draggingItem = nil
@@ -310,9 +300,6 @@ class LaunchpadViewModel: ObservableObject {
         }
         timer.tolerance = 0.05
         reorderTimer = timer
-        // Dragging runs the AppKit run loop in event-tracking mode. A timer in
-        // the default mode can pause until the drag ends, making reordering
-        // appear randomly broken.
         RunLoop.main.add(timer, forMode: .common)
     }
 
@@ -365,7 +352,6 @@ class LaunchpadViewModel: ObservableObject {
     }
 }
 
-// MARK: - Component Views
 struct DeleteButton: View {
     let action: () -> Void
 
@@ -475,7 +461,6 @@ struct LaunchpadItemView: View {
     }
 }
 
-// MARK: - Main Launchpad View
 struct LaunchpadView: View {
     @StateObject private var viewModel = LaunchpadViewModel()
     @ObservedObject var presentation: LaunchpadPresentationModel
@@ -794,11 +779,6 @@ struct LaunchpadView: View {
             HStack(spacing: 0) {
                 ForEach(Array(viewModel.pages.enumerated()), id: \.offset) { pageIndex, page in
                     Group {
-                        // Only the current page and its immediate neighbours can
-                        // become visible during an interactive swipe. Keeping
-                        // distant pages as lightweight placeholders prevents a
-                        // large app library from constructing and decoding every
-                        // icon when Launchpad opens.
                         if abs(pageIndex - viewModel.currentPage) <= 1 {
                             appGridView(for: page)
                         } else {
@@ -904,7 +884,6 @@ struct LaunchpadView: View {
     }
 }
 
-/// Mouse-location publications redraw only the icon being dragged.
 private struct LaunchpadDraggedItemOverlay: View {
     let item: LaunchpadPageItem
     @ObservedObject var gestureManager: LaunchpadGestureManager
@@ -920,6 +899,5 @@ private struct LaunchpadDraggedItemOverlay: View {
     }
 }
 
-// MARK: - Helper Extensions
 extension CGRect { var center: CGPoint { CGPoint(x: midX, y: midY) } }
 extension CGPoint { func distanceTo(_ point: CGPoint) -> CGFloat { sqrt(pow(self.x - point.x, 2) + pow(self.y - point.y, 2)) } }

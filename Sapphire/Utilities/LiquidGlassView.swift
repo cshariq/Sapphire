@@ -1,15 +1,7 @@
-//
-//  LiquidGlassView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import AppKit
 import ObjectiveC
 import SwiftUI
 import Darwin
-
-// MARK: - Materials (qt-liquid-glass mapping)
 
 enum LiquidGlassMaterial: String, Codable, CaseIterable, Identifiable, Hashable {
     case sidebar
@@ -131,9 +123,9 @@ enum LiquidGlassAppearance: Int, Codable, CaseIterable, Identifiable, Hashable {
 
     var displayName: String {
         switch self {
-        case .light: return "Light"
-        case .dark: return "Dark"
-        case .auto: return "Auto"
+        case .light: return String(localized: "Light")
+        case .dark: return String(localized: "Dark")
+        case .auto: return String(localized: "Auto")
         }
     }
 }
@@ -233,8 +225,6 @@ struct LiquidGlassShadow: Equatable {
 
     static let none = LiquidGlassShadow()
 }
-
-// MARK: - Runtime
 
 private enum GlassRuntime {
     static var isSystemGlassAvailable: Bool {
@@ -369,8 +359,6 @@ private enum GlassRuntime {
     }
 }
 
-// MARK: - Host NSView
-
 final class LiquidGlassHostView: NSView {
     private struct AppliedConfiguration: Equatable {
         var material: LiquidGlassMaterial
@@ -404,8 +392,6 @@ final class LiquidGlassHostView: NSView {
     private var requestedShadow: LiquidGlassShadow = .none
     private var appliedShadow: LiquidGlassShadow?
     private var appliedShadowPath: CGPath?
-    // The shadow lives on its own layer under the glass, masked to the outside of the shape. Cast from the
-    // glass layer itself it also fills the area behind the material and shows through it as a dark smudge.
     private let shadowView = LiquidGlassShadowView()
 
     private var externalShapeRect: CGRect?
@@ -689,7 +675,6 @@ final class LiquidGlassHostView: NSView {
     private func applyShadowIfNeeded() {
         guard let effectView else { return }
         let requestedOpacity = max(0, min(1, requestedShadow.opacity))
-        // The path stays while the opacity eases to zero; dropping it at once cut the fade-out short.
         let path = requestedOpacity > 0 || requestedShadow.radius > 0 ? nativeShapePath : nil
         let opacity = path == nil ? 0 : requestedOpacity
         let frame = effectView.frame
@@ -785,8 +770,6 @@ private final class LiquidGlassShadowView: NSView {
         outsideMask.path = hole
     }
 }
-
-// MARK: - SwiftUI
 
 struct LiquidGlassView: NSViewRepresentable {
     var backend: LiquidGlassBackend = .automatic

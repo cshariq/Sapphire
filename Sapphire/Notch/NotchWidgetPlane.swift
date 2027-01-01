@@ -1,10 +1,3 @@
-//
-//  NotchWidgetPlane.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-//
-
 import AppKit
 import Combine
 import os.log
@@ -124,8 +117,6 @@ final class NotchWidgetPlane: ObservableObject {
     private var content: AnyView?
     private var inputs = NotchWidgetPlaneInputs()
     private var measuredSize: Binding<CGSize> = .constant(.zero)
-    /// The last size the content reported, kept so a reopened panel can report it again
-    /// without replacing the root view.
     private var lastIdealSize: CGSize?
     private var dragCancellable: AnyCancellable?
 
@@ -181,14 +172,9 @@ final class NotchWidgetPlane: ObservableObject {
         apply(newInputs)
     }
 
-    /// Reports the content's known size again after the owner reset its copy on open.
-    /// Replacing the root view (`didPresent`) gets the same report, but makes SwiftUI
-    /// recompute the whole panel's preferences and layout, about 20 ms per open.
-    /// Returns false when no size is known yet, so the caller falls back to `didPresent`.
     func reportMeasuredSizeAgain() -> Bool {
         guard hostingView != nil, let known = lastIdealSize, known.width > 1, known.height > 1 else { return false }
         DispatchQueue.main.async { [weak self] in
-            // Read again here: the content may have reported a newer size in the meantime.
             guard let self, let size = self.lastIdealSize, size.width > 1, size.height > 1 else { return }
             let current = self.measuredSize.wrappedValue
             guard abs(current.width - size.width) > 0.5 || abs(current.height - size.height) > 0.5 else { return }
@@ -226,8 +212,6 @@ final class NotchWidgetPlane: ObservableObject {
         next.notchDisplayWidth = width
         update(inputs: next)
     }
-
-    // MARK: Coordinates
 
     func toOuter(_ rect: CGRect) -> CGRect {
         guard let hostingView, let outerView, hostingView.window != nil, hostingView.window === outerView.window else { return rect }
@@ -312,8 +296,6 @@ final class NotchWidgetPlaneContainer: NSView {
         plane.state.switchGate.willSwitch = { [weak self] in self?.runSwitch() }
     }
 
-    // MARK: Switching
-
     private static let switchDelay: CFTimeInterval = 0.02
 
     private func runSwitch() {
@@ -390,9 +372,6 @@ final class NotchWidgetPlaneContainer: NSView {
         plane.planeDidMove()
     }
 
-    /// Hides the panel content but leaves it in the window. Taking the hosting view out of
-    /// the window makes SwiftUI rebuild its responder tree, lay everything out again and
-    /// redraw every text on the next open, which was most of the CPU cost of opening.
     func park() {
         entranceGeneration += 1
         entranceBeginTime = nil
@@ -410,7 +389,6 @@ final class NotchWidgetPlaneContainer: NSView {
         isHidden = true
     }
 
-    /// Shows parked content again, the same way a first mount presents it.
     func resume() {
         isHidden = false
         guard plane.mountView.superview === self else { return }
@@ -434,8 +412,6 @@ final class NotchWidgetPlaneContainer: NSView {
         plane.clearReportedFrames()
     }
 
-    // MARK: Following the outline
-
     private static let followBlurFilterName = "followBlur"
     private static let followBlurRadiusMax: CGFloat = 22
     private var followBlurInstalled = false
@@ -454,7 +430,6 @@ final class NotchWidgetPlaneContainer: NSView {
         follower.animate(timeline, outlines: outlines, layoutSize: bounds.size)
     }
 
-    /// Stops following a timeline the engine abandoned, so the next frame's `followOutline` applies.
     func cancelFollow() {
         guard follower.isDriving else { return }
         follower.reset()
@@ -533,8 +508,6 @@ final class NotchWidgetPlaneContainer: NSView {
         let t = min(1, max(0, (x - edge0) / (edge1 - edge0)))
         return t * t * (3 - 2 * t)
     }
-
-    // MARK: Entrance
 
     private var entranceLayer: CALayer? { plane.mountView.layer }
 

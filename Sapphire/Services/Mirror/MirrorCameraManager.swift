@@ -1,10 +1,3 @@
-//
-//  MirrorCameraManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-11
-//
-
 import Foundation
 import AVFoundation
 import Combine
@@ -194,8 +187,6 @@ final class MirrorCameraManager: ObservableObject {
         return generation
     }
 
-    // MARK: - Hot-plug
-
     private func beginDeviceMonitoring() {
         guard deviceObservers.isEmpty else { return }
         let center = NotificationCenter.default
@@ -261,8 +252,6 @@ final class MirrorCameraManager: ObservableObject {
         }
     }
 
-    // MARK: - Rotation
-
     private func setupRotationCoordinator(for device: AVCaptureDevice) {
         teardownRotationCoordinator()
         guard isExternalCamera(device) else {
@@ -289,8 +278,6 @@ final class MirrorCameraManager: ObservableObject {
         rotationCoordinator = nil
     }
 
-    // MARK: - Permission
-
     private func requestPermissionIfNeeded(generation: UInt64) async -> Bool {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
         switch status {
@@ -311,8 +298,6 @@ final class MirrorCameraManager: ObservableObject {
             return false
         }
     }
-
-    // MARK: - Configuration
 
     private func configureAndStart(generation: UInt64) {
         let worker = worker
@@ -358,8 +343,6 @@ final class MirrorCameraManager: ObservableObject {
         SystemPreferencesPane.camera.open()
     }
 }
-
-// MARK: - Session worker
 
 private final class MirrorSessionWorker: @unchecked Sendable {
     static let preferredCameraDefaultsKey = "MirrorCamera.preferredUniqueID"

@@ -1,10 +1,3 @@
-//
-//  MenuBarLayoutEditorView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 import SwiftUI
 

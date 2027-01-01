@@ -1,10 +1,3 @@
-//
-//  NotchSatellites.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import SwiftUI
 
@@ -42,7 +35,6 @@ final class NotchSatelliteStage {
         }
     }
 
-    /// Drops the keyframes of a timeline the morph engine abandoned for per-frame rendering.
     func cancelTimeline() {
         for host in hosts.values {
             host.layer?.removeAnimation(forKey: "satellite.position")
@@ -110,8 +102,6 @@ final class NotchSatelliteStage {
         pieces.removeAll()
     }
 
-    // MARK: Helpers
-
     private func makeHost(_ side: NotchSatelliteSlot) -> NotchHostedContentView {
         let host = NotchHostedContentView(rootView: AnyView(EmptyView()), sizing: .fixed)
         container?.addSubview(host, positioned: .above, relativeTo: nil)
@@ -139,8 +129,6 @@ final class NotchSatelliteStage {
     }
 }
 
-/// Keeps a satellite's content inside its bubble: a glyph renders at the usual 78%, and anything wider
-/// (a leading view that carries a label) scales down further until it fits, then is clipped to the circle.
 struct NotchSatelliteFit: ViewModifier {
     let diameter: CGFloat
     @State private var contentSize: CGSize = .zero

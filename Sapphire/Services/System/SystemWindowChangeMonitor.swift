@@ -1,9 +1,3 @@
-//
-//  SystemWindowChangeMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-16
-
 import AppKit
 import ApplicationServices
 

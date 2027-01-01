@@ -1,9 +1,3 @@
-//
-//  APIKeyManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import Foundation
 import Security
 
@@ -111,49 +105,41 @@ final class APIKeyManager {
         defaults.set(true, forKey: legacyMigrationDefaultsKey)
     }
 
-    // MARK: - Gemini API Key
     var geminiAPIKey: String {
         get { loadKey(keychainKey: geminiKeychainKey) }
         set { saveKey(newValue, keychainKey: geminiKeychainKey) }
     }
 
-    // MARK: - Hack Club API Key
     var hackClubAPIKey: String {
         get { loadKey(keychainKey: hackClubKeychainKey) }
         set { saveKey(newValue, keychainKey: hackClubKeychainKey) }
     }
 
-    // MARK: - OpenAI
     var openAIAPIKey: String {
         get { loadKey(keychainKey: openAIKeychainKey) }
         set { saveKey(newValue, keychainKey: openAIKeychainKey) }
     }
 
-    // MARK: - Anthropic
     var anthropicAPIKey: String {
         get { loadKey(keychainKey: anthropicKeychainKey) }
         set { saveKey(newValue, keychainKey: anthropicKeychainKey) }
     }
 
-    // MARK: - OpenRouter
     var openRouterAPIKey: String {
         get { loadKey(keychainKey: openRouterKeychainKey) }
         set { saveKey(newValue, keychainKey: openRouterKeychainKey) }
     }
 
-    // MARK: - xAI
     var xaiAPIKey: String {
         get { loadKey(keychainKey: xaiKeychainKey) }
         set { saveKey(newValue, keychainKey: xaiKeychainKey) }
     }
 
-    // MARK: - NVIDIA NIM
     var nvidiaAPIKey: String {
         get { loadKey(keychainKey: nvidiaKeychainKey) }
         set { saveKey(newValue, keychainKey: nvidiaKeychainKey) }
     }
 
-    // MARK: - Shopify
     var shopifyStoreDomain: String {
         get { loadKey(keychainKey: shopifyStoreDomainKeychainKey) }
         set { saveKey(newValue, keychainKey: shopifyStoreDomainKeychainKey) }
@@ -164,7 +150,6 @@ final class APIKeyManager {
         set { saveKey(newValue, keychainKey: shopifyAdminTokenKeychainKey) }
     }
 
-    // MARK: - Spotify
     var spotifyClientId: String {
         get { loadKey(keychainKey: spotifyClientIdKeychainKey) }
         set { saveKey(newValue, keychainKey: spotifyClientIdKeychainKey) }
@@ -175,7 +160,6 @@ final class APIKeyManager {
         set { saveKey(newValue, keychainKey: spotifyClientSecretKeychainKey) }
     }
 
-    // MARK: - TIDAL
     var tidalClientId: String {
         get { loadKey(keychainKey: tidalClientIdKeychainKey) }
         set { saveKey(newValue, keychainKey: tidalClientIdKeychainKey) }

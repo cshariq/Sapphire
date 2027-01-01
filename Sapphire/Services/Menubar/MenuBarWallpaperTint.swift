@@ -1,10 +1,3 @@
-//
-//  MenuBarWallpaperTint.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-//
-
 import AppKit
 import ImageIO
 
@@ -68,8 +61,6 @@ final class MenuBarWallpaperTint {
         pendingSample = nil
     }
 
-    // MARK: - Change sources
-
     private func watchWallpaperStore() {
         let directory = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store", isDirectory: true)
@@ -92,8 +83,6 @@ final class MenuBarWallpaperTint {
         pendingSample = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
-
-    // MARK: - Sampling
 
     private func sample() {
         let requests: [(CGDirectDisplayID, URL)] = NSScreen.screens.compactMap { screen -> (CGDirectDisplayID, URL)? in

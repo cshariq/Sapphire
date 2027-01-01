@@ -1,10 +1,3 @@
-//
-//  MenuBarItemCatalog.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-//
-
 import AppKit
 import os
 
@@ -44,8 +37,6 @@ final class MenuBarItemCatalog: @unchecked Sendable {
 
     private init() {}
 
-    // MARK: - Lifecycle
-
     @MainActor
     func start() {
         guard observers.isEmpty else { return }
@@ -74,8 +65,6 @@ final class MenuBarItemCatalog: @unchecked Sendable {
             self.invalidate()
         })
     }
-
-    // MARK: - Reading
 
     var cachedItems: [MenuBarStatusItem] {
         lock.lock(); defer { lock.unlock() }
@@ -130,8 +119,6 @@ final class MenuBarItemCatalog: @unchecked Sendable {
         lastScan = 0
         lock.unlock()
     }
-
-    // MARK: - Scanning (on `queue`)
 
     private func scan() -> [MenuBarStatusItem] {
         guard AccessibilityTrustMonitor.isCurrentlyTrusted() else { return [] }
@@ -212,8 +199,6 @@ final class MenuBarItemCatalog: @unchecked Sendable {
         return zip(lhs, rhs).allSatisfy { $0.id == $1.id && $0.frame == $1.frame }
     }
 }
-
-// MARK: - Hit testing
 
 enum MenuBarHitTest {
     enum Result {

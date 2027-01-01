@@ -1,10 +1,3 @@
-//
-//  LaunchpadManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-16.
-//
-
 import Cocoa
 import SwiftUI
 import CoreImage.CIFilterBuiltins
@@ -34,7 +27,6 @@ class LaunchpadGestureMonitor {
     private init() {}
     func startMonitoring() {
         guard !isMonitoring else { return }; isMonitoring = true
-//        monitor = NSEvent.addGlobalMonitorForEvents(matching: .magnify) { [weak self] event in self?.handleMagnifyEvent(event) }
     }
     func stopMonitoring() {
         if let monitor = monitor { NSEvent.removeMonitor(monitor); self.monitor = nil }; isMonitoring = false
@@ -49,8 +41,6 @@ class LaunchpadGestureMonitor {
         if event.phase == .ended || event.phase == .cancelled { hasProcessedGesture = false }
     }
 }
-
-// MARK: - Window Controller
 
 class LaunchpadWindowController: NSWindowController {
 
@@ -182,9 +172,6 @@ class LaunchpadWindowController: NSWindowController {
         let dockHeight = getDockHeightForPadding()
         if dockHeight > 0 { bottomPadding = dockHeight + 10 }
 
-        // Keep the hosting tree alive between presentations. Replacing it here
-        // recreated the view model, rescanned layout state, and decoded every
-        // app icon each time Launchpad opened.
         presentation.update(backgroundImage: blurredWallpaper, bottomPadding: bottomPadding)
 
         isVisible = true

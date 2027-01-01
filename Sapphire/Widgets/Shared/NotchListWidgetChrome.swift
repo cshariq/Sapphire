@@ -1,9 +1,3 @@
-//
-//  NotchListWidgetChrome.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import SwiftUI
 
 struct NotchMiniListWidget<Item: Identifiable, Row: View>: View {

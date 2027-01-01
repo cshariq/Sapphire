@@ -1,10 +1,3 @@
-//
-//  BluetoothManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-07.
-//
-
 import Foundation
 import Combine
 import IOBluetooth
@@ -90,9 +83,6 @@ class BluetoothManager: NSObject, ObservableObject {
 
         guard let address = device.addressString, let name = device.name else { return }
 
-        // Sapphire's own Continuity phone links come and go on their own (baseband paging,
-        // HID, RFCOMM), so announcing them chimes over and over. The Continuity UI owns
-        // their status instead.
         if isPairedContinuityPeer(address: address, name: name) {
             registerForDisconnect(device: device)
             return
@@ -279,7 +269,6 @@ class BluetoothManager: NSObject, ObservableObject {
     }
 
     private func isContinuityDevice(_ device: IOBluetoothDevice) -> Bool {
-        // Renamed phones and Macs ("Bob's Phone") miss the name keywords, so check the device class first.
         let majorClass = device.deviceClassMajor
         if majorClass == UInt32(kBluetoothDeviceClassMajorPhone) || majorClass == UInt32(kBluetoothDeviceClassMajorComputer) {
             return true

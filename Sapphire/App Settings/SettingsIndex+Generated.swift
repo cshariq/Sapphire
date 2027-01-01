@@ -1,9 +1,3 @@
-//
-//  SettingsIndex+Generated.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-
 import Foundation
 
 extension SettingsIndex {
@@ -114,6 +108,7 @@ extension SettingsIndex {
         .init(key: "continuityClipboardImages", title: "Include images", detail: "Copied images cross over Bluetooth, and over Wi-Fi at full quality when it's available.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityClipboardSync", title: "Universal Clipboard", detail: "Copy on one device, paste on the other with ⌘V.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityCloudflareRelay", title: "Cloudflare backup", detail: "For Pro and Ultra, a Cloudflare tunnel starts in parallel while Wi-Fi is connecting so mirroring, files and the camera keep going if the local path is slow. If the devices are on different networks, local Wi-Fi is skipped. Still end-to-end encrypted with your pairing key.", section: .continuity, range: nil, options: nil),
+        .init(key: "continuityDirectWiFi", title: "Direct Wi-Fi link", detail: "When your Mac isn't on Wi-Fi, it joins a private network from the phone for files, mirroring and the camera, with no router in between. If your Mac is already on Wi-Fi, it stays there.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityEarbudHandoff", title: "Earbud handoff", detail: "When this Mac or the phone starts playing, it reconnects the shared earbuds and the other device pauses. Seamless Connection is always free.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityEarbudPrioritizeLatest", title: "Prioritize the latest device", detail: "Whichever device starts playing most recently takes the earbuds. Turn this off to only hand off when the buds themselves connect.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityEnabled", title: "Enable Continuity", detail: nil, section: .continuity, range: nil, options: nil),
@@ -126,11 +121,11 @@ extension SettingsIndex {
         .init(key: "continuityHandoffExperimentalApps", title: "Experimental: hand off any app", detail: "Spotify, Discord, Slack, Gmail, Maps, YouTube and other supported apps hand off the exact screen — a track, channel, thread, place, or video. Turning this on also offers any other app by name.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityHandoffToPhone", title: "Offer Mac tabs to the phone", detail: "While you're browsing on the Mac, opening a browser on the phone shows a pill to pick up where you left off. Needs permission to control your browser (System Settings ▸ Privacy & Security ▸ Automation).", section: .continuity, range: nil, options: nil),
         .init(key: "continuityHotspot", title: "Instant Hotspot", detail: "Join your phone's hotspot from the Sapphire menu without typing the password.", section: .continuity, range: nil, options: nil),
-        .init(key: "continuityHotspotDataLink", title: nil, detail: nil, section: nil, range: nil, options: nil),
         .init(key: "continuityMediaControls", title: "Media controls", detail: "Control phone playback from the Mac and Mac playback from the phone.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityMic", title: "Continuity Microphone", detail: "Publish the phone's mic as a macOS input device, so any app can select it.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityMirroring", title: "Screen mirroring", detail: "View and control the phone in a window; drag files onto it.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityNotifications", title: "Notifications", detail: "Show Android notifications in the notch, with the phone's own reply and action buttons.", section: .continuity, range: nil, options: nil),
+        .init(key: "continuityQuietNotificationsDuringDND", title: "Quiet During Do Not Disturb", detail: "Phone notifications don't appear in the notch or as banners while your phone or Mac is in Do Not Disturb or a Focus. They still show in the notification list.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityNotificationsAsBanners", title: "Also post as macOS banners", detail: "A real Notification Center banner, with reply and action buttons.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityNotificationsGeneral", title: "Informational notifications", detail: "Low-priority things like weather, tips and digests.", section: .continuity, range: nil, options: nil),
         .init(key: "continuityNotificationsSystem", title: "System notifications", detail: "Android system and system-UI notifications.", section: .continuity, range: nil, options: nil),
@@ -206,9 +201,18 @@ extension SettingsIndex {
         .init(key: "faceIDKeepModelsInMemory", title: "Keep Models in Memory", detail: "Keep the face recognition and liveness models loaded between unlocks so Face ID recognizes you from the first camera frame.", section: .bluetoothUnlock, range: nil, options: nil),
         .init(key: "faceIDLocationPolicy", title: nil, detail: nil, section: .bluetoothUnlock, range: nil, options: FaceIDLocationPolicy.allCases.map(\.rawValue)),
         .init(key: "faceIDMismatchTimeout", title: "No-Match Timeout", detail: nil, section: .bluetoothUnlock, range: (5.0)...(120.0), options: nil),
-        .init(key: "faceIDRequireKeyToUnlock", title: "Confirm with a key press", detail: "Face ID still recognizes you as soon as the screen wakes and shows an open lock in the notch, but the Mac unlocks only when you press a key. Return unlocks right away; macOS hides other keys on the lock screen, so Space or any other key takes about half a second. The match expires after 15 seconds. Needs Input Monitoring.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDStatusDisplay", title: "Show Face ID Status", detail: "Where Face ID shows its progress while it answers a password prompt or sudo.", section: .bluetoothUnlock, range: nil, options: FaceIDStatusDisplay.allCases.map(\.rawValue)),
+        .init(key: "faceUnlockAnimation", title: "Face Unlock Animation", detail: "Original keeps the lock and Face ID icons. Animated shows a face that looks around while it scans, spins into a checkmark when your Mac unlocks, and shakes its head when it doesn't recognize you. Full Size opens the notch around a large Face ID symbol, like on iPhone.", section: .bluetoothUnlock, range: nil, options: FaceUnlockAnimationStyle.allCases.map(\.rawValue)),
         .init(key: "faceIDSpoofLockDuration", title: "Spoof Lock Duration", detail: nil, section: .bluetoothUnlock, range: (1.0)...(15.0), options: nil),
-        .init(key: "faceIDUnlockEnabled", title: nil, detail: nil, section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDConfirmKey", title: "Confirm Key", detail: "On the lock screen and in password prompts macOS hides which key you press, so Space there means any key but Return, and a password prompt always takes Return itself. In Terminal the key is exact.", section: .bluetoothUnlock, range: nil, options: FaceIDConfirmKey.allCases.map(\.rawValue)),
+        .init(key: "faceIDRequireKeyForPrompts", title: "Press a Key to Confirm Face ID", detail: "Face ID fills your password, and the prompt continues when you press the confirm key. Touch ID needs no extra key.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDRequireKeyForSudo", title: "Press a Key to Confirm Face ID", detail: "After Face ID recognizes you, sudo waits for the key chosen under Confirm Key, and Sapphire checks it came from a real keyboard. Touch ID needs no extra key.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDRequireKeyToUnlock", title: "Press a Key to Confirm", detail: "The notch shows an open lock and the Mac unlocks when you press the confirm key. Return unlocks right away; Space takes about half a second, because macOS hides other keys on the lock screen. The match expires after 15 seconds.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDSudoEnabled", title: "sudo in Terminal", detail: "When sudo wants your password, it accepts Face ID (Sapphire), Touch ID (Apple's own module, which macOS leaves off), or either. If they don't recognize you, sudo asks for the password as usual. Writes /etc/pam.d/sudo_local using the password saved in Sapphire; needs Full Disk Access. Face ID isn't used over SSH, and Touch ID doesn't work inside tmux or screen.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDSystemPromptsEnabled", title: "Password Prompts", detail: "When macOS asks for your password to allow a change, unlock a keychain item, or let an app continue, Sapphire types your saved password once you're recognized. With Both, whichever recognizes you first wins. Prompts for a different account are left alone. Needs Accessibility.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "preferSystemTouchID", title: "Let macOS Use Touch ID First", detail: "Where Touch ID and a password field are both on screen, like the lock screen, Face ID and Touch ID work at the same time. When a prompt shows only Touch ID and you'd have to switch it off to type a password, Sapphire leaves it to Touch ID.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "faceIDUnlockEnabled", title: "Unlock with Face ID", detail: "Face ID looks for you when the screen wakes. Touch ID works here on its own whenever your Mac or keyboard has it.", section: .bluetoothUnlock, range: nil, options: nil),
+        .init(key: "passwordPromptAuthMethod", title: "Face ID or Touch ID for Password Prompts", detail: "Answer password prompts with Face ID, Touch ID, or both.", section: .bluetoothUnlock, range: nil, options: BiometricAuthMethod.allCases.map(\.rawValue)),
         .init(key: "faceTimeNotificationsEnabled", title: "FaceTime Notifications", detail: "Show incoming FaceTime calls in the notch.", section: .notifications, range: nil, options: nil),
         .init(key: "fileProgressAddFinishedToShelf", title: "Add Finished Files to the File Shelf", detail: "Put each completed download on the shelf so it's one drag away.", section: .fileProgress, range: nil, options: nil),
         .init(key: "fileProgressKeepFinishedSeconds", title: "Keep Finished Transfers Visible", detail: nil, section: .fileProgress, range: nil, options: nil),
@@ -587,6 +591,10 @@ extension SettingsIndex {
         .init(key: "systemEnhanceWindowSwitcherLayoutRaw", title: nil, detail: nil, section: nil, range: nil, options: nil),
         .init(key: "systemNotificationsEnabled", title: "System Notifications", detail: nil, section: .notifications, range: nil, options: nil),
         .init(key: "tempShowInterval", title: "Hide After", detail: nil, section: .appearance, range: (1.0)...(30.0), options: nil),
+        .init(key: "terminalFontSize", title: "Terminal Text Size", detail: nil, section: .devActivity, range: (9)...(20), options: nil),
+        .init(key: "terminalIconEnabled", title: "Terminal in the Notch", detail: "Add a terminal to the notch bar, powered by Ghostty. Your tabs keep running while the notch is closed, and end when Sapphire quits.", section: .devActivity, range: nil, options: nil),
+        .init(key: "terminalPanelSize", title: "Terminal Size", detail: "How much room the terminal gets when the notch opens.", section: .devActivity, range: nil, options: TerminalPanelSize.allCases.map(\.rawValue)),
+        .init(key: "terminalUsesGhosttyConfig", title: "Use My Ghostty Settings", detail: "Follow the font, colors and key bindings in your Ghostty config file, if you have one.", section: .devActivity, range: nil, options: nil),
         .init(key: "timerWidgetEnabled", title: nil, detail: nil, section: .widgets, range: nil, options: nil),
         .init(key: "timersLiveActivityEnabled", title: nil, detail: nil, section: .liveActivities, range: nil, options: nil),
         .init(key: "twoFingerTapToPauseMusic", title: "Two-Finger Tap to Play/Pause", detail: "Tap the album art with two fingers to toggle playback.", section: .music, range: nil, options: nil),

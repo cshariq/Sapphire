@@ -1,10 +1,3 @@
-//
-//  FileActionView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-12.
-//
-
 import SwiftUI
 import UniformTypeIdentifiers
 import QuickLookThumbnailing
@@ -33,8 +26,6 @@ private struct FileMetadata: Sendable {
         )
     }
 }
-
-// MARK: - Main Detail View
 
 struct FileActionView: View {
     let item: ShelfItem
@@ -114,8 +105,6 @@ struct FileActionView: View {
         }
     }
 
-    // MARK: Preview
-
     private var previewPanel: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -130,8 +119,6 @@ struct FileActionView: View {
                 .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
         )
     }
-
-    // MARK: Info & Actions
 
     private var infoAndActionsPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -266,7 +253,7 @@ struct FileActionView: View {
     private var optimizerSection: some View {
         if optimizeKind != nil || canExtractText {
             VStack(alignment: .leading, spacing: 6) {
-                Text(optimizerMessage ?? "Optimize")
+                Text(optimizerMessage ?? String(localized: "Optimize"))
                     .font(.caption)
                     .foregroundColor(optimizerFailed ? .red : .secondary)
                     .textCase(optimizerMessage == nil ? .uppercase : nil)
@@ -280,7 +267,7 @@ struct FileActionView: View {
                         }
                     }
                     if canExtractText {
-                        DetailButton(title: "Extract Text", systemImage: "text.viewfinder", isProminent: false, tint: .primary) {
+                        DetailButton(title: String(localized: "Extract Text"), systemImage: "text.viewfinder", isProminent: false, tint: .primary) {
                             runExtractText()
                         }
                     }
@@ -328,8 +315,6 @@ struct FileActionView: View {
         }
     }
 
-    // MARK: Actions
-
     private func copyPath() {
         NSPasteboard.general.copyString(liveItem.storedAt.path)
     }
@@ -363,8 +348,6 @@ struct FileActionView: View {
         onDismiss()
     }
 
-    // MARK: Media Optimizer
-
     private func runOptimize() {
         guard !isRunningOptimizer else { return }
         guard PremiumGate.hasAccess(.mediaTools) else {
@@ -374,7 +357,7 @@ struct FileActionView: View {
         let url = liveItem.storedAt
         isRunningOptimizer = true
         optimizerFailed = false
-        optimizerMessage = "Working on \(url.lastPathComponent)…"
+        optimizerMessage = String(localized: "Working on \(url.lastPathComponent)…")
         Task {
             let outcome = await MediaOptimizerManager.shared.optimizeFile(url)
             isRunningOptimizer = false
@@ -382,7 +365,7 @@ struct FileActionView: View {
             case .success(let result):
                 manager.addFiles(from: [result.outputURL])
                 optimizerFailed = false
-                optimizerMessage = "Saved \(result.savedPercent)% (\(ByteFormatter.string(result.savedBytes))) — \(result.outputURL.lastPathComponent) added to the shelf"
+                optimizerMessage = String(localized: "Saved \(result.savedPercent)% (\(ByteFormatter.string(result.savedBytes))) — \(result.outputURL.lastPathComponent) added to the shelf")
             case .failure(let error):
                 optimizerFailed = true
                 optimizerMessage = error.localizedDescription
@@ -400,20 +383,20 @@ struct FileActionView: View {
         let url = liveItem.storedAt
         isRunningOptimizer = true
         optimizerFailed = false
-        optimizerMessage = "Reading text in \(url.lastPathComponent)…"
+        optimizerMessage = String(localized: "Reading text in \(url.lastPathComponent)…")
         Task {
             let text = await MediaOptimizerManager.shared.recognizeText(in: url)
             isRunningOptimizer = false
             guard let text, !text.isEmpty else {
                 optimizerFailed = true
-                optimizerMessage = "No text found in \(url.lastPathComponent)"
+                optimizerMessage = String(localized: "No text found in \(url.lastPathComponent)")
                 NSSound.beep()
                 return
             }
             NSPasteboard.general.copyString(text)
             manager.addText(text, named: "\(url.deletingPathExtension().lastPathComponent) Text")
             optimizerFailed = false
-            optimizerMessage = "Copied \(text.count) characters and added a note to the shelf"
+            optimizerMessage = String(localized: "Copied \(text.count) characters and added a note to the shelf")
         }
     }
 
@@ -426,8 +409,6 @@ struct FileActionView: View {
         }
     }
 }
-
-// MARK: - Supporting Views
 
 private final class ShareAnchor {
     weak var view: NSView?

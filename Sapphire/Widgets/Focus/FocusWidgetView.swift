@@ -1,10 +1,3 @@
-//
-//  FocusWidgetView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import AppKit
 import SwiftUI
 
@@ -17,12 +10,14 @@ struct FocusWidgetView: View {
 
     private var phaseLabel: String {
         if focusManager.isPaused { return String(localized: "PAUSED") }
-        return focusManager.isFocusBlock ? String(localized: "FOCUS") : String(localized: "BREAK")
+        if !focusManager.isFocusBlock { return focusManager.isLongBreak ? String(localized: "LONG BREAK") : String(localized: "BREAK") }
+        return String(localized: "FOCUS")
     }
 
     private var blockedCount: Int {
         guard focusManager.isBlockingActive else { return 0 }
-        return settings.settings.focusBlockedApps.count + settings.settings.focusBlockedWebsites.count
+        let profile = focusManager.sessionProfile
+        return profile.blockedMacApps.count + profile.effectiveWebsites().count
     }
 
     var body: some View {
@@ -48,8 +43,6 @@ struct FocusWidgetView: View {
         .contentShape(Rectangle())
         .animation(.default, value: focusManager.phase)
     }
-
-    // MARK: - Primary readout
 
     @ViewBuilder
     private var primaryInfo: some View {
@@ -87,14 +80,12 @@ struct FocusWidgetView: View {
 
     private var sessionSummary: String {
         guard focusManager.isSessionActive else {
-            return String(localized: "\(String(Int(settings.settings.focusSessionDuration / 60)))m · \(FocusSessionManager.format(focusManager.completedToday)) today")
+            return String(localized: "\(String(FocusProfileStore.shared.activeProfile.durationSeconds / 60))m · \(FocusSessionManager.format(focusManager.completedToday)) today")
         }
         if blockedCount == 0 { return String(localized: "No distractions blocked") }
         if blockedCount == 1 { return String(localized: "Blocking 1 distraction") }
         return String(localized: "Blocking \(String(blockedCount)) distractions")
     }
-
-    // MARK: - Secondary stats (streak leads)
 
     private var secondaryInfo: some View {
         VStack(alignment: .trailing, spacing: 4) {

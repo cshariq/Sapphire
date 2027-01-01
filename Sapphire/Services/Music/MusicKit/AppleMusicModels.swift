@@ -1,14 +1,5 @@
-//
-//  AppleMusicModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-25
-//
-
 import Foundation
 import MusicKit
-
-// MARK: - Value types the UI renders (decoupled from MusicKit's structs)
 
 struct AppleMusicSearchResults {
     var topResults: [AppleMusicTopResult] = []
@@ -267,8 +258,6 @@ struct AppleMusicAccountState: Equatable {
     var isAuthorized: Bool { authorization == .authorized }
 }
 
-// MARK: - Library artwork
-
 enum AppleMusicArtworkRegistry {
     private static let lock = NSLock()
     private static var artworks: [String: Artwork] = [:]
@@ -289,8 +278,6 @@ enum AppleMusicArtworkRegistry {
         return artworks[url.absoluteString]
     }
 }
-
-// MARK: - MusicKit → value-type mapping
 
 enum AppleMusicMapper {
     static func artworkURL(_ artwork: Artwork?, size: Int = 300) -> URL? {

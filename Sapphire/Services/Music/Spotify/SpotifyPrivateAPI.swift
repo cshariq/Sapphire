@@ -1,10 +1,3 @@
-//
-//  SpotifyPrivateAPI.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-05
-//
-
 import Foundation
 import Combine
 import Network
@@ -721,7 +714,6 @@ class SpotifyPrivateAPIManager {
 
     private func scheduleSoftReconnectRetry(after baseDelay: TimeInterval = 3.0) {
         softReconnectRetryTask?.cancel()
-        // Back off while offline or rate-limited (3 s, 6 s, 12 s… up to 5 min) instead of retrying every 3 s for hours.
         let delay = min(baseDelay * pow(2, Double(min(softReconnectRetryCount, 7))), 300)
         softReconnectRetryCount += 1
         softReconnectRetryTask = Task { @MainActor [weak self] in
@@ -2645,8 +2637,6 @@ class SpotifyPrivateAPIManager {
         self.playerState = playerState
     }
 
-    // MARK: - Desktop client quit
-
     @ObservationIgnored private var localDesktopClientDeviceID: String?
     @ObservationIgnored private var spotifyTerminationObserver: NSObjectProtocol?
 
@@ -2839,8 +2829,6 @@ extension SpotifyTrack {
     }
 }
 
-// MARK: - Consolidated from SpotifyConnectCommands.swift
-
 struct SpotifyColorLyrics: Decodable {
     let lyrics: LyricsBlock?
 
@@ -2914,8 +2902,6 @@ struct SpotifyPopularRelease: Identifiable, Hashable {
 }
 
 extension SpotifyPrivateAPIManager {
-
-    // MARK: Connect Playback
 
     @discardableResult
     func connectPlay(
@@ -3347,13 +3333,9 @@ extension SpotifyPrivateAPIManager {
         Task { @MainActor in self.isConnectStreamingSession = false }
     }
 
-    // MARK: Connect Commands (self-targeted)
-
     func sendConnectCommand(endpoint: String, extra: [String: Any] = [:]) async {
         _ = await sendConnectCommandReturning(endpoint: endpoint, extra: extra)
     }
-
-    // MARK: Additional API Features
 
     func fetchColorLyrics(trackId: String, imageURL: String) async -> [LyricLine] {
         guard let client = wgSpclientClient else { return [] }
@@ -3574,8 +3556,6 @@ extension SpotifyPrivateAPIManager {
     }
 }
 
-// MARK: - Response Wrappers
-
 private struct LookupChildResponse: Decodable {
     let data: DataNode
     struct DataNode: Decodable {
@@ -3617,10 +3597,6 @@ private struct IsCuratedResponse: Decodable {
 private struct CollectionContainsResponse: Decodable {
     let found: [Bool]
 }
-
-// MARK: - Consolidated from SpotifyResilientAPI.swift
-
-// MARK: - Official Web API DTOs (api.spotify.com/v1)
 
 private struct OfficialWebAPITrack: Decodable {
     let id: String
@@ -3759,8 +3735,6 @@ extension SpotifyPrivateAPIManager {
         return await searchForTrackViaPathfinder(title: title, artist: artist)
     }
 
-    // MARK: - Official Web API helpers
-
     private func fetchOfficialTrack(rawID: String) async -> OfficialWebAPITrack? {
         guard let token = currentAccessToken() else { return nil }
         guard let url = URL(string: "https://api.spotify.com/v1/tracks/\(rawID)") else { return nil }
@@ -3845,11 +3819,7 @@ extension SpotifyPrivateAPIManager {
     }
 }
 
-// MARK: - Consolidated from SpotifyExtendedAPI.swift
-
 import SwiftUI
-
-// MARK: - Extended Models
 
 struct SpotifyAccountInfo: Decodable, Equatable {
     let product: String
@@ -4189,8 +4159,6 @@ struct SpotifyHomeSection: Identifiable, Hashable {
     }
 }
 
-// MARK: - Home Pathfinder response
-
 struct SpotifyHomeResponse: Decodable {
     let data: DataNode?
 
@@ -4434,8 +4402,6 @@ enum SpotifyGeohash {
     }
 }
 
-// MARK: - Color Hex Helper
-
 private extension Color {
     init?(hex: String) {
         var cleaned = hex.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -4447,8 +4413,6 @@ private extension Color {
         self.init(red: r, green: g, blue: b)
     }
 }
-
-// MARK: - Extended API
 
 extension SpotifyPrivateAPIManager {
 
@@ -5091,7 +5055,6 @@ extension SpotifyPrivateAPIManager {
         let (profile, npvConcerts) = await npvTask
         let geoConcerts = await geoTask
         let concerts = geoConcerts.isEmpty ? npvConcerts : geoConcerts
-        // A late reply for the previous track must not replace the artist of the one now playing.
         guard playerState?.track?.uri == trackURI else { return concerts }
         if let profile {
             publishExtendedState(concerts: concerts, nowPlayingArtist: profile)
@@ -5414,8 +5377,6 @@ extension SpotifyPrivateAPIManager {
         return result
     }
 }
-
-// MARK: - Response Wrappers
 
 private struct AccountAttributesResponse: Decodable {
     let data: DataNode
@@ -6017,8 +5978,6 @@ private struct PlaylistRootlistResponse: Decodable {
     }
 }
 
-// MARK: - Track Hydration from Decorated Data
-
 extension PlayerState.Track {
     init(hydrating sparseTrack: PlayerState.Track, withDecorated details: SpotifyDecoratedTrack) {
         self.uri = sparseTrack.uri
@@ -6046,8 +6005,6 @@ private extension SpotifyAccountInfo {
         self.ads = ads
     }
 }
-
-// MARK: - Search models
 
 struct SpotifySearchSuggestion: Identifiable, Hashable {
     var id: String { uri ?? text }
@@ -6291,8 +6248,6 @@ struct SpotifySearchTopResultsResponse: Decodable {
     }
 }
 
-// MARK: - Artist overview
-
 struct SpotifyArtistOverview {
     let profile: SpotifyArtistProfile
     let topTracks: [SpotifySearchTrack]
@@ -6525,8 +6480,6 @@ struct ArtistOverviewResponse: Decodable {
         )
     }
 }
-
-// MARK: - Consolidated from SpotifyLoginChallenge.swift
 
 struct LoginChallengeDetails: Identifiable {
     let id = UUID()

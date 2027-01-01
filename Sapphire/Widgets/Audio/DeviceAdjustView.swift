@@ -1,10 +1,3 @@
-//
-//  DeviceAdjustView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import SwiftUI
 import AppKit
 
@@ -84,7 +77,6 @@ struct DeviceAdjustView: View {
         }
     }
 
-    // MARK: - Output Layout
     @ViewBuilder
     private var outputControls: some View {
         ScrollView(showsIndicators: false) {
@@ -116,13 +108,32 @@ struct DeviceAdjustView: View {
                         .background(cardBackground)
                     }
                 }
+
+                HStack(spacing: 12) {
+                    Image(systemName: "shield.lefthalf.filled")
+                        .foregroundStyle(.white.opacity(0.7))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Speaker Protection")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(settings.protection.detail)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.white.opacity(0.5))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 12)
+                    SpeakerProtectionPicker(
+                        selection: $settings.protection,
+                        automaticLevel: audioManager.automaticProtectionLevel(forUID: device.uid)
+                    )
+                }
+                .padding(16)
+                .background(cardBackground)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
     }
 
-    // MARK: - Input Layout
     @ViewBuilder
     private var inputControls: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -239,13 +250,14 @@ fileprivate struct AppMixRow: View {
     let app: AdjustAppItem
     let initialVolume: Double
     let onVolumeChange: (Double) -> Void
-    @State private var volume: Double
+    @State private var position: Double
+    @AppStorage(AppVolumeLimit.defaultsKey) private var maxVolume = AppVolumeLimit.standard
 
     init(app: AdjustAppItem, volume: Double, onVolumeChange: @escaping (Double) -> Void) {
         self.app = app
         self.initialVolume = volume
         self.onVolumeChange = onVolumeChange
-        _volume = State(initialValue: volume)
+        _position = State(initialValue: AppVolumeScale.position(of: volume))
     }
 
     var body: some View {
@@ -255,24 +267,24 @@ fileprivate struct AppMixRow: View {
             ModernDarkSlider(
                 label: "",
                 value: Binding(
-                    get: { volume },
+                    get: { position },
                     set: {
-                        volume = $0
-                        onVolumeChange($0)
+                        position = $0
+                        onVolumeChange(AppVolumeScale.volume(at: $0))
                     }
                 ),
-                range: 0...1.0,
-                formatDisplay: { "\(Int($0 * 100))%" }
+                range: AppVolumeScale.positionRange,
+                formatDisplay: AppVolumeScale.percentText
             )
         }
         .onChange(of: initialVolume) { _, newValue in
-            guard abs(volume - newValue) > 0.001 else { return }
-            volume = newValue
+            guard abs(AppVolumeScale.volume(at: position) - newValue) > 0.001 else { return }
+            position = AppVolumeScale.position(of: newValue)
         }
+        .onChange(of: maxVolume) { _, _ in position = AppVolumeScale.position(of: initialVolume) }
     }
 }
 
-// MARK: - Local Stores
 fileprivate struct AdjustAppItem: Identifiable {
     let bundleID: String
     let name: String
@@ -313,13 +325,16 @@ fileprivate final class AdjustViewPerAppStore: ObservableObject {
 
     func refreshRunningApps() {
         let activeBundles = MultiAudioManager.shared.activeAudioBundleIDs()
-        runningApps = RunningApps.shared.infoByPID()
+        let externalApps = MixerExternalSources.all
+            .filter { activeBundles.contains($0.bundleID) }
+            .map { AdjustAppItem(bundleID: $0.bundleID, name: $0.displayName, icon: MixerExternalSources.icon(for: $0)) }
+        runningApps = (RunningApps.shared.infoByPID()
             .compactMap { pid, info -> AdjustAppItem? in
                 guard info.isRegular, let bundleID = info.bundleID, activeBundles.contains(bundleID) else { return nil }
                 let icon = Self.iconCache[bundleID] ?? NSRunningApplication(processIdentifier: pid)?.icon
                 if let icon { Self.iconCache[bundleID] = icon }
                 return AdjustAppItem(bundleID: bundleID, name: info.name ?? String(localized: "Unknown"), icon: icon)
-            }
+            } + externalApps)
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 

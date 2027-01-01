@@ -1,10 +1,3 @@
-//
-//  MusicArtworkPlaceholder.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import AppKit
 import SwiftUI
 

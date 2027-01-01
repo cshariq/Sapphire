@@ -1,9 +1,3 @@
-//
-//  SettingsFields+Generated.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-
 extension SettingsField {
     static let all: [SettingsField] = [
         SettingsField(\.animationProfile),
@@ -132,6 +126,11 @@ extension SettingsField {
         SettingsField(\.caffeinateEnabled),
         SettingsField(\.notesIconEnabled),
         SettingsField(\.clipboardIconEnabled),
+        SettingsField(\.terminalIconEnabled),
+        SettingsField(\.terminalPanelSize),
+        SettingsField(\.terminalFontSize),
+        SettingsField(\.terminalUsesGhosttyConfig),
+        SettingsField(\.terminalShortcut),
         SettingsField(\.fileShelfIconEnabled),
         SettingsField(\.focusSessionIconEnabled),
         SettingsField(\.batteryEstimatorEnabled),
@@ -371,6 +370,7 @@ extension SettingsField {
         SettingsField(\.sportsFavoriteTeamIndex),
         SettingsField(\.financeFavoriteSymbolIndex),
         SettingsField(\.swipeActionSettings),
+        SettingsField(\.gaming),
         SettingsField(\.swipeToDismissLiveActivity),
         SettingsField(\.fullScreenActivityVisibility),
         SettingsField(\.hideNotchInFullScreen),
@@ -554,6 +554,15 @@ extension SettingsField {
         SettingsField(\.faceIDMismatchTimeout),
         SettingsField(\.faceIDKeepModelsInMemory),
         SettingsField(\.faceIDRequireKeyToUnlock),
+        SettingsField(\.faceIDRequireKeyForSudo),
+        SettingsField(\.faceIDRequireKeyForPrompts),
+        SettingsField(\.faceIDStatusDisplay),
+        SettingsField(\.faceUnlockAnimation),
+        SettingsField(\.passwordPromptAuthMethod),
+        SettingsField(\.faceIDConfirmKey),
+        SettingsField(\.preferSystemTouchID),
+        SettingsField(\.faceIDSystemPromptsEnabled),
+        SettingsField(\.faceIDSudoEnabled),
         SettingsField(\.faceIDIlluminateInDark),
         SettingsField(\.faceIDIlluminationLevel),
         SettingsField(\.faceIDIlluminationRing),
@@ -586,6 +595,9 @@ extension SettingsField {
         SettingsField(\.continuityClipboardFiles),
         SettingsField(\.continuityNotifications),
         SettingsField(\.continuityNotificationsAsBanners),
+        SettingsField(\.continuityQuietNotificationsDuringDND),
+        SettingsField(\.continuityUnlockRequireApproval),
+        SettingsField(\.continuityUnlockLockWhenAway),
         SettingsField(\.continuityNotificationsGeneral),
         SettingsField(\.continuityNotificationsSystem),
         SettingsField(\.continuityExternalLiveActivities),
@@ -620,7 +632,7 @@ extension SettingsField {
         SettingsField(\.continuityAudioCast),
         SettingsField(\.continuityWidgets),
         SettingsField(\.continuitySMS),
-        SettingsField(\.continuityHotspotDataLink),
+        SettingsField(\.continuityDirectWiFi),
         SettingsField(\.continuityPhotoAutoSync),
         SettingsField(\.continuityPhotoAutoAlbumId),
         SettingsField(\.continuityFinderPhotoAlbum),

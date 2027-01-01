@@ -4,7 +4,31 @@
     "CFBundleDisplayName": {
       "comment": "Bundle display name",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "el": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -22,7 +46,37 @@
             "value": "Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -46,13 +100,73 @@
             "value": "Sapphire"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -75,7 +189,31 @@
     "CFBundleName": {
       "comment": "Bundle name",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "el": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -93,7 +231,37 @@
             "value": "Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -117,13 +285,73 @@
             "value": "Sapphire"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire"
+          }
+        },
+        "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire"
@@ -146,10 +374,34 @@
     "NSAppleEventsUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita accés per controlar la reproducció i llegir la informació de les pistes de Música i Spotify."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potřebuje přístup k ovládání přehrávání a čtení informací o skladbách z Hudby a Spotify."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for adgang til at styre afspilning og læse nummeroplysninger fra Musik og Spotify."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt Zugriff, um die Wiedergabe zu steuern und Titelinformationen aus Musik und Spotify zu lesen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρειάζεται πρόσβαση για να ελέγχει την αναπαραγωγή και να διαβάζει πληροφορίες κομματιού από το Music και το Spotify."
           }
         },
         "en": {
@@ -164,10 +416,40 @@
             "value": "Sapphire necesita acceso para controlar la reproducción y leer la información de las pistas de Música y Spotify."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee käyttöoikeuden ohjatakseen toistoa ja lukeakseen kappaletietoja Musiikista ja Spotifysta."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin d’un accès pour contrôler la lecture et lire les informations des morceaux de Musique et Spotify."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire को Music और Spotify से प्लेबैक नियंत्रित करने और ट्रैक जानकारी पढ़ने के लिए एक्सेस चाहिए।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire treba pristup za upravljanje reprodukcijom i čitanje informacija o skladbama iz aplikacija Music i Spotify."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak hozzáférésre van szüksége a lejátszás vezérléséhez és a számadatok olvasásához a Zene és a Spotify appból."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan akses untuk mengontrol pemutaran dan membaca info lagu dari Musik dan Spotify."
           }
         },
         "it": {
@@ -188,16 +470,76 @@
             "value": "Sapphire가 Music과 Spotify에서 재생을 제어하고 트랙 정보를 읽으려면 접근 권한이 필요합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger tilgang for å styre avspilling og lese sporinformasjon fra Musikk og Spotify."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft toegang nodig om het afspelen te bedienen en trackinformatie te lezen uit Muziek en Spotify."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje dostępu do sterowania odtwarzaniem i odczytu informacji o utworach z Muzyki i Spotify."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa de acesso para controlar a reprodução e ler as informações das faixas do Música e do Spotify."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de acces pentru a controla redarea și a citi informațiile pieselor din Muzică și Spotify."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужен доступ для управления воспроизведением и чтения сведений о треках из Музыки и Spotify."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrebuje prístup na ovládanie prehrávania a čítanie informácií o skladbách z Hudby a Spotify."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver åtkomst för att styra uppspelning och läsa spårinformation från Musik och Spotify."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องการสิทธิ์ควบคุมการเล่นและอ่านข้อมูลเพลงจาก Music และ Spotify"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, Müzik ve Spotify'dan çalmayı denetlemek ve parça bilgilerini okumak için erişim gerektirir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен доступ, щоб керувати відтворенням і читати відомості про треки з Music і Spotify."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền truy cập để điều khiển phát và đọc thông tin bài hát từ Nhạc và Spotify."
           }
         },
         "zh-Hans": {
@@ -217,10 +559,34 @@
     "NSAppleMusicUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’utilitza per mostrar les cançons i llistes següents a Apple Music"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slouží k zobrazení nadcházejících skladeb a playlistů v Apple Music"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bruges til at vise kommende sange og afspilningslister i Apple Music"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wird verwendet, um kommende Songs und Playlists in Apple Music anzuzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιείται για την εμφάνιση επόμενων τραγουδιών και λιστών αναπαραγωγής μέσα στο Apple Music"
           }
         },
         "en": {
@@ -235,10 +601,40 @@
             "value": "Se usa para mostrar las próximas canciones y listas de reproducción en Apple Music"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytetään tulevien kappaleiden ja soittolistojen näyttämiseen Apple Musicissa"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Utilisé pour afficher les morceaux et listes de lecture à venir dans Apple Music"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music के भीतर आगामी गाने और प्लेलिस्ट दिखाने के लिए उपयोग किया जाता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristi se za prikaz nadolazećih pjesama i popisa pjesama u aplikaciji Apple Music"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az Apple Music közelgő dalainak és lejátszási listáinak megjelenítéséhez használatos"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digunakan untuk menampilkan lagu dan playlist mendatang di Apple Music"
           }
         },
         "it": {
@@ -259,16 +655,76 @@
             "value": "Apple Music에서 다음 노래와 플레이리스트를 표시하는 데 사용됩니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brukes til å vise kommende sanger og spillelister i Apple Music"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wordt gebruikt om aankomende nummers en afspeellijsten in Apple Music te tonen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używane do pokazywania nadchodzących utworów i playlist w Apple Music"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Usado para mostrar as próximas músicas e playlists no Apple Music"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosit pentru a afișa melodiile și listele de redare viitoare din Apple Music"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Используется для показа предстоящих песен и плейлистов в Apple Music"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používa sa na zobrazenie nadchádzajúcich skladieb a zoznamov skladieb v Apple Music"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Används för att visa kommande låtar och spellistor i Apple Music"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้เพื่อแสดงเพลงและเพลย์ลิสต์ที่จะเล่นถัดไปใน Apple Music"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music içindeki yaklaşan şarkıları ve çalma listelerini göstermek için kullanılır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовується для показу наступних пісень і плейлистів в Apple Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng để hiện các bài hát và danh sách phát sắp tới trong Apple Music"
           }
         },
         "zh-Hans": {
@@ -289,10 +745,34 @@
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "extractionState": "stale",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analitza l'àudio de l'app de música per sincronitzar la lletra paraula per paraula i mostrar un espectre en directe. L'àudio no surt mai del Mac."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyzuje zvuk vaší hudební aplikace, aby synchronizoval text slovo po slovu a zobrazoval živé spektrum. Zvuk nikdy neopustí váš Mac."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyserer lyden fra din musikapp for at synkronisere sangtekster ord for ord og vise et livespektrum. Lyden forlader aldrig din Mac."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire analysiert die Audioausgabe deiner Musik-App, um Liedtexte wortweise zu synchronisieren und das Echtzeitspektrum anzuzeigen. Das Audio bleibt auf deinem Mac."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire αναλύει τον ήχο της εφαρμογής μουσικής για να συγχρονίζει τους στίχους λέξη προς λέξη και να εμφανίζει ζωντανό φάσμα. Ο ήχος δεν φεύγει ποτέ από το Mac σας."
           }
         },
         "en": {
@@ -307,10 +787,40 @@
             "value": "Sapphire analiza el audio de tu app de música para sincronizar la letra palabra por palabra y mostrar el espectro en vivo. El audio nunca sale de tu Mac."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analysoi musiikkiappisi ääntä synkronoidakseen sanoitukset sana sanalta ja näyttääkseen reaaliaikaisen spektrin. Ääni ei koskaan poistu Macistasi."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire analyse le son de votre app de musique pour synchroniser les paroles mot à mot et afficher le spectre en direct. Le son ne quitte jamais votre Mac."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire लिरिक्स को शब्द-दर-शब्द सिंक करने और लाइव स्पेक्ट्रम दिखाने के लिए आपके संगीत ऐप के ऑडियो का विश्लेषण करता है। ऑडियो कभी आपके Mac से बाहर नहीं जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analizira zvuk vaše glazbene aplikacije kako bi sinkronizirao stihove riječ po riječ i prikazao spektar uživo. Zvuk nikad ne napušta vaš Mac."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire a zenealkalmazás hangját elemzi, hogy szóról szóra szinkronizálja a dalszöveget, és élő spektrumot mutasson. A hang soha nem hagyja el a Macet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire menganalisis audio app musik Anda untuk menyinkronkan lirik kata demi kata dan menampilkan spektrum langsung. Audio tidak pernah keluar dari Mac Anda."
           }
         },
         "it": {
@@ -331,16 +841,76 @@
             "value": "Sapphire는 음악 앱의 오디오를 분석해 가사를 단어별로 동기화하고 실시간 스펙트럼을 표시합니다. 오디오는 Mac 외부로 전송되지 않습니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyserer lyden fra musikkappen din for å synkronisere sangtekster ord for ord og vise et direkte spektrum. Lyden forlater aldri Macen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyseert de audio van je muziekapp om songteksten woord voor woord te synchroniseren en een live spectrum te tonen. De audio verlaat je Mac nooit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analizuje dźwięk aplikacji z muzyką, aby synchronizować tekst słowo po słowie i pokazywać widmo na żywo. Dźwięk nigdy nie opuszcza Twojego Maca."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire analisa o áudio do app de música para sincronizar a letra palavra por palavra e exibir o espectro ao vivo. O áudio nunca sai do Mac."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analizează sunetul aplicației tale de muzică pentru a sincroniza versurile cuvânt cu cuvânt și a afișa un spectru live. Sunetul nu părăsește niciodată Macul."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire анализирует звук музыкального приложения, чтобы синхронизировать текст песни по словам и показывать спектр в реальном времени. Звук не покидает ваш Mac."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyzuje zvuk vašej hudobnej aplikácie, aby synchronizoval text piesne slovo po slove a zobrazil živé spektrum. Zvuk nikdy neopustí váš Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire analyserar ljudet från din musikapp för att synka låttexter ord för ord och visa ett livespektrum. Ljudet lämnar aldrig din Mac."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire วิเคราะห์เสียงจากแอปเพลงของคุณเพื่อซิงค์เนื้อเพลงทีละคำและแสดงสเปกตรัมสด เสียงจะไม่ออกจาก Mac ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, şarkı sözlerini sözcük sözcük eşzamanlamak ve canlı spektrum göstermek için müzik uygulamanızın sesini analiz eder. Ses Mac'inizden asla ayrılmaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire аналізує звук вашої музичної програми, щоб синхронізувати слова пісень пословно та показувати спектр наживо. Звук ніколи не залишає ваш Mac."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire phân tích âm thanh từ ứng dụng nhạc của bạn để đồng bộ lời bài hát theo từng từ và hiển thị phổ âm trực tiếp. Âm thanh không bao giờ rời khỏi Mac của bạn."
           }
         },
         "zh-Hans": {
@@ -360,10 +930,34 @@
     "NSBluetoothAlwaysUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita el Bluetooth per mostrar les connexions noves i les notificacions de bateria baixa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potřebuje Bluetooth k zobrazení nových připojení a upozornění na nízkou baterii"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for Bluetooth for at vise nye forbindelser og notifikationer om lavt batteri"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt Bluetooth, um neue Verbindungen und Hinweise bei schwacher Batterie anzuzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρειάζεται Bluetooth για να εμφανίζει νέες συνδέσεις και ειδοποιήσεις χαμηλής μπαταρίας"
           }
         },
         "en": {
@@ -378,10 +972,40 @@
             "value": "Sapphire necesita Bluetooth para mostrar nuevas conexiones y notificaciones de batería baja"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee Bluetoothin näyttääkseen uudet yhteydet ja akku vähissä -ilmoitukset"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin du Bluetooth pour afficher les nouvelles connexions et les notifications de batterie faible"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नए कनेक्शन और कम बैटरी नोटिफ़िकेशन दिखाने के लिए Sapphire को Bluetooth चाहिए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire treba Bluetooth za prikaz novih veza i obavijesti o slaboj bateriji"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak Bluetoothra van szüksége az új kapcsolatok és az alacsony akkumulátorszintről szóló értesítések megjelenítéséhez"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan Bluetooth untuk menampilkan koneksi baru dan notifikasi baterai lemah"
           }
         },
         "it": {
@@ -402,16 +1026,76 @@
             "value": "Sapphire가 새로운 연결과 배터리 부족 알림을 표시하려면 Bluetooth가 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger Bluetooth for å vise nye tilkoblinger og varsler om lavt batteri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft Bluetooth nodig om nieuwe verbindingen en meldingen van een bijna lege batterij te tonen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje Bluetooth, aby pokazywać nowe połączenia i powiadomienia o niskim poziomie baterii"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa do Bluetooth para mostrar novas conexões e notificações de bateria fraca"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de Bluetooth pentru a afișa conexiunile noi și notificările de baterie descărcată"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужен Bluetooth, чтобы показывать новые подключения и уведомления о низком заряде батареи"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrebuje Bluetooth na zobrazenie nových pripojení a upozornení na slabú batériu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver Bluetooth för att visa nya anslutningar och aviseringar om lågt batteri"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้ Bluetooth เพื่อแสดงการเชื่อมต่อใหม่และการแจ้งเตือนแบตเตอรี่ต่ำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, yeni bağlantıları ve düşük pil bildirimlerini göstermek için Bluetooth'a ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен Bluetooth, щоб показувати нові підключення та сповіщення про низький заряд акумулятора"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần Bluetooth để hiện các kết nối mới và thông báo pin yếu"
           }
         },
         "zh-Hans": {
@@ -431,10 +1115,34 @@
     "NSCalendarsFullAccessUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita el permís de Calendari per mostrar els propers esdeveniments"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potřebuje oprávnění ke Kalendáři k zobrazení nadcházejících událostí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for adgang til kalenderen for at vise kommende begivenheder"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt die Kalenderberechtigung, um anstehende Ereignisse anzuzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρειάζεται άδεια για το ημερολόγιο για να εμφανίζει επερχόμενες εκδηλώσεις"
           }
         },
         "en": {
@@ -449,10 +1157,40 @@
             "value": "Sapphire necesita el permiso de Calendario para mostrar los próximos eventos"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee kalenterin käyttöoikeuden näyttääkseen tulevat tapahtumat"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de l’autorisation d’accès au calendrier pour afficher les événements à venir"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आगामी इवेंट दिखाने के लिए Sapphire को कैलेंडर अनुमति चाहिए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire treba dozvolu za kalendar za prikaz nadolazećih događaja"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak naptárengedélyre van szüksége a közelgő események megjelenítéséhez"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan izin kalender untuk menampilkan acara mendatang"
           }
         },
         "it": {
@@ -473,16 +1211,76 @@
             "value": "Sapphire가 예정된 일정을 표시하려면 캘린더 권한이 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger kalendertillatelse for å vise kommende hendelser"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft toegang tot de agenda nodig om aankomende evenementen te tonen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje uprawnienia do kalendarza, aby pokazywać nadchodzące wydarzenia"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa de permissão para o calendário para mostrar os próximos eventos"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de permisiunea pentru calendar pentru a afișa evenimentele viitoare"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно разрешение на доступ к календарю, чтобы показывать предстоящие события"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrebuje povolenie ku Kalendáru na zobrazenie nadchádzajúcich udalostí"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver kalenderbehörighet för att visa kommande händelser"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้สิทธิ์ปฏิทินเพื่อแสดงกิจกรรมที่จะมาถึง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, yaklaşan etkinlikleri göstermek için takvim iznine ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен дозвіл на календар, щоб показувати майбутні події"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền Lịch để hiện các sự kiện sắp tới"
           }
         },
         "zh-Hans": {
@@ -502,10 +1300,34 @@
     "NSCalendarsUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip pot aprendre dels patrons del calendari per entendre millor l’horari i les preferències."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip se může učit z vašich vzorců v kalendáři, aby lépe porozuměl vašemu rozvrhu a preferencím."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip kan lære af dine kalendermønstre for bedre at forstå din tidsplan og dine præferencer."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip kann aus Ihren Kalendermustern lernen, um Ihren Zeitplan und Ihre Vorlieben besser zu verstehen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Blip μπορεί να μάθει από τα πρότυπα του ημερολογίου σας ώστε να κατανοεί καλύτερα το πρόγραμμα και τις προτιμήσεις σας."
           }
         },
         "en": {
@@ -520,10 +1342,40 @@
             "value": "Blip puede aprender de tus patrones de calendario para entender mejor tu agenda y tus preferencias."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip voi oppia kalenterisi kaavoista ymmärtääkseen aikataulusi ja mieltymyksesi paremmin."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip peut apprendre de vos habitudes de calendrier pour mieux comprendre votre emploi du temps et vos préférences."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip आपके शेड्यूल और प्राथमिकताओं को बेहतर समझने के लिए आपके कैलेंडर पैटर्न से सीख सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip može učiti iz vaših obrazaca u kalendaru da bolje razumije vaš raspored i preferencije."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Blip tanulhat a naptármintáiból, hogy jobban megértse az ütemtervét és a preferenciáit."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip dapat belajar dari pola kalender Anda untuk lebih memahami jadwal dan preferensi Anda."
           }
         },
         "it": {
@@ -544,16 +1396,76 @@
             "value": "Blip은 캘린더 패턴을 학습하여 일정과 선호도를 더 잘 이해할 수 있습니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip kan lære av kalendermønstrene dine for å forstå timeplanen og preferansene dine bedre."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip kan leren van je agendapatronen om je schema en voorkeuren beter te begrijpen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip może uczyć się z wzorców w Twoim kalendarzu, aby lepiej rozumieć Twój harmonogram i preferencje."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Blip pode aprender com os padrões do seu calendário para entender melhor sua agenda e suas preferências."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip poate învăța din tiparele calendarului tău pentru a-ți înțelege mai bine programul și preferințele."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip может изучать ваши календарные привычки, чтобы лучше понимать ваше расписание и предпочтения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip sa môže učiť z vašich vzorcov v kalendári, aby lepšie rozumel vášmu rozvrhu a preferenciám."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip kan lära sig av dina kalendermönster för att bättre förstå ditt schema och dina preferenser."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip เรียนรู้จากรูปแบบปฏิทินของคุณเพื่อเข้าใจตารางเวลาและความชอบของคุณได้ดียิ่งขึ้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip, programınızı ve tercihlerinizi daha iyi anlamak için takvim düzenlerinizden öğrenebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip може вивчати ваші календарні звички, щоб краще розуміти ваш розклад і вподобання."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip có thể học từ thói quen lịch của bạn để hiểu rõ hơn lịch trình và sở thích của bạn."
           }
         },
         "zh-Hans": {
@@ -573,10 +1485,34 @@
     "NSCameraUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire utilitza la càmera per al widget Mirall perquè et puguis veure a l’osca."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire používá kameru pro widget Zrcadlo, abyste se mohli vidět ve výřezu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire bruger kameraet til Spejl-widgetten, så du kan se dig selv i notchen."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire verwendet die Kamera für das Spiegel-Widget, damit Sie sich selbst in der Notch sehen können."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρησιμοποιεί την κάμερα για το γραφικό στοιχείο Καθρέφτης, ώστε να βλέπετε τον εαυτό σας στην εγκοπή."
           }
         },
         "en": {
@@ -591,10 +1527,40 @@
             "value": "Sapphire usa la cámara para el widget Espejo, para que puedas verte en la muesca."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire käyttää kameraa Peili-widgetiä varten, jotta näet itsesi lovessa."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire utilise la caméra pour le widget Miroir afin que vous puissiez vous voir dans l’encoche."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Mirror विजेट के लिए कैमरा उपयोग करता है ताकि आप नॉच में ख़ुद को देख सकें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire koristi kameru za widget Zrcalo da se vidite u urezu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire a Tükör widgethez használja a kamerát, hogy láthassa magát a notchban."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire menggunakan kamera untuk widget Mirror agar Anda dapat melihat diri sendiri di notch."
           }
         },
         "it": {
@@ -615,16 +1581,76 @@
             "value": "Sapphire는 노치에서 자신을 볼 수 있도록 미러 위젯에 카메라를 사용합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire bruker kameraet til Speil-widgeten, slik at du kan se deg selv i notchen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire gebruikt de camera voor de Spiegel-widget, zodat je jezelf in de notch kunt zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire używa kamery do widżetu Lustro, abyś mógł się zobaczyć w wycięciu."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire usa a câmera para o widget Espelho, para que você possa se ver no entalhe."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire folosește camera pentru widgetul Oglindă, astfel încât să te vezi în breșă."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire использует камеру для виджета «Зеркало», чтобы вы могли видеть себя в вырезе."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire používa kameru pre widget Zrkadlo, aby ste sa videli vo výreze."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire använder kameran för Spegel-widgeten så att du kan se dig själv i notchen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ใช้กล้องสำหรับวิดเจ็ตกระจกเพื่อให้คุณเห็นตัวเองในรอยบาก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, çentikte kendinizi görebilmeniz için Ayna widget'ında kamerayı kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire використовує камеру для віджета «Дзеркало», щоб ви бачили себе у вирізі."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dùng camera cho tiện ích Gương để bạn thấy chính mình trong tai thỏ."
           }
         },
         "zh-Hans": {
@@ -644,10 +1670,34 @@
     "NSContactsUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita accés als contactes per trobar el número de telèfon o el correu correctes en enviar una resposta des d’una notificació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potřebuje přístup ke kontaktům, aby při odpovědi z oznámení našla správné telefonní číslo nebo e-mail."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for adgang til dine kontakter for at finde det rette telefonnummer eller den rette e-mailadresse, når du sender et svar fra en notifikation."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt Zugriff auf Ihre Kontakte, um beim Senden einer Antwort aus einer Mitteilung die richtige Telefonnummer oder E-Mail-Adresse zu finden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρειάζεται πρόσβαση στις επαφές σας για να βρίσκει τον σωστό αριθμό τηλεφώνου ή email κατά την αποστολή απάντησης από μια ειδοποίηση."
           }
         },
         "en": {
@@ -662,10 +1712,40 @@
             "value": "Sapphire necesita acceso a tus contactos para encontrar el número de teléfono o el correo correctos al enviar una respuesta desde una notificación."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee pääsyn yhteystietoihisi löytääkseen oikean puhelinnumeron tai sähköpostiosoitteen lähettäessään vastauksen ilmoituksesta."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin d’accéder à vos contacts pour trouver le bon numéro de téléphone ou la bonne adresse e-mail lors de l’envoi d’une réponse depuis une notification."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "किसी नोटिफ़िकेशन से जवाब भेजते समय सही फ़ोन नंबर या ईमेल खोजने के लिए Sapphire को आपके संपर्कों तक एक्सेस चाहिए।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire treba pristup vašim kontaktima da pronađe ispravan telefonski broj ili e-poštu pri slanju odgovora iz obavijesti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak hozzáférésre van szüksége a névjegyeihez, hogy megtalálja a megfelelő telefonszámot vagy e-mail-címet, amikor értesítésből válaszol."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan akses ke kontak Anda untuk menemukan nomor telepon atau email yang tepat saat mengirim balasan dari notifikasi."
           }
         },
         "it": {
@@ -686,16 +1766,76 @@
             "value": "Sapphire가 알림에서 답장을 보낼 때 올바른 전화번호나 이메일을 찾으려면 연락처 접근이 필요합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger tilgang til kontaktene dine for å finne riktig telefonnummer eller e-postadresse når du sender et svar fra et varsel."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft toegang tot je contacten nodig om het juiste telefoonnummer of e-mailadres te vinden bij het versturen van een antwoord vanuit een melding."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje dostępu do kontaktów, aby znaleźć właściwy numer telefonu lub adres e-mail podczas wysyłania odpowiedzi z powiadomienia."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa de acesso aos seus contatos para encontrar o número de telefone ou e-mail correto ao enviar uma resposta de uma notificação."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de acces la contactele tale pentru a găsi numărul de telefon sau e-mailul corect la trimiterea unui răspuns dintr-o notificare."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужен доступ к контактам, чтобы находить нужный номер телефона или адрес электронной почты при отправке ответа из уведомления."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrebuje prístup k vašim kontaktom, aby pri odpovedi z upozornenia našla správne telefónne číslo alebo e-mail."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver åtkomst till dina kontakter för att hitta rätt telefonnummer eller e-postadress när du skickar ett svar från en avisering."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องเข้าถึงรายชื่อผู้ติดต่อของคุณเพื่อค้นหาหมายเลขโทรศัพท์หรืออีเมลที่ถูกต้องเมื่อตอบกลับจากการแจ้งเตือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, bir bildirimden yanıt gönderirken doğru telefon numarasını veya e-postayı bulmak için kişilerinize erişmeye ihtiyaç duyar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен доступ до ваших контактів, щоб знайти правильний номер телефону чи електронну адресу під час надсилання відповіді зі сповіщення."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền truy cập danh bạ để tìm đúng số điện thoại hoặc email khi gửi trả lời từ thông báo."
           }
         },
         "zh-Hans": {
@@ -715,10 +1855,34 @@
     "NSFocusStatusUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessari per oferir actualitzacions de concentració en directe"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potřebné pro živé aktualizace Soustředění"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påkrævet for at levere live-opdateringer om fokus"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erforderlich, um Live-Fokus-Updates bereitzustellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτείται για την παροχή ζωντανών ενημερώσεων εστίασης"
           }
         },
         "en": {
@@ -733,10 +1897,40 @@
             "value": "Necesario para ofrecer actualizaciones de foco en directo"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarvitaan reaaliaikaisten tarkennuspäivitysten tarjoamiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nécessaire pour fournir des mises à jour de concentration en direct"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइव फ़ोकस अपडेट देने के लिए आवश्यक"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebno za pružanje ažuriranja fokusa uživo"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az élő fókuszfrissítésekhez szükséges"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperlukan untuk menyediakan pembaruan fokus langsung"
           }
         },
         "it": {
@@ -757,16 +1951,76 @@
             "value": "실시간 집중 업데이트를 제공하는 데 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trengs for å gi live fokusoppdateringer"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig om live focusupdates te bieden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymagane do aktualizacji Skupienia na żywo"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Necessário para fornecer atualizações de foco ao vivo"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesar pentru actualizări live de focalizare"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нужно для актуальных данных о фокусировании"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné na poskytovanie živých aktualizácií zamerania"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behövs för att ge liveuppdateringar om fokus"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำเป็นสำหรับการอัปเดตโฟกัสแบบสด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canlı odak güncellemelerini sağlamak için gereklidir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно для показу живих оновлень фокусування"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần để cung cấp cập nhật tập trung trực tiếp"
           }
         },
         "zh-Hans": {
@@ -786,10 +2040,34 @@
     "NSHumanReadableCopyright": {
       "comment": "Copyright (human-readable)",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Tots els drets reservats."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Všechna práva vyhrazena."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Alle rettigheder forbeholdes."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2025 Shariq Charolia. Alle Rechte vorbehalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Με επιφύλαξη παντός δικαιώματος."
           }
         },
         "en": {
@@ -804,10 +2082,40 @@
             "value": "© 2025 Shariq Charolia. Todos los derechos reservados."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Kaikki oikeudet pidätetään."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2025 Shariq Charolia. Tous droits réservés."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. सर्वाधिकार सुरक्षित।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Sva prava pridržana."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Minden jog fenntartva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Semua hak dilindungi."
           }
         },
         "it": {
@@ -828,16 +2136,76 @@
             "value": "© 2025 Shariq Charolia. 모든 권리 보유."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Alle rettigheter forbeholdt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Alle rechten voorbehouden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. All rights reserved."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2025 Shariq Charolia. Todos os direitos reservados."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Toate drepturile rezervate."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "© 2025 Shariq Charolia. Все права защищены."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Všetky práva vyhradené."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Alla rättigheter förbehållna."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia สงวนลิขสิทธิ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Tüm hakları saklıdır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Усі права захищено."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2025 Shariq Charolia. Bảo lưu mọi quyền."
           }
         },
         "zh-Hans": {
@@ -857,10 +2225,34 @@
     "NSLocalNetworkUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita això per oferir la funció de compartició propera"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potřebuje pro funkci sdílení v okolí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for dette for at levere funktionen Del i nærheden"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt dies, um die Funktion „Nearby Share“ bereitzustellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire το χρειάζεται για να παρέχει λειτουργία κοινής χρήσης σε κοντινή απόσταση"
           }
         },
         "en": {
@@ -875,10 +2267,40 @@
             "value": "Sapphire necesita esto para ofrecer la función de uso compartido cercano"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee tämän lähijakamistoiminnon tarjoamiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de cette autorisation pour fournir la fonctionnalité de partage à proximité"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नज़दीकी शेयर सुविधा देने के लिए Sapphire को इसकी ज़रूरत है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ovo treba za funkciju dijeljenja u blizini"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak erre szüksége van a közeli megosztás működéséhez"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan ini untuk menyediakan fungsi berbagi di sekitar"
           }
         },
         "it": {
@@ -899,16 +2321,76 @@
             "value": "Sapphire가 근처 공유 기능을 제공하려면 이 권한이 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger dette for å tilby funksjonalitet for deling i nærheten"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft dit nodig om delen met apparaten in de buurt mogelijk te maken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje tego do udostępniania w pobliżu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa disto para oferecer o recurso Nearby Share"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de aceasta pentru funcția de partajare în apropiere"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно это для работы Nearby Share"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potrebuje na poskytovanie funkcie zdieľania v okolí"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver detta för att tillhandahålla funktionen för delning i närheten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้สิ่งนี้เพื่อให้ฟังก์ชันแชร์ใกล้เคียง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, yakındaki paylaşım işlevini sağlamak için buna ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен цей дозвіл для функції «Поблизу»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền này để cung cấp chức năng chia sẻ lân cận"
           }
         },
         "zh-Hans": {
@@ -928,10 +2410,34 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessari per oferir actualitzacions del temps en directe"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potřebné pro živé aktualizace počasí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påkrævet for at levere live-opdateringer om vejret"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erforderlich, um aktuelle Wetterinformationen bereitzustellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτείται για την παροχή ζωντανών ενημερώσεων καιρού"
           }
         },
         "en": {
@@ -946,10 +2452,40 @@
             "value": "Necesario para ofrecer actualizaciones del tiempo en directo"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarvitaan reaaliaikaisten säätietojen tarjoamiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nécessaire pour fournir des mises à jour météo en direct"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइव मौसम अपडेट देने के लिए आवश्यक"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebno za pružanje ažuriranja vremena uživo"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az élő időjárás-frissítésekhez szükséges"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperlukan untuk menyediakan pembaruan cuaca langsung"
           }
         },
         "it": {
@@ -970,16 +2506,76 @@
             "value": "실시간 날씨 업데이트를 제공하는 데 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trengs for å gi live værmeldinger"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig om live weerupdates te bieden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymagane do aktualizacji pogody na żywo"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Necessário para fornecer atualizações de clima ao vivo"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesar pentru actualizări live ale vremii"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нужно для актуальных данных о погоде"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné na poskytovanie živých aktualizácií počasia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behövs för att ge liveuppdateringar om väder"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำเป็นสำหรับการอัปเดตสภาพอากาศแบบสด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canlı hava durumu güncellemelerini sağlamak için gereklidir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно для показу живих оновлень погоди"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần để cung cấp cập nhật thời tiết trực tiếp"
           }
         },
         "zh-Hans": {
@@ -999,10 +2595,34 @@
     "NSLocationUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita això per al temps"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potřebuje pro počasí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for dette til vejret"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt dies für das Wetter"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire το χρειάζεται για τον καιρό"
           }
         },
         "en": {
@@ -1017,10 +2637,40 @@
             "value": "Sapphire necesita esto para mostrar el tiempo"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee tämän säätietojen hakemiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de cette autorisation pour la météo"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मौसम दिखाने के लिए Sapphire को इसकी ज़रूरत है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ovo treba za vrijeme"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak erre szüksége van az időjáráshoz"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan ini untuk cuaca"
           }
         },
         "it": {
@@ -1041,16 +2691,76 @@
             "value": "Sapphire가 날씨 기능을 제공하려면 이 권한이 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger dette for å vise vær"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft dit nodig voor het weer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje tego do pogody"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa disto para o clima"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de aceasta pentru vreme"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно это для показа погоды"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potrebuje na zobrazenie počasia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver detta för väder"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้สิ่งนี้เพื่อแสดงสภาพอากาศ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, hava durumunu göstermek için buna ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен цей дозвіл для погоди"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền này để hiển thị thời tiết"
           }
         },
         "zh-Hans": {
@@ -1070,10 +2780,34 @@
     "NSLocationWhenInUseUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip utilitza la ubicació per al temps local, els llocs propers i les tasques que depenen de la ubicació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip používá vaši polohu pro místní počasí, místa v okolí a úkoly závislé na poloze."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip bruger din placering til lokalt vejr, steder i nærheden og placeringsbevidste opgaver."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip verwendet Ihren Standort für das lokale Wetter, Orte in der Nähe und standortbezogene Aufgaben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Blip χρησιμοποιεί την τοποθεσία σας για τοπικό καιρό, κοντινά μέρη και εργασίες που εξαρτώνται από την τοποθεσία."
           }
         },
         "en": {
@@ -1088,10 +2822,40 @@
             "value": "Blip usa tu ubicación para el tiempo local, lugares cercanos y tareas que dependen de la ubicación."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip käyttää sijaintiasi paikallisen sään, lähellä olevien paikkojen ja sijaintitietoisten tehtävien tarjoamiseen."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip utilise votre position pour la météo locale, les lieux à proximité et les tâches liées à la localisation."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip आपके स्थान का उपयोग स्थानीय मौसम, आस-पास की जगहों और स्थान-जागरूक कार्यों के लिए करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip koristi vašu lokaciju za lokalno vrijeme, obližnja mjesta i zadatke svjesne lokacije."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Blip a helyadatait a helyi időjáráshoz, a közeli helyekhez és a helyfüggő feladatokhoz használja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip menggunakan lokasi Anda untuk cuaca lokal, tempat di sekitar, dan tugas berbasis lokasi."
           }
         },
         "it": {
@@ -1112,16 +2876,76 @@
             "value": "Blip은 현지 날씨, 근처 장소 및 위치 기반 작업에 사용자의 위치를 사용합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip bruker posisjonen din til lokalt vær, steder i nærheten og posisjonsbevisste oppgaver."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip gebruikt je locatie voor het lokale weer, plaatsen in de buurt en locatiegebonden taken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip używa Twojej lokalizacji do lokalnej pogody, pobliskich miejsc i zadań zależnych od lokalizacji."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Blip usa sua localização para o clima local, lugares próximos e tarefas baseadas em localização."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip folosește locația ta pentru vremea locală, locuri din apropiere și sarcini dependente de locație."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Blip использует вашу геопозицию для местной погоды, ближайших мест и задач с учётом местоположения."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip používa vašu polohu pre miestne počasie, miesta v okolí a úlohy závislé od polohy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip använder din plats för lokalt väder, platser i närheten och platsmedvetna uppgifter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip ใช้ตำแหน่งที่ตั้งของคุณสำหรับสภาพอากาศในพื้นที่ สถานที่ใกล้เคียง และงานที่ใช้ตำแหน่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip, konumunuzu yerel hava durumu, yakındaki yerler ve konuma duyarlı görevler için kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip використовує ваше розташування для місцевої погоди, місць поблизу та завдань, що залежать від розташування."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blip dùng vị trí của bạn cho thời tiết địa phương, địa điểm lân cận và các tác vụ nhận biết vị trí."
           }
         },
         "zh-Hans": {
@@ -1141,10 +2965,34 @@
     "NSMicrophoneUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire utilitza el micròfon per a les converses de veu de Gemini Live."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire používá mikrofon pro hlasové konverzace s Gemini Live."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire bruger mikrofonen til stemmesamtaler med Gemini Live."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire verwendet das Mikrofon für Gemini-Live-Sprachunterhaltungen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρησιμοποιεί το μικρόφωνο για φωνητικές συνομιλίες Gemini Live."
           }
         },
         "en": {
@@ -1159,10 +3007,40 @@
             "value": "Sapphire usa el micrófono para las conversaciones de voz con Gemini Live."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire käyttää mikrofonia Gemini Live -äänikeskusteluihin."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire utilise le micro pour les conversations vocales Gemini Live."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Gemini Live वॉइस बातचीत के लिए माइक्रोफ़ोन उपयोग करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire koristi mikrofon za glasovne razgovore u Gemini Liveu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire a mikrofont a Gemini Live hangbeszélgetésekhez használja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire menggunakan mikrofon untuk percakapan suara Gemini Live."
           }
         },
         "it": {
@@ -1183,16 +3061,76 @@
             "value": "Sapphire는 Gemini Live 음성 대화에 마이크를 사용합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire bruker mikrofonen til Gemini Live-stemmesamtaler."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire gebruikt de microfoon voor Gemini Live-spraakgesprekken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire używa mikrofonu do rozmów głosowych Gemini Live."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire usa o microfone para as conversas por voz do Gemini Live."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire folosește microfonul pentru conversațiile vocale Gemini Live."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire использует микрофон для голосовых бесед Gemini Live."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire používa mikrofón na hlasové konverzácie Gemini Live."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire använder mikrofonen för röstsamtal i Gemini Live."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ใช้ไมโครโฟนสำหรับการสนทนาด้วยเสียง Gemini Live"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, Gemini Live sesli görüşmeleri için mikrofonu kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire використовує мікрофон для голосових розмов Gemini Live."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dùng micrô cho các cuộc trò chuyện giọng nói Gemini Live."
           }
         },
         "zh-Hans": {
@@ -1212,10 +3150,34 @@
     "NSNetworkVolumesUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita això per oferir la funció de compartició propera"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potřebuje pro funkci sdílení v okolí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for dette for at levere funktionen Del i nærheden"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt dies, um die Funktion „Nearby Share“ bereitzustellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire το χρειάζεται για να παρέχει λειτουργία κοινής χρήσης σε κοντινή απόσταση"
           }
         },
         "en": {
@@ -1230,10 +3192,40 @@
             "value": "Sapphire necesita esto para ofrecer la función de uso compartido cercano"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee tämän lähijakamistoiminnon tarjoamiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de cette autorisation pour fournir la fonctionnalité de partage à proximité"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नज़दीकी शेयर सुविधा देने के लिए Sapphire को इसकी ज़रूरत है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ovo treba za funkciju dijeljenja u blizini"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak erre szüksége van a közeli megosztás működéséhez"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan ini untuk menyediakan fungsi berbagi di sekitar"
           }
         },
         "it": {
@@ -1254,16 +3246,76 @@
             "value": "Sapphire가 근처 공유 기능을 제공하려면 이 권한이 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger dette for å tilby funksjonalitet for deling i nærheten"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft dit nodig om delen met apparaten in de buurt mogelijk te maken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje tego do udostępniania w pobliżu"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa disto para oferecer o recurso Nearby Share"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de aceasta pentru funcția de partajare în apropiere"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно это для работы Nearby Share"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potrebuje na poskytovanie funkcie zdieľania v okolí"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver detta för att tillhandahålla funktionen för delning i närheten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้สิ่งนี้เพื่อให้ฟังก์ชันแชร์ใกล้เคียง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, yakındaki paylaşım işlevini sağlamak için buna ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен цей дозвіл для функції «Поблизу»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền này để cung cấp chức năng chia sẻ lân cận"
           }
         },
         "zh-Hans": {
@@ -1283,10 +3335,34 @@
     "NSPhotoLibraryAddUsageDescription": {
       "comment": "Privacy - Photo Library Additions Usage Description",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire afegeix les fotos sincronitzades del telèfon perquè apareguin a l’app Fotos."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire přidává fotky synchronizované z vašeho telefonu, aby se zobrazily v aplikaci Fotky."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tilføjer fotos, der er synkroniseret fra din telefon, så de vises i Fotos-appen."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire fügt von Ihrem Smartphone synchronisierte Fotos hinzu, damit sie in der Fotos-App erscheinen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire προσθέτει φωτογραφίες που συγχρονίζονται από το τηλέφωνό σας ώστε να εμφανίζονται στην εφαρμογή Φωτογραφίες."
           }
         },
         "en": {
@@ -1301,10 +3377,40 @@
             "value": "Sapphire añade las fotos sincronizadas desde tu teléfono para que aparezcan en la app Fotos."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire lisää puhelimestasi synkronoidut valokuvat, jotta ne näkyvät Kuvat-apissa."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire ajoute les photos synchronisées depuis votre téléphone afin qu’elles apparaissent dans l’app Photos."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire आपके फ़ोन से सिंक की गई फ़ोटो जोड़ता है ताकि वे Photos ऐप में दिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dodaje fotografije sinkronizirane s vašeg telefona da se pojave u aplikaciji Fotografije."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire hozzáadja a telefonról szinkronizált fotókat, hogy megjelenjenek a Fotók appban."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire menambahkan foto yang disinkronkan dari ponsel Anda agar muncul di app Foto."
           }
         },
         "it": {
@@ -1325,16 +3431,76 @@
             "value": "Sapphire는 휴대전화에서 동기화한 사진을 사진 앱에 나타나도록 추가합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire legger til bilder som er synkronisert fra telefonen din, slik at de vises i Bilder-appen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire voegt foto's toe die vanaf je telefoon zijn gesynchroniseerd zodat ze in de Foto's-app verschijnen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dodaje zdjęcia zsynchronizowane z telefonu, aby pojawiały się w aplikacji Zdjęcia."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire adiciona as fotos sincronizadas do seu celular para que apareçam no app Fotos."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire adaugă fotografiile sincronizate de pe telefon pentru a apărea în aplicația Fotografii."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire добавляет фото, синхронизированные с вашего телефона, чтобы они появлялись в приложении «Фото»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire pridáva fotografie synchronizované z telefónu, aby sa zobrazili v aplikácii Fotky."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire lägger till foton som synkroniserats från din telefon så att de visas i appen Bilder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire เพิ่มรูปภาพที่ซิงค์จากโทรศัพท์ของคุณเพื่อให้ปรากฏในแอปรูปภาพ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, telefonunuzdan eşitlenen fotoğrafları Fotoğraflar uygulamasında görünmeleri için ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire додає фотографії, синхронізовані з вашого телефону, щоб вони з’являлися в програмі «Фото»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire thêm ảnh được đồng bộ từ điện thoại để chúng xuất hiện trong ứng dụng Ảnh."
           }
         },
         "zh-Hans": {
@@ -1354,10 +3520,34 @@
     "NSPhotoLibraryUsageDescription": {
       "comment": "Privacy - Photo Library Usage Description",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire afegeix les fotos sincronitzades del telèfon perquè apareguin a l’app Fotos."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire přidává fotky synchronizované z vašeho telefonu, aby se zobrazily v aplikaci Fotky."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tilføjer fotos, der er synkroniseret fra din telefon, så de vises i Fotos-appen."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire fügt von Ihrem Smartphone synchronisierte Fotos hinzu, damit sie in der Fotos-App erscheinen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire προσθέτει φωτογραφίες που συγχρονίζονται από το τηλέφωνό σας ώστε να εμφανίζονται στην εφαρμογή Φωτογραφίες."
           }
         },
         "en": {
@@ -1372,10 +3562,40 @@
             "value": "Sapphire añade las fotos sincronizadas desde tu teléfono para que aparezcan en la app Fotos."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire lisää puhelimestasi synkronoidut valokuvat, jotta ne näkyvät Kuvat-apissa."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire ajoute les photos synchronisées depuis votre téléphone afin qu’elles apparaissent dans l’app Photos."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire आपके फ़ोन से सिंक की गई फ़ोटो जोड़ता है ताकि वे Photos ऐप में दिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dodaje fotografije sinkronizirane s vašeg telefona da se pojave u aplikaciji Fotografije."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire hozzáadja a telefonról szinkronizált fotókat, hogy megjelenjenek a Fotók appban."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire menambahkan foto yang disinkronkan dari ponsel Anda agar muncul di app Foto."
           }
         },
         "it": {
@@ -1396,16 +3616,76 @@
             "value": "Sapphire는 휴대전화에서 동기화한 사진을 사진 앱에 나타나도록 추가합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire legger til bilder som er synkronisert fra telefonen din, slik at de vises i Bilder-appen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire voegt foto's toe die vanaf je telefoon zijn gesynchroniseerd zodat ze in de Foto's-app verschijnen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire dodaje zdjęcia zsynchronizowane z telefonu, aby pojawiały się w aplikacji Zdjęcia."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire adiciona as fotos sincronizadas do seu celular para que apareçam no app Fotos."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire adaugă fotografiile sincronizate de pe telefon pentru a apărea în aplicația Fotografii."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire добавляет фото, синхронизированные с вашего телефона, чтобы они появлялись в приложении «Фото»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire pridáva fotografie synchronizované z telefónu, aby sa zobrazili v aplikácii Fotky."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire lägger till foton som synkroniserats från din telefon så att de visas i appen Bilder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire เพิ่มรูปภาพที่ซิงค์จากโทรศัพท์ของคุณเพื่อให้ปรากฏในแอปรูปภาพ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, telefonunuzdan eşitlenen fotoğrafları Fotoğraflar uygulamasında görünmeleri için ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire додає фотографії, синхронізовані з вашого телефону, щоб вони з’являлися в програмі «Фото»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire thêm ảnh được đồng bộ từ điện thoại để chúng xuất hiện trong ứng dụng Ảnh."
           }
         },
         "zh-Hans": {
@@ -1425,10 +3705,34 @@
     "NSRemindersFullAccessUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita això per mostrar els propers recordatoris"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potřebuje k zobrazení nadcházejících připomenutí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for dette for at vise kommende påmindelser"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt dies, um anstehende Erinnerungen anzuzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire το χρειάζεται για να εμφανίζει επερχόμενες υπενθυμίσεις"
           }
         },
         "en": {
@@ -1443,10 +3747,40 @@
             "value": "Sapphire necesita esto para mostrar los próximos recordatorios"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee tämän näyttääkseen tulevat muistutukset"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de cette autorisation pour afficher les rappels à venir"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आगामी रिमाइंडर दिखाने के लिए Sapphire को इसकी ज़रूरत है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ovo treba za prikaz nadolazećih podsjetnika"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak erre szüksége van a közelgő emlékeztetők megjelenítéséhez"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan ini untuk menampilkan pengingat mendatang"
           }
         },
         "it": {
@@ -1467,16 +3801,76 @@
             "value": "Sapphire가 예정된 미리 알림을 표시하려면 이 권한이 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger dette for å vise kommende påminnelser"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft dit nodig om aankomende herinneringen te tonen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje tego do pokazywania nadchodzących przypomnień"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa disto para mostrar os próximos lembretes"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de aceasta pentru a afișa mementourile viitoare"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно это, чтобы показывать предстоящие напоминания"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire to potrebuje na zobrazenie nadchádzajúcich pripomienok"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver detta för att visa kommande påminnelser"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้สิ่งนี้เพื่อแสดงการเตือนความจำที่จะมาถึง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, yaklaşan anımsatıcıları göstermek için buna ihtiyaç duyar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібен цей дозвіл, щоб показувати майбутні нагадування"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần quyền này để hiện lời nhắc sắp tới"
           }
         },
         "zh-Hans": {
@@ -1496,10 +3890,34 @@
     "NSRemindersUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessari per mostrar els recordatoris"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potřebné k zobrazení připomenutí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påkrævet for at vise påmindelser"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erforderlich, um Erinnerungen anzuzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτείται για την εμφάνιση υπενθυμίσεων"
           }
         },
         "en": {
@@ -1514,10 +3932,40 @@
             "value": "Necesario para mostrar recordatorios"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarvitaan muistutusten näyttämiseen"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nécessaire pour afficher les rappels"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिमाइंडर दिखाने के लिए आवश्यक"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebno za prikaz podsjetnika"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az emlékeztetők megjelenítéséhez szükséges"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperlukan untuk menampilkan pengingat"
           }
         },
         "it": {
@@ -1538,16 +3986,76 @@
             "value": "미리 알림을 표시하는 데 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trengs for å vise påminnelser"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig om herinneringen te tonen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymagane do pokazywania przypomnień"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Necessário para mostrar lembretes"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesar pentru a afișa mementourile"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нужно для показа напоминаний"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné na zobrazenie pripomienok"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behövs för att visa påminnelser"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำเป็นสำหรับการแสดงการเตือนความจำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anımsatıcıları göstermek için gereklidir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно для показу нагадувань"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần để hiện lời nhắc"
           }
         },
         "zh-Hans": {
@@ -1568,10 +4076,34 @@
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "extractionState": "stale",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessari per a l’activitat en directe de Gemini"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potřebné pro živou aktivitu Gemini"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Påkrævet til Gemini Live-aktivitet"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erforderlich für die Gemini-Live-Aktivität"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτείται για τη ζωντανή δραστηριότητα του Gemini"
           }
         },
         "en": {
@@ -1586,10 +4118,40 @@
             "value": "Necesario para la actividad en directo de Gemini"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarvitaan Geminin live-toimintoa varten"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nécessaire pour l’activité en direct de Gemini"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini लाइव ऐक्टिविटी के लिए आवश्यक"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebno za Gemini aktivnost uživo"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Gemini élő aktivitáshoz szükséges"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperlukan untuk aktivitas langsung Gemini"
           }
         },
         "it": {
@@ -1610,16 +4172,76 @@
             "value": "Gemini 라이브 활동에 필요합니다"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trengs for Gemini-live-aktivitet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig voor de Gemini-live-activiteit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymagane dla aktywności na żywo Gemini"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Necessário para a atividade ao vivo do Gemini"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesar pentru activitatea live Gemini"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нужно для live-активности Gemini"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrebné pre živú aktivitu Gemini"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behövs för Gemini Live-aktivitet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำเป็นสำหรับกิจกรรมสด Gemini"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini canlı etkinliği için gereklidir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібно для Live-активності Gemini"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần cho hoạt động trực tiếp Gemini"
           }
         },
         "zh-Hans": {
@@ -1639,10 +4261,34 @@
     "NSSystemExtensionUsageDescription": {
       "comment": "System permission purpose. Preserve the permission meaning and Sapphire/Blip product names.",
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire necessita aquesta extensió per crear un dispositiu d’àudio virtual de sortida múltiple."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potřebuje toto rozšíření k vytvoření virtuálního vícevýstupního zvukového zařízení."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire har brug for denne udvidelse for at oprette en virtuel lydenhed med flere udgange."
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire benötigt diese Erweiterung, um ein virtuelles Audiogerät mit mehreren Ausgängen zu erstellen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Sapphire χρειάζεται αυτήν την επέκταση για να δημιουργήσει μια εικονική συσκευή ήχου πολλαπλών εξόδων."
           }
         },
         "en": {
@@ -1657,10 +4303,40 @@
             "value": "Sapphire necesita esta extensión para crear un dispositivo de audio virtual de salida múltiple."
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire tarvitsee tämän laajennuksen luodakseen virtuaalisen monilähtöisen äänilaitteen."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire a besoin de cette extension pour créer un appareil audio virtuel à sorties multiples."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वर्चुअल मल्टी-आउटपुट ऑडियो डिवाइस बनाने के लिए Sapphire को इस एक्सटेंशन की ज़रूरत है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire treba ovo proširenje za stvaranje virtualnog višeizlaznog audio uređaja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Sapphire-nak erre a kiterjesztésre van szüksége egy virtuális többkimenetű audioeszköz létrehozásához."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire memerlukan ekstensi ini untuk membuat perangkat audio multi-output virtual."
           }
         },
         "it": {
@@ -1681,16 +4357,76 @@
             "value": "Sapphire가 가상 다중 출력 오디오 기기를 만들려면 이 확장 프로그램이 필요합니다."
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire trenger denne utvidelsen for å opprette en virtuell lydenhet med flere utganger."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire heeft deze extensie nodig om een virtueel audioapparaat met meerdere uitgangen te maken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrzebuje tego rozszerzenia do utworzenia wirtualnego urządzenia audio z wieloma wyjściami."
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "O Sapphire precisa desta extensão para criar um dispositivo de áudio virtual de várias saídas."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire are nevoie de această extensie pentru a crea un dispozitiv audio virtual cu ieșiri multiple."
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire нужно это расширение для создания виртуального аудиоустройства с несколькими выходами."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire potrebuje toto rozšírenie na vytvorenie virtuálneho zvukového zariadenia s viacerými výstupmi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire behöver det här tillägget för att skapa en virtuell ljudenhet med flera utgångar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire ต้องใช้ส่วนขยายนี้เพื่อสร้างอุปกรณ์เสียงหลายเอาต์พุตเสมือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire, sanal çoklu çıkış ses aygıtı oluşturmak için bu uzantıya ihtiyaç duyar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire потрібне це розширення, щоб створити віртуальний аудіопристрій із кількома виходами."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire cần tiện ích mở rộng này để tạo thiết bị âm thanh đa đầu ra ảo."
           }
         },
         "zh-Hans": {
@@ -1709,10 +4445,34 @@
     },
     "RAR Archive": {
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arxiu RAR"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiv RAR"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-arkiv"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "RAR-Archiv"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αρχείο RAR"
           }
         },
         "en": {
@@ -1727,10 +4487,40 @@
             "value": "Archivo RAR"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-arkisto"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Archive RAR"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR आर्काइव"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR arhiva"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-archívum"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arsip RAR"
           }
         },
         "it": {
@@ -1751,16 +4541,76 @@
             "value": "RAR 보관 파일"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-arkiv"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-archief"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiwum RAR"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Arquivo RAR"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arhivă RAR"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Архив RAR"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archív RAR"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR-arkiv"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์เก็บถาวร RAR"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR Arşivi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архів RAR"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kho lưu trữ RAR"
           }
         },
         "zh-Hans": {
@@ -1779,10 +4629,34 @@
     },
     "Sapphire Dock Layout": {
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disseny del Dock de Sapphire"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozvržení Docku Sapphire"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock-layout"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire-Dock-Layout"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάταξη Dock Sapphire"
           }
         },
         "en": {
@@ -1797,10 +4671,40 @@
             "value": "Disposición del Dock de Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock -asettelu"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Disposition du Dock Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock लेआउट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire raspored Docka"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock-elrendezés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tata Letak Dock Sapphire"
           }
         },
         "it": {
@@ -1821,16 +4725,76 @@
             "value": "Sapphire Dock 레이아웃"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock-oppsett"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock-indeling"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Układ Docka Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Layout do Dock do Sapphire"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machetă Dock Sapphire"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Раскладка Dock Sapphire"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozloženie Docku Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock-layout"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลย์เอาต์ Dock ของ Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Dock Düzeni"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розкладка Dock Sapphire"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục Dock của Sapphire"
           }
         },
         "zh-Hans": {
@@ -1849,10 +4813,34 @@
     },
     "Sapphire Launchpad Item": {
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element del Launchpad de Sapphire"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Položka Launchpadu Sapphire"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad-emne"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire-Launchpad-Objekt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στοιχείο Launchpad Sapphire"
           }
         },
         "en": {
@@ -1867,10 +4855,40 @@
             "value": "Elemento de Launchpad de Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad -kohde"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Élément Launchpad Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad आइटम"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire stavka Launchpada"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad-elem"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item Launchpad Sapphire"
           }
         },
         "it": {
@@ -1891,16 +4909,76 @@
             "value": "Sapphire Launchpad 항목"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad-objekt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad-onderdeel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element Launchpada Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Item do Launchpad do Sapphire"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Element Launchpad Sapphire"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Элемент Launchpad Sapphire"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Položka Launchpadu Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad-objekt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการ Launchpad ของ Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Launchpad Öğesi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Елемент Launchpad Sapphire"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục Launchpad của Sapphire"
           }
         },
         "zh-Hans": {
@@ -1919,10 +4997,34 @@
     },
     "Sapphire Settings Backup": {
       "localizations": {
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còpia de seguretat de la configuració de Sapphire"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záloha nastavení Sapphire"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire-indstillingsbackup"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Sapphire-Einstellungs-Backup"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αντίγραφο ασφαλείας ρυθμίσεων Sapphire"
           }
         },
         "en": {
@@ -1937,10 +5039,40 @@
             "value": "Copia de seguridad de ajustes de Sapphire"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire-asetusten varmuuskopio"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sauvegarde des réglages Sapphire"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire सेटिंग बैकअप"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire sigurnosna kopija postavki"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire beállításmentés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan Pengaturan Sapphire"
           }
         },
         "it": {
@@ -1961,16 +5093,76 @@
             "value": "Sapphire 설정 백업"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire-innstillingssikkerhetskopi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back-up van Sapphire-instellingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopia zapasowa ustawień Sapphire"
+          }
+        },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Backup de Ajustes do Sapphire"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie de rezervă a setărilor Sapphire"
+          }
+        },
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Резервная копия настроек Sapphire"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záloha nastavení Sapphire"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire-inställningsbackup"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การสำรองข้อมูลการตั้งค่า Sapphire"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sapphire Ayarlar Yedeği"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервна копія налаштувань Sapphire"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu cài đặt Sapphire"
           }
         },
         "zh-Hans": {

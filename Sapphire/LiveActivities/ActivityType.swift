@@ -1,10 +1,3 @@
-//
-//  ActivityType.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-09
-//
-
 import Foundation
 
 enum ActivityType: Int, Equatable, Comparable, CaseIterable {
@@ -42,6 +35,7 @@ enum ActivityType: Int, Equatable, Comparable, CaseIterable {
     case systemHUD = 100
     case unlocked = 105
     case lockScreen = 110
+    case faceIDPrompt = 112
     case capsLock = 115
     case snapDragHint = 117
     case intelligenceAgent = 120
@@ -77,7 +71,6 @@ enum ActivityType: Int, Equatable, Comparable, CaseIterable {
 
     static func evaluationOrder(for userOrder: [LiveActivityType]) -> [ActivityType] {
         userOrder.flatMap { settingsType -> [ActivityType] in
-            // Focus sessions have no row of their own, so they rank with the Focus row.
             guard settingsType != .focus else { return [.focusModeChange, .focusSession] }
             return ActivityType(from: settingsType).map { [$0] } ?? []
         }

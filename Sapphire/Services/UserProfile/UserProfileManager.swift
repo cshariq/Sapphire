@@ -1,9 +1,3 @@
-//
-//  UserProfileManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import Foundation
 import Contacts
 import EventKit
@@ -27,8 +21,6 @@ class UserProfileManager: ObservableObject {
     private init() {
         loadProfile()
     }
-
-    // MARK: - Profile Management
 
     private func loadProfile() {
         isEnabled = UserDefaults.standard.bool(forKey: enabledKey)
@@ -98,8 +90,6 @@ class UserProfileManager: ObservableObject {
         saveProfile()
     }
 
-    // MARK: - Auto-Discovery
-
     func discoverUserInformation() async {
         guard isEnabled, autoDiscoveryEnabled else { return }
 
@@ -113,8 +103,6 @@ class UserProfileManager: ObservableObject {
         self.profile = discoveredProfile
         saveProfile()
     }
-
-    // MARK: - Contact Discovery
 
     private func discoverFromContacts(_ profile: inout PersonalProfile) async {
         let status = CNContactStore.authorizationStatus(for: .contacts)
@@ -201,8 +189,6 @@ class UserProfileManager: ObservableObject {
         }
     }
 
-    // MARK: - System Discovery
-
     private func discoverFromSystem(_ profile: inout PersonalProfile) async {
         if profile.firstName.isEmpty {
             let fullName = NSFullUserName()
@@ -225,8 +211,6 @@ class UserProfileManager: ObservableObject {
 
         print(" Discovered system information")
     }
-
-    // MARK: - Calendar Discovery
 
     private func discoverFromCalendar(_ profile: inout PersonalProfile) async {
         let status = EKEventStore.authorizationStatus(for: .event)
@@ -270,8 +254,6 @@ class UserProfileManager: ObservableObject {
 
         print(" Checked calendar for birthday")
     }
-
-    // MARK: - AI Context Generation
 
     func generateAIContext() -> String? {
         guard isEnabled, let profile = profile else { return nil }
@@ -332,8 +314,6 @@ class UserProfileManager: ObservableObject {
         return context
     }
 
-    // MARK: - Permission Requests
-
     func requestContactsPermission() async -> Bool {
         let status = CNContactStore.authorizationStatus(for: .contacts)
 
@@ -359,8 +339,6 @@ class UserProfileManager: ObservableObject {
         return (try? await eventStore.requestFullAccessToEvents()) ?? false
     }
 }
-
-// MARK: - User Profile Model
 
 struct PersonalProfile: Codable, Equatable, Sendable {
     var firstName: String = ""

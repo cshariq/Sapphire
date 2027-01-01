@@ -1,10 +1,3 @@
-//
-//  NotchSurfaceHostView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-//
-
 import AppKit
 import SwiftUI
 
@@ -26,7 +19,6 @@ struct NotchSurfaceStyle: Equatable {
     var glows: [NotchLayerSurfaceView.Shadow]
     var animatesShadowOpacity: Bool
     var rim: NSColor? = nil
-    /// Solid band under the outline's lower edge, drawn on the layer surface in every surface mode.
     var edge: NSColor? = nil
 
     struct Inputs {
@@ -35,7 +27,6 @@ struct NotchSurfaceStyle: Equatable {
         var shape: CustomNotchShape
         var notchState: NotchController.NotchState
         var isGeminiActive: Bool
-        /// A window is being dragged and Snap Zones open from the notch: light its lower edge.
         var showsSnapEdge: Bool = false
         var isManuallyHidden: Bool
         var surfaceShadowOpacity: Double
@@ -53,7 +44,6 @@ struct NotchSurfaceStyle: Equatable {
         let appearance = input.appearance
         let config = input.config
         let solidColor = NSColor(appearance.solidColor.color)
-        // The picker's own alpha and Master Opacity both scale the solid fill.
         let solidAlpha = solidColor.alphaComponent * CGFloat(max(0, min(1, appearance.opacity)))
         let isOpaqueSolid = appearance.backgroundStyle == .solid && solidAlpha >= 1
         let shadowRadius: CGFloat = input.notchState == .clickExpanded ? config.expandedShadowRadius : 12
@@ -126,7 +116,6 @@ struct NotchSurfaceStyle: Equatable {
         }
 
         style.fill = layerFill(for: appearance, radialEndRadius: input.radialEndRadius)
-        // A fully clear fill would still cast its shadow and glows as a dark notch shape.
         if style.fill?.isClear == true {
             style.fill = nil
             return style
@@ -231,7 +220,6 @@ final class NotchSurfaceHostView: NSView {
         self.engine = engine
         let previous = self.style
         self.style = style
-        // The edge band lives on the layer surface, so a glass style without a fill gets a clear one to carry it.
         let surfaceFill = style.fill ?? (style.edge != nil ? .solid(.clear) : nil)
         guard previous != style || glassView == nil && style.glass != nil || fillView == nil && surfaceFill != nil else {
             return
@@ -266,7 +254,6 @@ final class NotchSurfaceHostView: NSView {
             view.setShadow(glass.shadow, animation: shadowAnimation)
             glassCoordinator?.update(shape: style.shape, engine: engine)
         } else if previous?.glass != nil, style.fill != nil, let glassView {
-            // Leaving glass: keep it under the new fill while that fades in, instead of cutting to the fill in one frame.
             retiringGlass = glassView
             glassView.setShadow(.none)
         } else if retiringGlass !== glassView {

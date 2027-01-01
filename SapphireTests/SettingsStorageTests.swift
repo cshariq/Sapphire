@@ -367,3 +367,37 @@ struct SettingsWriterElectionTests {
         #expect(writers.map(\.processIdentifier) == [42])
     }
 }
+// MARK: - Keys from other builds
+
+@Suite("Settings payload keeps keys from other builds")
+struct SettingsPayloadUnknownKeyTests {
+    private func object(_ data: Data) -> [String: Any] {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+    }
+
+    @Test func knownKeysIncludeFaceIDLightSettings() {
+        let keys = SettingsPayloadFormat.knownSettingsKeys
+        #expect(keys.contains("faceIDIlluminateInDark"))
+        #expect(keys.contains("faceIDIlluminationLevel"))
+        #expect(keys.contains("faceIDIlluminationRing"))
+    }
+
+    @Test func carriesUnknownKeysButNotKnownOnesOrSecrets() throws {
+        let stored = SettingsPayloadFormat.stamped(Data(#"{"futureSetting":"adaptive","faceIDIlluminationRing":false,"geminiAPIKey":"x"}"#.utf8))
+        let encoded = try SettingsPersistence.encoder.encode(Settings())
+        let merged = object(SettingsPayloadFormat.carryingUnknownEntries(from: stored, into: encoded))
+
+        #expect(merged["futureSetting"] as? String == "adaptive")
+        #expect(merged["faceIDIlluminationRing"] as? Bool == true)
+        #expect(merged["geminiAPIKey"] == nil)
+        #expect(merged[SettingsPayloadFormat.schemaVersionKey] == nil)
+        let decoded = try SettingsPersistence.decoder.decode(Settings.self, from: SettingsPayloadFormat.stamped(SettingsPayloadFormat.carryingUnknownEntries(from: stored, into: encoded)))
+        #expect(decoded.faceIDIlluminationRing)
+    }
+
+    @Test func leavesPayloadUntouchedWithoutUnknownKeys() throws {
+        let encoded = try SettingsPersistence.encoder.encode(Settings())
+        #expect(SettingsPayloadFormat.carryingUnknownEntries(from: SettingsPayloadFormat.stamped(encoded), into: encoded) == encoded)
+        #expect(SettingsPayloadFormat.carryingUnknownEntries(from: nil, into: encoded) == encoded)
+    }
+}

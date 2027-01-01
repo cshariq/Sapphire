@@ -1,22 +1,13 @@
-//
-//  HUDLevelPalette.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-28
-
 import SwiftUI
 
-/// The colors and glow of a HUD level bar, resolved from the HUD appearance settings.
 struct HUDLevelPalette {
     let style: HUDVisualStyle
     let customColor: Color
     let transition: HUDGradientTransition
     let glows: Bool
     let glowStrength: Double
-    /// Where colors 2 and 3 take over, as fractions of the track.
     let color2Start: Double
     let color3Start: Double
-    /// Stops spread over the whole track when the fill is a smooth gradient; nil for solid fills.
     private(set) var trackStops: [Gradient.Stop]?
 
     private let gradient: [OKLab]
@@ -49,7 +40,6 @@ struct HUDLevelPalette {
         }
     }
 
-    /// The bar's color at `level`: the whole fill for solid styles, the leading tip for a smooth gradient.
     func color(at level: Float) -> Color {
         let level = Double(level.clamped(to: 0...1))
         switch style {
@@ -64,12 +54,10 @@ struct HUDLevelPalette {
         }
     }
 
-    /// The color of the track at `position` (0...1) when it is filled up to `level`.
     func color(atTrackPosition position: Double, level: Float) -> Color {
         trackStops == nil ? color(at: level) : blended(at: position.clamped(to: 0...1)).color
     }
 
-    /// The gradient as it would fill a full track, with hard edges when stepped.
     var previewStops: [Gradient.Stop] {
         if let trackStops { return trackStops }
         let colors = gradient.map(\.color)
@@ -91,7 +79,6 @@ struct HUDLevelPalette {
         level < color2Start ? 0 : (level < color3Start ? 1 : 2)
     }
 
-    /// Each color is pure at the middle of its range and blends evenly into its neighbours, crossing over at the range edges.
     private func blended(at position: Double) -> OKLab {
         let centers = [color2Start / 2, (color2Start + color3Start) / 2, (color3Start + 1) / 2]
         if position <= centers[0] { return gradient[0] }
@@ -117,7 +104,6 @@ extension HUDLevelPalette {
     }
 }
 
-/// Colors are blended in OKLab so a gradient keeps its brightness through the middle instead of going muddy.
 private struct OKLab {
     var l, a, b, alpha: Double
 
@@ -167,7 +153,6 @@ private struct OKLab {
     }
 }
 
-/// The filled part of a HUD track. A smooth gradient spans the whole track, so raising the level reveals more of it instead of stretching it.
 struct HUDTrackFill: View {
     let color: Color
     let stops: [Gradient.Stop]?
@@ -192,7 +177,6 @@ struct HUDTrackFill: View {
 }
 
 extension View {
-    /// Light behind a HUD track: a colored shadow for solid fills, and a blurred copy of the fill for gradients so each part glows in its own color.
     func hudTrackGlow(color: Color, stops: [Gradient.Stop]?, level: CGFloat, axis: Axis = .horizontal, radius: CGFloat) -> some View {
         background(alignment: axis == .vertical ? .bottom : .leading) {
             if let stops, radius > 0 {
@@ -200,7 +184,6 @@ extension View {
                     HUDTrackFill(color: color, stops: stops, level: level, length: axis == .vertical ? geometry.size.height : geometry.size.width, axis: axis)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: axis == .vertical ? .bottom : .leading)
                 }
-                // A blur at 0.6× spreads about as far and as bright as a shadow of the full radius.
                 .blur(radius: radius * 0.6)
             }
         }

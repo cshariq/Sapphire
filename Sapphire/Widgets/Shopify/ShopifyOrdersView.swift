@@ -1,9 +1,3 @@
-//
-//  ShopifyOrdersView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-31
-
 import SwiftUI
 
 struct ShopifyOrdersView: View {

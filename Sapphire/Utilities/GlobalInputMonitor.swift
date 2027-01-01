@@ -1,10 +1,3 @@
-//
-//  GlobalInputMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Cocoa
 
 @MainActor
@@ -19,8 +12,6 @@ final class GlobalInputMonitor {
     private var leftMouseUpToken: UUID?
 
     private init() {}
-
-    // MARK: - Subscription
 
     @discardableResult
     func onLeftMouseDown(_ handler: @escaping () -> Void) -> UUID {
@@ -45,8 +36,6 @@ final class GlobalInputMonitor {
             refreshLeftMouseUpMonitor()
         }
     }
-
-    // MARK: - Monitor lifecycle
 
     private func installLeftMouseDownMonitorIfNeeded() {
         guard leftMouseDownToken == nil else { return }

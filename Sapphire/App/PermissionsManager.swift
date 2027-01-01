@@ -1,10 +1,3 @@
-//
-//  PermissionsManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-10.
-//
-
 import SwiftUI
 import Combine
 import CoreLocation
@@ -20,7 +13,6 @@ import CoreServices
 import Network
 import dnssd
 
-// MARK: - Permission Enums
 enum PermissionType: Identifiable, CaseIterable {
     case accessibility, notifications, location, calendar, reminders, bluetooth, focusStatus, fullDiskAccess, screenRecording, localNetwork, automation
     var id: Self { self }
@@ -43,7 +35,6 @@ struct PermissionItem: Identifiable {
     let category: PermissionCategory
 }
 
-// MARK: - PermissionsManager
 @MainActor
 class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManagerDelegate, @MainActor CBCentralManagerDelegate {
     static let shared = PermissionsManager()
@@ -78,6 +69,9 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
     private var localNetworkProbe: LocalNetworkAccessProbe?
     private let localNetworkStatusKey = "localNetworkPermissionStatus.v2"
     private let localNetworkRequestedKey = "localNetworkPermissionRequested"
+    private static let localNetworkWatchDuration: TimeInterval = 120
+    private static let localNetworkRetryInterval: TimeInterval = 3
+    private var localNetworkWatchEnd = Date.distantPast
     private let screenRecordingRequestedAtKey = "screenRecordingRequestedAt"
 
     private static let automationRecheckInterval: TimeInterval = 120
@@ -135,13 +129,12 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
             .sink { [weak self] _ in
                 guard let self else { return }
                 self.refreshLightweightStatuses()
+                self.refreshPromptedStatuses()
                 let now = Date()
                 if now.timeIntervalSince(self.lastAutomationCheck) >= Self.automationRecheckInterval {
                     self.checkAutomationStatus()
                 }
-                if self.localNetworkProbeRequested, self.localNetworkStatus != .granted {
-                    self.probeLocalNetwork(triggeredByUser: false)
-                }
+                self.recheckLocalNetworkIfNeeded()
             }
             .store(in: &cancellables)
 
@@ -201,7 +194,10 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
         checkScreenRecordingStatus()
         checkLocalNetworkStatus()
         checkAutomationStatus()
+        refreshPromptedStatuses()
+    }
 
+    private func refreshPromptedStatuses() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let status: PermissionStatus
             switch settings.authorizationStatus {
@@ -279,7 +275,7 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
             triggerAutomationPermissionRequest()
 
         case .localNetwork:
-            probeLocalNetwork(triggeredByUser: true)
+            watchLocalNetwork()
 
         case .notifications:
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound]) { _, _ in
@@ -318,7 +314,10 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
         }
     }
 
-    // MARK: - Automation Logic
+    func openSettings(for type: PermissionType) {
+        if type == .localNetwork { watchLocalNetwork() }
+        SystemPreferencesPane(permission: type).open()
+    }
 
     private func checkAutomationStatus() {
         lastAutomationCheck = Date()
@@ -441,8 +440,6 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
         return UserDefaults.standard.string(forKey: cacheKey).flatMap(PermissionStatus.init(rawValue:)) ?? .notRequested
     }
 
-    // MARK: - Full Disk Access
-
     private func requestFullDiskAccessPrePopulation() {
         guard let request = Self.tccRequest else { return }
         request(Self.serviceSystemPolicyAllFiles, nil) { _ in }
@@ -451,8 +448,6 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
     private func openFullDiskAccessSettings() {
         SystemPreferencesPane.allFiles.open()
     }
-
-    // MARK: - TCC Private SPI (dynamic loading)
 
     private typealias TCCPreflightFunc = @convention(c) (CFString, CFDictionary?) -> Int
     private typealias TCCRequestFunc = @convention(c) (CFString, CFDictionary?, @escaping (Bool) -> Void) -> Void
@@ -475,11 +470,20 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
 
     private static let serviceSystemPolicyAllFiles = "kTCCServiceSystemPolicyAllFiles" as CFString
 
-    // MARK: - Local Network Logic
-
     private func checkLocalNetworkStatus() {
         let stored = UserDefaults.standard.string(forKey: localNetworkStatusKey).flatMap(PermissionStatus.init(rawValue:))
         assign(\.localNetworkStatus, stored ?? .notRequested)
+        recheckLocalNetworkIfNeeded()
+    }
+
+    private func recheckLocalNetworkIfNeeded() {
+        guard localNetworkProbeRequested, localNetworkStatus != .granted else { return }
+        probeLocalNetwork(triggeredByUser: false)
+    }
+
+    private func watchLocalNetwork() {
+        localNetworkWatchEnd = Date().addingTimeInterval(Self.localNetworkWatchDuration)
+        probeLocalNetwork(triggeredByUser: true)
     }
 
     private var localNetworkProbeRequested: Bool {
@@ -492,10 +496,10 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
         let probe = LocalNetworkAccessProbe { [weak self] result in
             guard let self else { return }
             self.localNetworkProbe = nil
-            switch result {
-            case .granted: self.updateLocalNetworkStatus(.granted)
-            case .denied: self.updateLocalNetworkStatus(.denied)
-            case .undetermined: break
+            self.updateLocalNetworkStatus(LocalNetworkStatusPolicy.status(after: result, current: self.localNetworkStatus))
+            guard self.localNetworkStatus != .granted, Date() < self.localNetworkWatchEnd else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.localNetworkRetryInterval) { [weak self] in
+                self?.recheckLocalNetworkIfNeeded()
             }
         }
         localNetworkProbe = probe
@@ -507,7 +511,6 @@ class PermissionsManager: NSObject, ObservableObject, @MainActor CLLocationManag
         UserDefaults.standard.set(newStatus.rawValue, forKey: localNetworkStatusKey)
     }
 
-    // MARK: - CLLocationManagerDelegate
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let wasGranted = locationStatus == PermissionStatus.granted
         updateLocationStatus(for: manager.authorizationStatus)
@@ -525,7 +528,6 @@ private func updateLocationStatus(for status: CLAuthorizationStatus) {
         }
     }
 
-    // MARK: - CBCentralManagerDelegate
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         self.updateBluetoothStatus(for: CBManager.authorization)
     }
@@ -539,7 +541,6 @@ private func updateLocationStatus(for status: CLAuthorizationStatus) {
         }
     }
 }
-// MARK: - Screen Recording status
 
 enum ScreenRecordingStatusPolicy {
     static let answerGracePeriod: TimeInterval = 120
@@ -551,7 +552,15 @@ enum ScreenRecordingStatusPolicy {
     }
 }
 
-// MARK: - Local Network probe
+enum LocalNetworkStatusPolicy {
+    static func status(after result: LocalNetworkAccessProbe.Result, current: PermissionStatus) -> PermissionStatus {
+        switch result {
+        case .granted: return .granted
+        case .denied: return .denied
+        case .undetermined: return current == .denied ? .notRequested : current
+        }
+    }
+}
 
 @MainActor
 final class LocalNetworkAccessProbe {
@@ -578,8 +587,9 @@ final class LocalNetworkAccessProbe {
             listener.service = NWListener.Service(name: serviceName, type: Self.serviceType)
             listener.newConnectionHandler = { $0.cancel() }
             listener.stateUpdateHandler = { [weak self] state in
-                guard case .failed = state else { return }
-                DispatchQueue.main.async { self?.finish(.undetermined) }
+                guard case .failed(let error) = state else { return }
+                let result: Result = Self.isPolicyDenied(error) ? .denied : .undetermined
+                DispatchQueue.main.async { self?.finish(result) }
             }
             self.listener = listener
             listener.start(queue: queue)

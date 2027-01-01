@@ -1,15 +1,9 @@
-//
-//  AuthLoginWebView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-13
-
 import AppKit
 import WebKit
 
 enum AuthLoginWebView {
     static let desktopUserAgent =
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
 
     static func makeWebView(delegate: AuthLoginCoordinator) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -51,8 +45,6 @@ class AuthLoginCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         popupWindows.removeAll()
     }
 
-    // MARK: - WKNavigationDelegate (overridden by subclasses)
-
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {}
 
     func webView(
@@ -64,8 +56,6 @@ class AuthLoginCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {}
-
-    // MARK: - WKUIDelegate (social login / captcha popups)
 
     func webView(
         _ webView: WKWebView,

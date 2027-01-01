@@ -1,9 +1,3 @@
-//
-//  ObservationPublisher.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-28
-
 import Combine
 import Foundation
 import Observation

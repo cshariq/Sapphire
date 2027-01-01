@@ -1,10 +1,3 @@
-//
-//  Extensions.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04.
-//
-
 import SwiftUI
 import AppKit
 import Combine
@@ -59,6 +52,29 @@ enum SystemPreferencesPane {
     case bluetooth
     case allFiles
     case inputMonitoring
+    case automation
+    case calendars
+    case focus
+    case localNetwork
+    case location
+    case notifications
+    case reminders
+
+    init(permission: PermissionType) {
+        switch permission {
+        case .accessibility: self = .accessibility
+        case .notifications: self = .notifications
+        case .location: self = .location
+        case .calendar: self = .calendars
+        case .reminders: self = .reminders
+        case .bluetooth: self = .bluetooth
+        case .focusStatus: self = .focus
+        case .fullDiskAccess: self = .allFiles
+        case .screenRecording: self = .screenCapture
+        case .localNetwork: self = .localNetwork
+        case .automation: self = .automation
+        }
+    }
 
     var url: URL {
         let suffix: String
@@ -70,6 +86,15 @@ enum SystemPreferencesPane {
         case .bluetooth: suffix = "Privacy_Bluetooth"
         case .allFiles: suffix = "Privacy_AllFiles"
         case .inputMonitoring: suffix = "Privacy_ListenEvent"
+        case .automation: suffix = "Privacy_Automation"
+        case .calendars: suffix = "Privacy_Calendars"
+        case .focus: suffix = "Privacy_Focus"
+        case .localNetwork: suffix = "Privacy_LocalNetwork"
+        case .location: suffix = "Privacy_LocationServices"
+        case .reminders: suffix = "Privacy_Reminders"
+        case .notifications:
+            let id = Bundle.main.bundleIdentifier ?? ""
+            return URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)")!
         }
         return URL(string: "x-apple.systempreferences:com.apple.preference.security?\(suffix)")!
     }

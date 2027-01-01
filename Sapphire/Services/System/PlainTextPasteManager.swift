@@ -1,9 +1,3 @@
-//
-//  PlainTextPasteManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
@@ -11,7 +5,6 @@ import Combine
 
 enum SapphireSyntheticEventMarker {
     static let plainTextPaste: Int64 = 0x5341505048495245
-    /// Blip's pointer and keyboard input; Sapphire's own event taps let it through untouched.
     static let agentInput: Int64 = 0x424C49504147454E
 }
 
@@ -190,8 +183,6 @@ final class PlainTextPasteManager: @unchecked Sendable {
         if !armed { cancelPendingRestore(restoreNow: true) }
     }
 
-    // MARK: - Event handling (EventTapRunLoop thread)
-
     private func handle(event: CGEvent, type: CGEventType) -> EventTapDecision {
         guard type == .keyDown,
               event.getIntegerValueField(.eventSourceUserData) != SapphireSyntheticEventMarker.plainTextPaste else {
@@ -212,8 +203,6 @@ final class PlainTextPasteManager: @unchecked Sendable {
         }
         return .swallow
     }
-
-    // MARK: - Paste (main thread)
 
     @MainActor
     private func performPlainTextPaste() {
@@ -434,8 +423,6 @@ final class PlainTextPasteManager: @unchecked Sendable {
         keyDown.post(tap: .cghidEventTap)
         keyUp.post(tap: .cghidEventTap)
     }
-
-    // MARK: - Sanitizing
 
     @MainActor
     func sanitizedText(from text: String) -> String {

@@ -1,10 +1,3 @@
-//
-//  DevCommandRunner.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import Combine
 import Foundation
 
@@ -148,8 +141,6 @@ final class DevCommandRunner: ObservableObject {
         setDirectory(run.directory)
         self.run(run.command)
     }
-
-    // MARK: - Output
 
     private func append(_ text: String, to id: UUID) {
         pendingOutput[id, default: ""] += text

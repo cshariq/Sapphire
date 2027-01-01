@@ -1,10 +1,3 @@
-//
-//  DataViewerView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-06.
-//
-
 import SwiftUI
 
 struct DataViewerView: View {
@@ -52,8 +45,6 @@ struct DataViewerView: View {
         }
     }
 
-    // MARK: - Loading View
-
     private var loadingView: some View {
         VStack(spacing: 16) {
             ProgressView()
@@ -64,8 +55,6 @@ struct DataViewerView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-
-    // MARK: - Error View
 
     private func errorView(_ message: String) -> some View {
         VStack(spacing: 16) {
@@ -90,8 +79,6 @@ struct DataViewerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Empty View
-
     private var emptyView: some View {
         VStack(spacing: 16) {
             Image(systemName: "tray")
@@ -108,8 +95,6 @@ struct DataViewerView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-
-    // MARK: - Summary View
 
     private func summaryView(_ summary: DataSummary) -> some View {
         ScrollView {
@@ -252,8 +237,6 @@ struct DataViewerView: View {
         .modifier(SettingsContainerModifier())
     }
 
-    // MARK: - Actions
-
     private func loadData() {
         isLoading = true
         errorMessage = nil
@@ -275,8 +258,6 @@ struct DataViewerView: View {
         }
     }
 }
-
-// MARK: - Supporting Views
 
 struct StatCard: View {
     let icon: String
@@ -385,8 +366,6 @@ struct DataRangeRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }
-
-// MARK: - Preview
 
 struct DataViewerView_Previews: PreviewProvider {
     static var previews: some View {

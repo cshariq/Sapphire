@@ -1,22 +1,13 @@
-//
-//  Device.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-07.
-//
-
 import Foundation
 @preconcurrency import CoreBluetooth
 import Accelerate
 import AppKit
 
-// MARK: - GATT Service Constants
 let DeviceInformation = CBUUID(string:"180A")
 let ManufacturerName = CBUUID(string:"2A29")
 let ModelName = CBUUID(string:"2A24")
 let ExposureNotification = CBUUID(string:"FD6F")
 
-// MARK: - Device Class
 class Device: NSObject, Identifiable {
     let uuid: UUID
     var id: UUID { uuid }
@@ -90,7 +81,6 @@ class Device: NSObject, Identifiable {
     }
 }
 
-// MARK: - BLE Delegate Protocol
 @MainActor
 protocol BLEDelegate {
     var monitoredPeripheralState: CBPeripheralState { get set }
@@ -103,7 +93,6 @@ protocol BLEDelegate {
     func updateWatchFlags(_ flags: TrustedWatchFlags)
 }
 
-// MARK: - BLE Class (with Probing Logic)
 class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     lazy var centralMgr: CBCentralManager = CBCentralManager(delegate: self, queue: nil)
     var devices : [UUID : Device] = [:]
@@ -123,8 +112,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var passiveMode = false
     var thresholdRSSI = -80
     private(set) var fastMode = false
-    /// Set while the trusted device is a Sapphire watch: it is recognized by the signed token in its
-    /// advertisement, since its address rotates, and is only listened to, never connected.
     var watchVerifier: ((Data) -> TrustedWatchFlags?)?
     private var listensOnly: Bool { passiveMode || watchVerifier != nil }
 
@@ -133,8 +120,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var latestRSSIs: [Double] = []
     private var latestN: Int { fastMode ? 2 : 5 }
 
-    /// Calibration suggestions: unlock (signal at or above) a little below the near reading, lock (signal below)
-    /// a little above the far reading, with the unlock threshold always above the lock one.
     static func suggestedThresholds(near: Int, far: Int) -> (unlock: Int, lock: Int) {
         let unlock = min(-10, near - 5)
         return (unlock, max(-100, min(far + 5, unlock - 5)))
@@ -144,8 +129,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var isScanningContinuously = false
     var includeUnnamedDevices = false
     private var peripheralsBeingProbed = Set<UUID>()
-
-    // MARK: - Scanning Control
 
     private func scanForPeripherals(withDuplicates: Bool) {
         guard centralMgr.state == .poweredOn, !centralMgr.isScanning else { return }
@@ -175,8 +158,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         guard monitoredUUID != nil, activeModeTimer == nil else { return }
         scanForPeripherals(withDuplicates: true)
     }
-
-    // MARK: - CBCentralManagerDelegate
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
@@ -316,8 +297,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
     }
 
-    // MARK: - CBPeripheralDelegate (For Probing and Monitoring)
-
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
         guard let services = peripheral.services else {
             if peripheralsBeingProbed.contains(peripheral.identifier) {
@@ -394,8 +373,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
         updateMonitoredPeripheral(rssi)
     }
-
-    // MARK: - Monitoring Logic
 
     func startMonitor(uuid: UUID) {
         if let p = monitoredPeripheral, p.identifier != uuid {
@@ -522,7 +499,6 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     @MainActor private func updateMonitoredPeripheral(_ rssi: Int) {
-        // CoreBluetooth reports 127 (0 once clamped) when it has no reading; averaging it in reads as "right next to the Mac".
         guard rssi < 0 else { return }
         let estimatedRSSI = getEstimatedRSSI(rssi: rssi)
 
@@ -576,4 +552,3 @@ class BLE: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 }
 
-// MARK: - Apple Device Name Lookup Dictionary

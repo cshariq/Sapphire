@@ -27,7 +27,7 @@ func pick(_ english: String, _ simplified: String, _ traditional: String) -> Str
     }
 }
 /// Every language the product ships compiled resources for.
-let shippedLanguages = ["en", "zh-Hans", "zh-Hant", "de", "es", "fr", "it", "ja", "ko", "pt-BR", "ru"]
+let shippedLanguages = ["en", "zh-Hans", "zh-Hant", "de", "es", "fr", "it", "ja", "ko", "pt-BR", "ru", "tr", "nl", "pl", "uk", "sv", "da", "nb", "fi", "cs", "el", "hu", "ro", "ca", "hr", "sk", "id", "vi", "th", "hi"]
 var checks: [[String: Any]] = []
 func check(_ name: String, _ actual: String, _ expected: String, scope: String) {
     checks.append([
@@ -59,10 +59,10 @@ check("missing-Chinese-translation",
       "English-only fixture", scope: "fixture")
 
 for count: Int64 in [0, 1, 2, 1000] {
-    // Grouping follows the region, not the language: the unsupported-language scenario runs in Sweden.
+    // Grouping follows the region, not the language: the unsupported-language scenario runs in Iceland.
     let thousand = switch Locale.current.region?.identifier {
     case "FR": "1\u{202F}000"
-    case "SE": "1\u{00A0}000"
+    case "IS": "1.000"
     default: "1,000"
     }
     let number = count == 1000 ? thousand : String(count)

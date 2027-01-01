@@ -1,10 +1,3 @@
-//
-//  LaunchpadInputInterceptor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-09-16.
-//
-
 import AppKit
 import Carbon.HIToolbox
 
@@ -44,8 +37,6 @@ class LaunchpadInputInterceptor {
     }
 
     private func installTap() {
-        // Idempotent: `start()` and the trust-monitor reinstall can both land
-        // here. Keep exactly one shared-pipeline registration.
         guard tapToken == nil else { return }
 
         let eventTypes: [CGEventType] = [
@@ -55,8 +46,6 @@ class LaunchpadInputInterceptor {
         tapToken = GlobalEventTap.shared.register(
             name: "LaunchpadInputInterceptor",
             mask: eventsToMonitor,
-            // This used to be a listen-only tap, so observe before any shared
-            // handler can swallow the first typing event.
             priority: EventTapPriority.filter - 1
         ) { [weak self] type, event in
             self?.handle(event: event, type: type)
@@ -65,9 +54,6 @@ class LaunchpadInputInterceptor {
         print("[LaunchpadInputInterceptor] Smart event filter enabled.")
     }
 
-    /// Lets `AccessibilityTrustMonitor` tear down and reinstall the tap. If the
-    /// launchpad was closed while permission was revoked, `isMonitoring` is
-    /// already false and the reinstall is a no-op until the next `start()`.
     private func registerTrustAwareness() {
         AccessibilityTrustMonitor.shared.register(name: "LaunchpadInputInterceptor") { [weak self] in
             self?.stop()

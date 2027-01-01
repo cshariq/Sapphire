@@ -1,9 +1,3 @@
-//
-//  GalaxyBudsSPPClient.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import Foundation
 import IOBluetooth
 
@@ -433,8 +427,6 @@ final class GalaxyBudsSPPClient: NSObject, IOBluetoothRFCOMMChannelDelegate {
         }
         return bytes
     }
-
-    // MARK: - IOBluetoothRFCOMMChannelDelegate
 
     nonisolated func rfcommChannelOpenComplete(_ rfcommChannel: IOBluetoothRFCOMMChannel!, status error: IOReturn) {
         DispatchQueue.main.async { [weak self] in

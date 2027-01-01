@@ -1,10 +1,3 @@
-//
-//  TrustedWatchStore.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-11-23
-//
-
 import Combine
 import CoreBluetooth
 import CryptoKit
@@ -17,7 +10,6 @@ struct TrustedWatch: Codable, Equatable, Identifiable {
     var addedAt: Date
 }
 
-/// Watch state carried in each advertisement and covered by its token.
 struct TrustedWatchFlags: OptionSet, Equatable {
     let rawValue: UInt8
     static let onWrist = TrustedWatchFlags(rawValue: 1 << 0)
@@ -57,8 +49,6 @@ final class TrustedWatchStore: ObservableObject {
 
     func watch(id: String) -> TrustedWatch? { watches.first { $0.id == id } }
 
-    /// Service data layout: version (1) | flags (1) | token (8), where the token is the first 8 bytes of
-    /// HMAC-SHA256(key, 30-second counter as big-endian UInt64 || flags). Returns the flags when the token verifies.
     nonisolated static func verify(serviceData: Data, keyBase64: String, now: Date = Date()) -> TrustedWatchFlags? {
         let bytes = [UInt8](serviceData)
         guard bytes.count == 2 + tokenLength, bytes[0] == protocolVersion,

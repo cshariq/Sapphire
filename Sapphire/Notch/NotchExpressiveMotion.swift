@@ -1,13 +1,4 @@
-//
-//  NotchExpressiveMotion.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import SwiftUI
-
-// MARK: - Artwork swap
 
 private struct ArtworkSwapModifier: ViewModifier {
     let scaleX: CGFloat
@@ -40,8 +31,6 @@ extension AnyTransition {
     }
 }
 
-// MARK: - Skip nudge
-
 private struct DirectionalNudgeModifier: ViewModifier {
     let trigger: Int
     let direction: CGFloat
@@ -61,8 +50,6 @@ extension View {
         modifier(DirectionalNudgeModifier(trigger: trigger, direction: direction))
     }
 }
-
-// MARK: - Hover tile
 
 private struct HoverTileModifier: ViewModifier {
     let size: CGFloat

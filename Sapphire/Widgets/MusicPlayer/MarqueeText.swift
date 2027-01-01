@@ -1,13 +1,6 @@
-//
-//  MarqueeText.swift
-//  Sapphire
-//
-
 import AppKit
 import SwiftUI
 
-/// A single-line text that scrolls when it doesn't fit. The truncated `Text` still drives layout;
-/// the scrolling copy is a Core Animation strip so the render server runs the motion, not SwiftUI.
 struct MarqueeText: View {
     let text: Text
     let speed: CGFloat
@@ -199,7 +192,6 @@ final class MarqueeStripView: NSView {
         scroll.repeatCount = .infinity
         scroll.isRemovedOnCompletion = false
 
-        // The left edge only fades while the text is moving, so the first letters sit clean at rest.
         let edges = CAKeyframeAnimation(keyPath: "colors")
         edges.values = [Self.restingColors, Self.restingColors, Self.movingColors, Self.movingColors, Self.restingColors]
         edges.keyTimes = [

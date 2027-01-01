@@ -1,9 +1,3 @@
-//
-//  LyricsLog.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import Foundation
 import os
 

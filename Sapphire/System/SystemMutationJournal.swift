@@ -1,9 +1,3 @@
-//
-//  SystemMutationJournal.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-
 import CoreAudio
 import Foundation
 import os
@@ -93,8 +87,6 @@ final class SystemMutationJournal: @unchecked Sendable {
         }
     }
 }
-
-// MARK: - Launch recovery
 
 @MainActor
 enum SystemMutationRecovery {

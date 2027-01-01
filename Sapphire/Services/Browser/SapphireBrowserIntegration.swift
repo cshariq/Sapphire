@@ -1,10 +1,3 @@
-//
-//  SapphireBrowserIntegration.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-30.
-//
-
 import Foundation
 import AppKit
 import UserNotifications
@@ -83,8 +76,6 @@ final class SapphireBrowserIntegration {
         })
     }
 
-    // MARK: - Browser → Sapphire
-
     private func handleDownloadedFile(_ notification: Notification) {
         guard isEnabled else { return }
         let userInfo = notification.userInfo
@@ -146,8 +137,6 @@ final class SapphireBrowserIntegration {
         )
     }
 
-    // MARK: - Sapphire → Browser
-
     func openInBrowser(url: URL) {
         guard var components = URLComponents(string: "sapphirebrowser://open") else { return }
         components.queryItems = [URLQueryItem(name: "url", value: url.absoluteString)]
@@ -170,8 +159,6 @@ final class SapphireBrowserIntegration {
             )
         }
     }
-
-    // MARK: - Local notifications
 
     private func registerNotificationCategory() {
         let openAction = UNNotificationAction(
@@ -223,8 +210,6 @@ final class SapphireBrowserIntegration {
         UNUserNotificationCenter.current().add(request)
     }
 }
-
-// MARK: - Notification action handling
 
 extension SapphireBrowserIntegration {
     func handleLinkNotificationResponse(_ response: UNNotificationResponse) {

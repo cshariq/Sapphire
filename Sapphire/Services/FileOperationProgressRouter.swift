@@ -1,9 +1,3 @@
-//
-//  FileOperationProgressRouter.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-06
-
 import Foundation
 import Combine
 

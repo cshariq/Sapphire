@@ -1,17 +1,6 @@
-//
-//  EQVolumeCompensator.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-28
-//
-
 import Foundation
 import CoreAudio
 
-/// Raise Output Volume: the EQ pre-cuts every app on an output by a shared trim, and this raises that
-/// output's own volume by the same number of dB so nothing ends up quieter. It only ever moves a volume by
-/// the change in trim and remembers what it has added (across launches), so the user's own volume changes
-/// stick, and switching the mode off, quitting or relaunching after a crash takes back exactly that much.
 @MainActor
 final class EQVolumeCompensator {
     static let shared = EQVolumeCompensator()
@@ -35,7 +24,6 @@ final class EQVolumeCompensator {
         reconcile()
     }
 
-    /// Moves every connected output toward its target; unplugged ones catch up when they come back.
     func reconcile() {
         for uid in Set(targets.keys).union(applied.keys) {
             guard let deviceID = MixerEngine.deviceID(forUID: uid) else { continue }
@@ -43,17 +31,11 @@ final class EQVolumeCompensator {
             let current = applied[uid] ?? 0
             guard abs(target - current) > 0.05 else { continue }
             let reached = current + Self.adjustOutputVolume(of: deviceID, byDB: target - current)
-            // When taking compensation back, one attempt is enough: an output the user has since turned
-            // all the way down shouldn't be lowered again later.
             applied[uid] = target == 0 || abs(reached) < 0.05 ? nil : reached
         }
         UserDefaults.standard.set(applied, forKey: Self.appliedDefaultsKey)
     }
 
-    // MARK: CoreAudio
-
-    /// Moves the output volume by `delta` dB within the device's range and returns how far it moved.
-    /// Uses the main volume control, or each stereo channel when the device only has per-channel ones.
     private static func adjustOutputVolume(of deviceID: AudioDeviceID, byDB delta: Double) -> Double {
         let elements: [AudioObjectPropertyElement] = isSettable(deviceID, element: kAudioObjectPropertyElementMain)
             ? [kAudioObjectPropertyElementMain]

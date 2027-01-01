@@ -1,10 +1,3 @@
-//
-//  FocusRestrictedAppActivityView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import SwiftUI
 import AppKit
 
@@ -92,8 +85,6 @@ struct FocusRestrictedAppActivityView: View {
             .frame(minHeight: 120)
         }
     }
-
-    // MARK: - Content
 
     @ViewBuilder
     private func message(remaining: TimeInterval?) -> some View {

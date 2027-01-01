@@ -1,10 +1,3 @@
-//
-//  NotchMorphAnimation.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-08
-//
-
 import SwiftUI
 
 enum NotchMorphTiming: Hashable, Sendable {
@@ -51,8 +44,6 @@ enum NotchMorphCurve: Hashable, Sendable {
 
     static let fallback = NotchMorphCurve.spring(response: 0.5, dampingFraction: 0.825)
 }
-
-// MARK: - Spring
 
 struct NotchMorphSpringStepper: Hashable, Sendable {
     static let stepsPerSecond: Double = 300
@@ -103,8 +94,6 @@ struct NotchMorphSpringStepper: Hashable, Sendable {
         return offset * offset + carry * carry <= limit * limit
     }
 }
-
-// MARK: - SwiftUI side
 
 struct NotchMorphAnimation: CustomAnimation {
     let curve: NotchMorphCurve

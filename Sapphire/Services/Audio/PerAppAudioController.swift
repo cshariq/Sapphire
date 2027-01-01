@@ -1,12 +1,55 @@
-//
-//  PerAppAudioController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-05-09.
-//
-
 import Foundation
 import AppKit
+import os
+
+enum AppVolumeLimit {
+    static let defaultsKey = "SapphireMaxAppVolume"
+    static let standard = 6.0
+    static let range: ClosedRange<Double> = 2...100
+
+    private static let storage = OSAllocatedUnfairLock(initialState: loadStored())
+
+    static var current: Double { storage.withLock { $0 } }
+
+    static func clamped(_ value: Double) -> Double {
+        value.isFinite ? min(max(value, range.lowerBound), range.upperBound) : standard
+    }
+
+    static func rounded(_ value: Double) -> Double {
+        let step = value < 10 ? 0.5 : value < 30 ? 1 : 5
+        return clamped((value / step).rounded() * step)
+    }
+
+    fileprivate static func store(_ value: Double) {
+        let value = clamped(value)
+        storage.withLock { $0 = value }
+        UserDefaults.standard.set(value, forKey: defaultsKey)
+    }
+
+    private static func loadStored() -> Double {
+        (UserDefaults.standard.object(forKey: defaultsKey) as? Double).map(clamped) ?? standard
+    }
+}
+
+enum AppVolumeScale {
+    static let positionRange: ClosedRange<Double> = 0...2
+
+    static func volume(at position: Double) -> Double {
+        let position = min(max(position, positionRange.lowerBound), positionRange.upperBound)
+        guard position > 1 else { return position }
+        return pow(Double(PerAppAudioController.maxVolume), position - 1)
+    }
+
+    static func position(of volume: Double) -> Double {
+        let volume = min(max(volume, 0), Double(PerAppAudioController.maxVolume))
+        guard volume > 1 else { return volume }
+        return 1 + log(volume) / log(Double(PerAppAudioController.maxVolume))
+    }
+
+    static func percentText(at position: Double) -> String {
+        "\(Int((volume(at: position) * 100).rounded()))%"
+    }
+}
 
 @MainActor
 final class PerAppAudioController {
@@ -21,7 +64,7 @@ final class PerAppAudioController {
     }
 
     nonisolated static let changeKindUserInfoKey = "kind"
-    nonisolated static let maxVolume: Float = 2.0
+    nonisolated static var maxVolume: Float { Float(AppVolumeLimit.current) }
 
     private let volumeDefaultsKey = "SapphirePerAppVolumeMap"
     private let muteDefaultsKey = "SapphirePerAppMuteMap"
@@ -74,6 +117,13 @@ final class PerAppAudioController {
         postChange(.volume, bundleID: bundleID)
         reconcileIfTapRequirementChanged(previouslyNeededTap, bundleID: bundleID)
         MultiAudioManager.shared.setAppVolume(bundleID: bundleID, volume: Float(clamped))
+    }
+
+    func setMaxVolume(_ value: Double) {
+        AppVolumeLimit.store(value)
+        for (bundleID, volume) in volumeMap where volume > AppVolumeLimit.current {
+            setVolume(volume, for: bundleID)
+        }
     }
 
     func mute(for bundleID: String) -> Bool {
@@ -223,8 +273,6 @@ final class PerAppAudioController {
         eqBassMap = loadDoubleMap(forKey: eqBassDefaultsKey)
         eqDeviceScopeMap = loadStringArrayMap(forKey: eqDeviceScopeDefaultsKey)
     }
-
-    // MARK: - Persistence helpers
 
     private func postChange(_ kind: ChangeKind, bundleID: String) {
         NotificationCenter.default.post(

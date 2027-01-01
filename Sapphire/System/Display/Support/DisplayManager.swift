@@ -1,10 +1,3 @@
-//
-//  DisplayManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-14.
-//
-
 import Cocoa
 import CoreGraphics
 import os.log
@@ -25,8 +18,6 @@ final class DisplayManager {
   private static let rebuildDelay: TimeInterval = 1.0
 
   private init() {}
-
-  // MARK: - Display Accessors
 
   func getAllDisplays() -> [Display] {
     self.ensureDisplays()
@@ -57,8 +48,6 @@ final class DisplayManager {
     }
     return displays.first
   }
-
-  // MARK: - Lifecycle
 
   func restoreSoftwareDimming() {
     for display in self.getOtherDisplays() where display.getBrightness() < 1 {
@@ -173,7 +162,6 @@ final class DisplayManager {
     }
   }
 
-  // MARK: - Static Utility Functions
   nonisolated static func isDummy(displayID: CGDirectDisplayID) -> Bool {
     let vendorNumber = CGDisplayVendorNumber(displayID)
     let rawName = DisplayManager.getDisplayRawNameByID(displayID: displayID)

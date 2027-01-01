@@ -8,6 +8,7 @@ import CoreGraphics
 import XCTest
 @testable import Sapphire
 
+#if !PUBLIC_BUILD
 final class OCRScreenTextSupportTests: XCTestCase {
 
     // MARK: Hotkey
@@ -126,6 +127,7 @@ final class OCRScreenTextSupportTests: XCTestCase {
         XCTAssertNil(OCRScreenTextSupport.webURL(fromBarcodePayload: "see https://example.com"))
     }
 }
+#endif
 
 final class MirrorCameraSelectionTests: XCTestCase {
     private let builtIn = MirrorCameraOption(id: "builtin", name: "FaceTime HD Camera", isBuiltIn: true, isFrontFacing: true)

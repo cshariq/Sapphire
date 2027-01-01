@@ -1,9 +1,3 @@
-//
-//  EarbudControlManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-29
-
 import Foundation
 import Combine
 import IOBluetooth

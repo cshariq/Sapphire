@@ -1,10 +1,3 @@
-//
-//  LiveActivityManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-04
-//
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -12,8 +5,6 @@ import Combine
 import EventKit
 import NearbyShare
 import OSLog
-
-// MARK: - Enums and Structs
 
 private struct SystemHUDIdentifier: Hashable {
     let type: HUDType
@@ -226,13 +217,10 @@ enum FullScreenActivityVisibilityPolicy {
     }
 }
 
-// MARK: - LiveActivityManager
-
 @MainActor
 @Observable
 class LiveActivityManager {
 
-    // MARK: - Published Properties
     private(set) var contentUpdateID = UUID()
     private(set) var currentActivity: ActivityType = .none
     private(set) var activityContent: LiveActivityContent = .none
@@ -240,9 +228,9 @@ class LiveActivityManager {
     private(set) var currentNearbyTransferPayload: NearbyTransferPayload?
     private(set) var currentGeminiPayload: GeminiPayload?
     private(set) var isScreenLocked: Bool = false
+    @ObservationIgnored private var lockScreenShowsFace = false
     var isNotificationHovered: Bool = false
 
-    // MARK: - Public Properties
     var isFullViewActivity: Bool {
         if case .full = activityContent { true } else { false }
     }
@@ -301,7 +289,23 @@ class LiveActivityManager {
         return settingsModel.settings.resolvedFullScreenBehavior(forDisplayID: key)
     }
 
+    private func isHiddenWhileGaming(_ activityType: ActivityType) -> Bool {
+        guard let options = GameLink.shared.options else { return false }
+        return GamingNotchPolicy.hides(
+            activityType,
+            options: options,
+            isMusicMoment: GameLink.shared.isMusicMoment,
+            isAlerting: activityType == .timer && timerManager.hasRingingTimer
+        )
+    }
+
+    private var showsGameStats: Bool {
+        GameLink.shared.options?.showsStats == true && GameLink.shared.figures != nil
+    }
+
     private func isHiddenInFullScreen(_ activityType: ActivityType, onDisplayID displayID: CGDirectDisplayID) -> Bool {
+        if activityType == .persistentStats, showsGameStats { return false }
+        if isHiddenWhileGaming(activityType) { return true }
         guard let behavior = fullScreenBehavior(onDisplayID: displayID) else { return false }
         return FullScreenActivityVisibilityPolicy.hides(
             activityType,
@@ -312,6 +316,7 @@ class LiveActivityManager {
     }
 
     private func isHiddenInFullScreenOnEveryNotchDisplay(_ activityType: ActivityType) -> Bool {
+        if isHiddenWhileGaming(activityType) { return true }
         let displays = notchDisplayIDs()
         guard !displays.isEmpty else { return false }
         return displays.allSatisfy { isHiddenInFullScreen(activityType, onDisplayID: $0) }
@@ -340,7 +345,6 @@ class LiveActivityManager {
 
     private(set) var activityAnchorDisplayID: CGDirectDisplayID?
 
-    // MARK: - Private Properties
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Sapphire", category: "LiveActivityManager")
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var dismissalTimer: Timer?
@@ -377,17 +381,11 @@ class LiveActivityManager {
     @ObservationIgnored private var tickerFetchTick = 0
     @ObservationIgnored private var sportsFinanceWatchTimer: Timer?
     @ObservationIgnored private var lastKnownFocusStatus: FocusStatus?
-    /// Power connection phases the battery activity announces separately: connecting
-    /// power and the battery actually drawing a charge are distinct events.
     private enum BatteryPowerPhase { case unplugged, pluggedIn, charging }
-    /// Highest phase already shown (dismissed) for the current connection; reset on unplug.
     @ObservationIgnored private var announcedPowerPhase: BatteryPowerPhase = .unplugged
-    /// Phase of the plug/charge activity most recently offered, recorded on dismissal.
     @ObservationIgnored private var offeredPowerPhase: BatteryPowerPhase?
     @ObservationIgnored private var pluggedInSince: Date?
     @ObservationIgnored private var pluggedInGraceWork: DispatchWorkItem?
-    /// isCharging usually trails isPluggedIn by a second or so; wait this long before
-    /// calling a fresh connection "Plugged In" so a normal plug-in shows only "Charging".
     private static let pluggedInChargeGrace: TimeInterval = 2.5
     @ObservationIgnored private var hasShownLowBatteryAlert = false
     @ObservationIgnored private var hasShownCurrentEyeBreak = false
@@ -419,12 +417,10 @@ class LiveActivityManager {
     @ObservationIgnored private var capsLockActivationIsOn = true
     @ObservationIgnored public var intelligenceVM: IntelligenceNotchViewModel?
 
-    // MARK: - Dependencies
     private let systemHUDManager: SystemHUDManager, notificationManager: NotificationManager, desktopManager: DesktopManager, focusModeManager: FocusModeManager, musicWidget: MusicManager, calendarService: CalendarService, batteryMonitor: BatteryMonitor, bluetoothManager: BluetoothManager, audioDeviceManager: AudioDeviceManager, eyeBreakManager: EyeBreakManager, timerManager: TimerManager, weatherActivityViewModel: WeatherActivityViewModel, geminiLiveManager: GeminiLiveManager, settingsModel: SettingsModel, activeAppMonitor: ActiveAppMonitor, batteryEstimator: BatteryEstimator, batteryStatusManager: BatteryStatusManager
 
     private let devActivityMonitor = DevActivityMonitor.shared
 
-    // MARK: - Initialization
     init(
         systemHUDManager: SystemHUDManager,
         notificationManager: NotificationManager,
@@ -453,6 +449,7 @@ class LiveActivityManager {
             .lockScreen: { self.checkForLockScreenActivity() },
             .capsLock: { self.checkForCapsLockActivity() },
             .snapDragHint: { self.checkForSnapDragHint() },
+            .faceIDPrompt: { self.checkForFaceIDPrompt() },
             .updateAvailable: { self.checkForUpdateAvailable() },
             .nearbyShare: { self.checkForNearbyTransfer() },
             .geminiLive: { self.checkForGeminiLive() },
@@ -517,7 +514,7 @@ class LiveActivityManager {
         let candidate: (ActivityType, LiveActivityContent, TimeInterval?)?
         switch name {
         case "capsLock": candidate = (.capsLock, .standard(data: .capsLock(isOn: true), id: UUID().uuidString), nil)
-        case "unlocked": candidate = (.unlocked, .standard(data: .unlocked, id: "unlock_activity"), nil)
+        case "unlocked": candidate = (.unlocked, .standard(data: .unlocked(), id: "unlock_activity"), nil)
         case "music": candidate = checkForMusic()
         case "weather": candidate = checkForPersistentWeather() ?? checkForWeather()
         case "battery": candidate = checkForPersistentBattery()
@@ -570,7 +567,6 @@ class LiveActivityManager {
         }
     }
 
-    // MARK: - Subscriptions
     private func setupSubscriptions() {
         systemHUDManager.$currentHUD
             .receive(on: DispatchQueue.main)
@@ -842,6 +838,10 @@ class LiveActivityManager {
                 .removeDuplicates()
                 .mapToVoid(),
             activeAppMonitor.$fullScreenDisplayIDs.removeDuplicates().mapToVoid(),
+            settingsModel.changes(of: \.gaming).mapToVoid(),
+            GameLink.shared.$game.map { $0?.id }.removeDuplicates().mapToVoid(),
+            GameLink.shared.$isMusicMoment.removeDuplicates().mapToVoid(),
+            GameLink.shared.$figures.map { $0 != nil }.removeDuplicates().mapToVoid(),
             Publishers.CombineLatest(
                 activeAppMonitor.$activeAppBundleID,
                 settingsModel.changes(of: { $0.hideLiveActivityWhenSourceActive })
@@ -853,6 +853,8 @@ class LiveActivityManager {
             focusModeManager.$currentStatus.removeDuplicates().mapToVoid(),
             UpdateChecker.shared.$status.removeDuplicates().mapToVoid(),
             WindowDragState.shared.$isNotchHintActive.removeDuplicates().mapToVoid(),
+            FaceIDPromptStatus.shared.$state.removeDuplicates().mapToVoid(),
+            FaceIDPromptStatus.shared.$showsFace.removeDuplicates().mapToVoid(),
             batteryStatusManager.$currentState.removeDuplicates().mapToVoid(),
             ContinuityManager.shared.valuePublisher(\.connectivity)
                 .map { snapshot -> ContinuityConnectivitySnapshot in
@@ -877,6 +879,19 @@ class LiveActivityManager {
         Publishers.MergeMany(stateChangeTriggers)
             .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
             .sink { [weak self] in self?.evaluateAndDisplayActivity() }
+            .store(in: &cancellables)
+
+        GameLink.shared.$figures
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self, self.currentActivity == .persistentStats, self.showsGameStats else { return }
+                self.refreshActiveActivityContent()
+            }
+            .store(in: &cancellables)
+
+        GameLink.shared.$game
+            .sink { [weak self] next in if next == nil { self?.forgetWhatGamingHid() } }
             .store(in: &cancellables)
 
         StatsManager.shared.$currentStats
@@ -940,7 +955,6 @@ class LiveActivityManager {
             .store(in: &cancellables)
     }
 
-    // MARK: - Direct HUD Handler
     private func handleHUDUpdate(_ hudType: HUDType?) {
         if let hudType = hudType {
             let isEnabled: Bool
@@ -1012,7 +1026,6 @@ class LiveActivityManager {
         }
     }
 
-    // MARK: - Special Update Handlers
     private func handleLyricUpdate() {
         refreshMusicActivityContent()
     }
@@ -1071,7 +1084,6 @@ class LiveActivityManager {
         }
     }
 
-    // MARK: - Activity Management
     @ObservationIgnored private var lastSnoozeCleanup = Date()
     private let snoozeCleanupInterval: TimeInterval = 30.0
     @ObservationIgnored private var lastEvalTime: CFAbsoluteTime = 0
@@ -1081,6 +1093,7 @@ class LiveActivityManager {
 
     private static let absoluteHighPriorityActivities: [ActivityType] = [
         .lockScreen,
+        .faceIDPrompt,
         .snapDragHint,
         .capsLock,
         .otp,
@@ -1134,7 +1147,7 @@ class LiveActivityManager {
 
         let isFullScreen = notchDisplaysAreFullScreen()
         logFullScreenGateIfChanged(isFullScreen: isFullScreen)
-        if isFullScreen && notchDisplaysHideAllActivities() {
+        if isFullScreen && notchDisplaysHideAllActivities() && !showsGameStats {
             if !satelliteActivities.isEmpty { satelliteActivities = [] }
             consumeBlockedEphemeralActivities(winningType: nil)
             if currentActivity != .none {
@@ -1174,6 +1187,9 @@ class LiveActivityManager {
             if isHiddenInFullScreenOnEveryNotchDisplay(activityType) {
                 continue
             }
+            if showsGameStats, let options = GameLink.shared.options, GamingNotchPolicy.yieldsToStats(activityType, options: options) {
+                continue
+            }
 
             if let candidate = candidate(for: activityType) {
                 winningCandidate = candidate
@@ -1181,13 +1197,19 @@ class LiveActivityManager {
             }
         }
 
+        if winningCandidate == nil, showsGameStats, snoozedActivities[.persistentStats] == nil {
+            winningCandidate = checkForPersistentStats()
+        }
+
         if winningCandidate == nil,
+           !isHiddenWhileGaming(.continuityExternal),
            snoozedActivities[.continuityExternal] == nil,
            let candidate = checkForContinuityExternalActivity() {
             winningCandidate = candidate
         }
 
         if winningCandidate == nil,
+           !isHiddenWhileGaming(.continuity),
            snoozedActivities[.continuity] == nil,
            let candidate = checkForContinuity(issuesOnly: true) {
             winningCandidate = candidate
@@ -1229,7 +1251,6 @@ class LiveActivityManager {
             winningCandidate = candidate
         }
 
-        // The drag hint is brief; don't push the other activities out into bubbles for it.
         let satellites = winningCandidate?.0 == .snapDragHint ? satelliteActivities : satelliteCandidates(
             winner: winningCandidate,
             order: chain(finalEvaluationOrder, [ActivityType.devActivity, .focusSession]),
@@ -1254,7 +1275,7 @@ class LiveActivityManager {
     static let nonSatelliteActivityTypes: Set<ActivityType> = [
         .none, .persistentBattery, .persistentStats, .persistentWeather,
         .systemHUD, .unlocked, .lockScreen, .notification, .continuityNotification, .otp,
-        .snapDragHint,
+        .snapDragHint, .faceIDPrompt,
     ]
     static let maximumSatellites = NotchSatelliteSlot.count
 
@@ -1354,6 +1375,15 @@ class LiveActivityManager {
         }
     }
 
+    private func forgetWhatGamingHid() {
+        guard GameLink.shared.options != nil else { return }
+        for type in ephemeralActivityTypes where type != .battery && isHiddenWhileGaming(type) { consumeEphemeralActivity(type) }
+        if isHiddenWhileGaming(.notification), let latest = notificationManager.latestNotification, Date().timeIntervalSince(latest.date) > 15 {
+            dismissedNotifications[latest.id] = Date().addingTimeInterval(300)
+            clearNotificationState()
+        }
+    }
+
     private func consumeEphemeralActivity(_ type: ActivityType) {
         handleActivityDismissal(for: type)
         if type == .focusModeChange {
@@ -1388,7 +1418,6 @@ class LiveActivityManager {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.dismissGraceTimer = nil
-                // Bypass the throttle: a throttled re-run would drop allowImmediateDismiss and start another grace period.
                 self.lastEvalTime = 0
                 self.evaluateAndDisplayActivity(allowImmediateDismiss: true)
             }
@@ -1498,8 +1527,6 @@ class LiveActivityManager {
         }
     }
 
-    // MARK: - Activity Checkers
-
     private func checkForStatsThresholdActivity() -> (ActivityType, LiveActivityContent, TimeInterval?)? {
         let settings = settingsModel.settings
 
@@ -1532,6 +1559,11 @@ class LiveActivityManager {
     }
 
     private func checkForPersistentStats() -> (ActivityType, LiveActivityContent, TimeInterval?)? {
+        if let options = GameLink.shared.options, options.showsStats {
+            guard let figures = GameLink.shared.figures,
+                  let payload = GameStatsPayload(figures, showing: options.stats) else { return nil }
+            return (.persistentStats, .standard(data: .game(payload: payload), id: "game_stats_activity"), nil)
+        }
         let settings = settingsModel.settings
 
         guard settings.statsLiveActivityEnabled,
@@ -1593,9 +1625,15 @@ class LiveActivityManager {
         guard isScreenLocked else { return nil }
         return (
             .lockScreen,
-            .standard(data: .lockScreen, id: "lock_screen_activity"),
+            .standard(data: .lockScreen(showsFace: lockScreenShowsFace), id: "lock_screen_activity"),
             nil
         )
+    }
+
+    private func checkForFaceIDPrompt() -> (ActivityType, LiveActivityContent, TimeInterval?)? {
+        guard let state = FaceIDPromptStatus.shared.state else { return nil }
+        let showsFace = FaceIDPromptStatus.shared.showsFace && settingsModel.current.faceUnlockAnimation == .full
+        return (.faceIDPrompt, .standard(data: .faceIDPrompt(state: state, showsFace: showsFace), id: "face_id_prompt"), nil)
     }
 
     private func checkForSnapDragHint() -> (ActivityType, LiveActivityContent, TimeInterval?)? {
@@ -1790,10 +1828,6 @@ class LiveActivityManager {
         return nil
     }
 
-    /// Which plug/charge activity (if any) is due. "Charging" fires whenever the battery
-    /// starts drawing a charge on this connection, even after "Plugged In" was shown;
-    /// "Plugged In" fires once per connection, after a short grace so a normal plug-in
-    /// that begins charging a moment later doesn't flash it first.
     private func powerPhaseToAnnounce(_ phase: BatteryPowerPhase) -> BatteryPowerPhase? {
         let settings = settingsModel.settings
         switch phase {
@@ -1804,7 +1838,6 @@ class LiveActivityManager {
             return .charging
         case .pluggedIn:
             guard settings.batteryPluggedInActivityEnabled, announcedPowerPhase == .unplugged else { return nil }
-            // Already on screen (or being replaced): keep it without re-waiting the grace.
             if offeredPowerPhase == .pluggedIn, currentActivity == .battery { return .pluggedIn }
             let elapsed = Date().timeIntervalSince(pluggedInSince ?? Date())
             if elapsed >= Self.pluggedInChargeGrace { return .pluggedIn }
@@ -2660,7 +2693,6 @@ class LiveActivityManager {
         return (.finance, content, nil)
     }
 
-    // MARK: - Public Control Functions
     func dismissCurrentActivity() {
         guard currentActivity != .none else { return }
         if settingsModel.current.hapticFeedbackEnabled { haptic() }
@@ -2753,10 +2785,17 @@ class LiveActivityManager {
         self.isScreenLocked = false
 
         let content = LiveActivityContent.standard(
-            data: .unlocked,
+            data: .unlocked(showsFace: lockScreenShowsFace),
             id: "unlock_activity"
         )
-        setActivity(type: .unlocked, content: content, dismissAfter: 1.5)
+        setActivity(type: .unlocked, content: content, dismissAfter: lockScreenShowsFace ? 1.25 : 1.5)
+    }
+
+    func setLockScreenShowsFace(_ showsFace: Bool) {
+        guard showsFace != lockScreenShowsFace else { return }
+        lockScreenShowsFace = showsFace
+        guard currentActivity == .lockScreen, let (type, content, duration) = checkForLockScreenActivity() else { return }
+        setActivity(type: type, content: content, dismissAfter: duration)
     }
 
     func startGeminiLive() {
@@ -2800,7 +2839,7 @@ class LiveActivityManager {
             let errorString: String
             if let nearbyError = error as? NearbyError, case .canceled(let reason) = nearbyError {
                 errorString = switch reason {
-                case .userRejected: "Declined"; case .userCanceled: "Canceled"; case .notEnoughSpace: "Not enough space"; case .unsupportedType: "Unsupported type"; case .timedOut: "Timed out"
+                case .userRejected: String(localized: "Declined"); case .userCanceled: String(localized: "Canceled"); case .notEnoughSpace: String(localized: "Not enough space"); case .unsupportedType: String(localized: "Unsupported type"); case .timedOut: String(localized: "Timed out")
                 }
             } else { errorString = error.localizedDescription }
             payload.state =

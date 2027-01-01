@@ -1,9 +1,3 @@
-//
-//  NotchHoverMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import Cocoa
 
 @MainActor
@@ -15,8 +9,6 @@ struct NotchHoverMonitorHandlers {
     var onFileDragEnded: (_ screenLocation: NSPoint, _ dropWasAccepted: Bool) -> Void
     var onFileDrop: (_ urls: [URL], _ screenLocation: NSPoint) -> Bool
 }
-
-// MARK: - Tracking View
 
 final class HoverTrackingView: NSView {
     var onPointerEvent: ((_ isInside: Bool, _ event: NSEvent) -> Void)?
@@ -41,8 +33,6 @@ final class HoverTrackingView: NSView {
     override func mouseEntered(with event: NSEvent) { onPointerEvent?(true, event) }
     override func mouseExited(with event: NSEvent) { onPointerEvent?(false, event) }
 }
-
-// MARK: - Probe Window
 
 final class HoverProbeWindow: NSPanel, NSDraggingDestination {
     var onFileDragBegan: ((NSPoint) -> Void)?
@@ -105,8 +95,6 @@ final class HoverProbeWindow: NSPanel, NSDraggingDestination {
         isHoverDetectionEnabled = isEnabled
         updateMouseEventHandling()
     }
-
-    // MARK: NSDraggingDestination
 
     func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         let operation = acceptedOperation(for: sender)
@@ -195,8 +183,6 @@ final class HoverProbeWindow: NSPanel, NSDraggingDestination {
     }
 }
 
-// MARK: - Monitor
-
 @MainActor
 final class NotchHoverMonitor {
     private weak var notchWindow: NSWindow?
@@ -255,8 +241,6 @@ final class NotchHoverMonitor {
     var isHoverProbeListeningForPointer: Bool {
         probeWindow?.isHoverDetectionEnabled == true
     }
-
-    // MARK: Lifecycle
 
     func start(window: NSWindow, handlers: NotchHoverMonitorHandlers) {
         if notchWindow === window, probeWindow != nil {
@@ -371,8 +355,6 @@ final class NotchHoverMonitor {
         pointerIsInside = false
         isUsingDragEnvelope = false
     }
-
-    // MARK: Geometry
 
     func update(hoverRect rect: CGRect, pointerIsInside: Bool) {
         guard let window = notchWindow, let probeWindow else { return }
@@ -592,8 +574,6 @@ final class NotchHoverMonitor {
             handlers?.onMouseDragEnded(location)
         }
     }
-
-    // MARK: Drag ownership
 
     private func handleProbeBoundary(isInside: Bool, event: NSEvent) {
         if NSEvent.pressedMouseButtons & 1 != 0 {
@@ -840,8 +820,6 @@ final class NotchHoverMonitor {
         handlers?.onFileDrag(false, location)
         handlers?.onFileDragEnded(location, dropWasAccepted)
     }
-
-    // MARK: Drop zone
 
     private func armDropZoneForPotentialDrag() {
         guard dropWindow != nil, !requestedRect.isNull else { return }

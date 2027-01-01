@@ -1,15 +1,7 @@
-//
-//  MusicPlayerViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import SwiftUI
 import AppKit
 import Combine
 import QuartzCore
-
-// MARK: - Consolidated from MusicPlayerView.swift
 
 struct PlayerProgressView: View {
     var musicManager: MusicManager { .shared }
@@ -168,8 +160,14 @@ struct MusicPlayerView: View {
         return !musicManager.isPrivateAPIAuthenticated && musicManager.lastKnownBundleID != "com.spotify.client"
     }
 
+    private var showsPhoneAudioButton: Bool {
+        musicManager.isPhoneMediaSourceSelected && settings.settings.continuityAudioCast
+    }
+
     private var enabledButtons: [MusicPlayerButtonType] {
-        if musicManager.isPhoneMediaSourceSelected { return [] }
+        if musicManager.isPhoneMediaSourceSelected {
+            return settings.settings.musicPlayerButtonOrder.filter { $0 == .devices && settings.settings.musicDevicesButtonEnabled }
+        }
         return settings.settings.musicPlayerButtonOrder.filter { type in
             switch type {
             case .like: return isSpotifyOrAppleMusic && settings.settings.musicLikeButtonEnabled
@@ -181,8 +179,9 @@ struct MusicPlayerView: View {
         }
     }
 
-    private var primaryButtons: [MusicPlayerButtonType] { Array(enabledButtons.prefix(2)) }
-    private var accessoryButtons: [MusicPlayerButtonType] { Array(enabledButtons.dropFirst(2)) }
+    private var primarySlotCount: Int { showsPhoneAudioButton ? 1 : 2 }
+    private var primaryButtons: [MusicPlayerButtonType] { Array(enabledButtons.prefix(primarySlotCount)) }
+    private var accessoryButtons: [MusicPlayerButtonType] { Array(enabledButtons.dropFirst(primarySlotCount)) }
 
     private var longPressNavigation: MusicLongPressNavigation {
         MusicLongPressNavigation(
@@ -475,7 +474,6 @@ struct MusicPlayerView: View {
             }
             .buttonStyle(.plain)
             .id("track-\(musicManager.uri ?? musicManager.title ?? "")-\(musicManager.artist ?? "")")
-            // The title takes the width it needs before the trailing accessory grows past its minimum.
             .layoutPriority(1)
 
             Spacer(minLength: 4)
@@ -518,7 +516,6 @@ struct MusicPlayerView: View {
                         .transition(.opacity)
                 }
             }
-            // Only the next-track pill needs a reserved width; the waveform alone is a few points wide.
             .frame(minWidth: nextTrackPillInfo == nil ? nil : 110, maxWidth: 168, alignment: .trailing)
             .animation(.easeInOut(duration: 0.2), value: nextTrackPillInfo?.title)
         }
@@ -567,7 +564,12 @@ struct MusicPlayerView: View {
             }
 
             HStack {
-                MusicPlayerActionButton(type: primaryButtons.first, size: .primary)
+                if showsPhoneAudioButton {
+                    PhoneAudioOnMacButton()
+                        .frame(width: 40, height: 40)
+                } else {
+                    MusicPlayerActionButton(type: primaryButtons.first, size: .primary)
+                }
                 Spacer()
                 SeekButton(
                     systemName: "backward.fill",
@@ -622,7 +624,7 @@ struct MusicPlayerView: View {
                 .foregroundStyle(holdFeedbackButtonID == "next" ? holdFeedbackColor : .primary)
                 .help(MusicLongPressUI.skipHelp(primary: String(localized: "music.playback.next", defaultValue: "Next"), target: .next, settings: settings.settings.value))
                 Spacer()
-                MusicPlayerActionButton(type: primaryButtons.dropFirst().first, size: .primary)
+                MusicPlayerActionButton(type: showsPhoneAudioButton ? primaryButtons.first : primaryButtons.dropFirst().first, size: .primary)
             }
             .buttonStyle(PlainButtonStyle()).font(.system(size: 22)).foregroundColor(.primary)
             .padding(.top, (!reservesLyricSlot && accessoryButtons.isEmpty) ? 8 : 0)
@@ -686,7 +688,6 @@ struct MusicPlayerView: View {
         return "\(value)"
     }
 
-    /// Mirrors the hub's own login gate so a tap never shows a prompt the hub itself wouldn't.
     private var needsSpotifyLogin: Bool {
         !musicManager.isPrivateAPIAuthenticated
             && !musicManager.isOfficialAPIAuthenticated
@@ -881,7 +882,6 @@ struct MusicPlayerView: View {
     }
 }
 
-// MARK: - View Modifiers
 struct PressableButton: ViewModifier {
     @Binding var isPressing: Bool
     var size: MusicPlayerView.ButtonSize
@@ -1043,8 +1043,6 @@ struct NotchMediaSourceSwitcher: View {
         return String(localized: "App")
     }
 }
-
-// MARK: - Consolidated from MusicWidgetView.swift
 
 struct MusicWidgetView: View {
     static let artworkCornerRadius: CGFloat = 30
@@ -1225,8 +1223,6 @@ private struct MusicControlsView: View {
         .foregroundColor(.white)
     }
 }
-
-// MARK: - Consolidated from WaveformView.swift
 
 struct CoreAnimationWaveformView: NSViewRepresentable, Equatable {
     var isPlaying: Bool
@@ -1571,7 +1567,7 @@ struct MusicLiveActivityRightView: View {
 
     private var textBlock: some View {
         VStack(alignment: .trailing, spacing: 1) {
-            Text(musicManager.title ?? "Now Playing")
+            Text(musicManager.title ?? String(localized: "Now Playing"))
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundColor(.white.opacity(0.95))
                 .lineLimit(1)
@@ -1610,5 +1606,27 @@ struct MusicLiveActivityRightView: View {
             )
             .frame(width: 16)
         }
+    }
+}
+
+private struct PhoneAudioOnMacButton: View {
+    @ObservedObject private var audio = ContinuityManager.shared.audioReceiver
+
+    var body: some View {
+        Button {
+            ContinuityManager.shared.startAudioCast()
+        } label: {
+            Image(systemName: audio.isPlaying ? "speaker.wave.2.fill" : "macbook.and.iphone")
+                .font(.system(size: audio.isPlaying ? 18 : 16))
+                .contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(audio.isPlaying ? Color.green : Color.secondary)
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.15), value: audio.isPlaying)
+        .help(audio.isPlaying
+              ? String(localized: "Stop playing phone audio on this Mac")
+              : String(localized: "Play phone audio on this Mac"))
     }
 }

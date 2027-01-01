@@ -1,10 +1,3 @@
-//
-//  DeviceEQView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import SwiftUI
 import AppKit
 
@@ -27,20 +20,6 @@ struct DeviceEQView: View {
         AudioEQ.normalize(audioManager.deviceSettings[device.id]?.customEQGains ?? AudioEQ.flat)
     }
 
-    private var eqPresetBinding: Binding<EQPreset?> {
-        Binding(
-            get: {
-                let gains = currentGains
-                return EQPreset.allCases.filter { $0 != .custom }.first { $0.gainValues == gains }
-            },
-            set: { newPreset in
-                guard let preset = newPreset else { return }
-                var settings = audioManager.deviceSettings[device.id] ?? AudioDeviceSettings()
-                settings.customEQGains = preset.gainValues
-                audioManager.updateSettings(for: device.id, settings: settings)
-            }
-        )
-    }
 
     private var customEQGainsBinding: Binding<[Double]> {
         Binding(
@@ -85,18 +64,10 @@ struct DeviceEQView: View {
             .padding(.horizontal, 24)
             .padding(.top, 0)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(EQPreset.allCases.filter { $0 != .custom }) { preset in
-                        ModernChip(
-                            title: preset.displayName,
-                            isSelected: eqPresetBinding.wrappedValue == preset
-                        ) {
-                            eqPresetBinding.wrappedValue = preset
-                        }
-                    }
-                }
-                .padding(.horizontal, 24)
+            EQPresetChipRow(currentGains: currentGains) { gains in
+                var settings = audioManager.deviceSettings[device.id] ?? AudioDeviceSettings()
+                settings.customEQGains = gains
+                audioManager.updateSettings(for: device.id, settings: settings)
             }
             .padding(.top, 14)
             .padding(.bottom, 10)
@@ -236,7 +207,7 @@ fileprivate final class PerAppEQScopeStore: ObservableObject {
             NSWorkspace.shared.runningApplications.compactMap {
                 guard let bundleID = $0.bundleIdentifier else { return nil }
                 return (bundleID, $0.localizedName ?? bundleID)
-            },
+            } + MixerExternalSources.all.map { ($0.bundleID, $0.displayName) },
             uniquingKeysWith: { existing, _ in existing }
         )
 
@@ -272,7 +243,6 @@ fileprivate struct AppEQScopeChip: View {
     }
 }
 
-// MARK: - Reusable UI Components
 struct ModernChip: View {
     let title: String
     let isSelected: Bool
@@ -292,7 +262,6 @@ struct ModernChip: View {
     }
 }
 
-// MARK: - WaveformEQView
 struct WaveformEQView: View {
     @Binding var gains: [Double]
     let range: ClosedRange<Double>
@@ -347,8 +316,6 @@ struct WaveformEQView: View {
             )
         }
     }
-
-    // MARK: - Helper Methods
 
     private func drawGrid(size: CGSize, points: [CGPoint]) -> some View {
         Path { path in
@@ -413,8 +380,6 @@ struct WaveformEQView: View {
     }
 
 }
-
-// MARK: - Shared EQ chrome
 
 struct EQFrequencyAxis: View {
     let frequencies: [Double]
@@ -484,7 +449,6 @@ struct EQBassControl: View {
     }
 }
 
-// MARK: - Helper Extensions
 fileprivate extension Double {
     func clamped(to range: ClosedRange<Double>) -> Double {
         return Swift.min(Swift.max(self, range.lowerBound), range.upperBound)

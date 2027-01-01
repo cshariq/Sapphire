@@ -1,10 +1,3 @@
-//
-//  FaceIDIlluminator.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-11-23
-//
-
 import AppKit
 import CoreVideo
 
@@ -16,8 +9,6 @@ final class FaceIDIlluminator {
     private static let brightLuma: Float = 0.25
     private static let darkReadingsNeeded = 2
     private static let fadeDuration: TimeInterval = 0.15
-    /// After the light was needed, the next Face ID session lights up at once instead of waiting
-    /// for the camera, unless a bright frame was seen since.
     private static let darknessMemory: TimeInterval = 30 * 60
 
     private var darkReadings = 0
@@ -96,9 +87,6 @@ final class FaceIDIlluminator {
         }
     }
 
-    // MARK: - Adaptive
-
-    /// How much light is needed, 0...1. Full mode always uses 1.
     private var need: Float = 1
     private var lastNeed: Float = 1
     private var lastAdaptAt: CFTimeInterval = 0
@@ -112,8 +100,6 @@ final class FaceIDIlluminator {
         min(1, max(minimumNeed, (targetLuma - luma) / targetLuma))
     }
 
-    /// The camera keeps auto-exposing, so this only nudges: a still-dark frame asks for more light,
-    /// a clearly bright one for less.
     private func adapt(to luma: Float) {
         guard isAdaptive else { return }
         let now = CACurrentMediaTime()
@@ -144,8 +130,6 @@ final class FaceIDIlluminator {
             SystemControl.setBrightnessSmoothly(to: max(savedBrightness, brightness(for: need)), duration: animated ? 0.3 : Self.fadeDuration)
         }
     }
-
-    // MARK: - Showing
 
     private func illuminate(need initialNeed: Float) {
         guard let screen = Self.cameraScreen() else { return }

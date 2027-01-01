@@ -1,10 +1,3 @@
-//
-//  MultiAudioView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-13.
-//
-
 import SwiftUI
 import AppKit
 
@@ -34,7 +27,6 @@ struct MultiAudioView: View {
     }
 }
 
-// MARK: - Screen Recording gate
 struct MultiAudioPermissionRequiredView: View {
     @Binding var navigationStack: [NotchWidgetMode]
     @ObservedObject private var permissionsManager = PermissionsManager.shared
@@ -159,8 +151,6 @@ struct SystemAudioPanel: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: selectedTab == tab)
     }
 }
-
-// MARK: - App Section
 
 struct AppSectionView: View {
     @Binding var navigationStack: [NotchWidgetMode]
@@ -373,35 +363,34 @@ fileprivate struct HiddenAppsMenu: View {
 fileprivate struct AppVolumeSlider: View {
     let volume: Double
     let onVolumeChange: (Double) -> Void
-    @State private var localValue: Double
+    @State private var position: Double
+    @AppStorage(AppVolumeLimit.defaultsKey) private var maxVolume = AppVolumeLimit.standard
 
     init(volume: Double, onVolumeChange: @escaping (Double) -> Void) {
         self.volume = volume
         self.onVolumeChange = onVolumeChange
-        _localValue = State(initialValue: volume * 100.0)
+        _position = State(initialValue: AppVolumeScale.position(of: volume))
     }
 
     var body: some View {
         BoldPillSlider(
-            label: localValue > 100.5 ? String(localized: "Boost") : String(localized: "Volume"),
-            value: $localValue,
-            range: 0...Double(PerAppAudioController.maxVolume * 100),
-            specifier: "%.0f%%",
-            tint: localValue > 100.5 ? .orange : .accentColor
+            label: position > 1.005 ? String(localized: "Boost") : String(localized: "Volume"),
+            value: $position,
+            range: AppVolumeScale.positionRange,
+            formatDisplay: AppVolumeScale.percentText,
+            tint: position > 1.005 ? .orange : .accentColor
         )
-        .onChange(of: localValue) { _, newValue in
-            onVolumeChange(newValue / 100.0)
+        .onChange(of: position) { _, newValue in
+            onVolumeChange(AppVolumeScale.volume(at: newValue))
         }
         .onChange(of: volume) { _, newValue in
-            let percentage = newValue * 100.0
-            if abs(localValue - percentage) > 0.01 {
-                localValue = percentage
+            if abs(AppVolumeScale.volume(at: position) - newValue) > 0.0001 {
+                position = AppVolumeScale.position(of: newValue)
             }
         }
+        .onChange(of: maxVolume) { _, _ in position = AppVolumeScale.position(of: volume) }
     }
 }
-
-// MARK: - Device Section
 
 struct DeviceSectionView: View {
     @Binding var navigationStack: [NotchWidgetMode]
@@ -532,8 +521,6 @@ fileprivate struct DeviceControlCard: View {
     private func getBorder() -> Color { device.isOutput ? (isExplicitlySelected ? .accentColor : (isActive ? .accentColor.opacity(0.4) : .clear)) : (isMicMuted ? .red.opacity(0.4) : (isExplicitlySelected ? .accentColor : (isActive ? .accentColor.opacity(0.4) : .clear))) }
 }
 
-// MARK: - Reusable UI
-
 fileprivate struct SmallIconButton: View {
     let icon: String
     let active: Bool
@@ -547,8 +534,6 @@ fileprivate struct SmallIconButton: View {
         }.buttonStyle(.plain).scaleEffect(active ? 1.05 : 1.0)
     }
 }
-
-// MARK: - Data Stores
 
 fileprivate struct MainMenuRunningAppItem: Identifiable, Equatable {
     let bundleID: String
@@ -624,7 +609,18 @@ fileprivate final class MainMenuPerAppVolumeStore: ObservableObject {
         let audio = MultiAudioManager.shared
         let activeAudio = audio.activeAudioBundleIDs()
         let now = Date()
-        let refreshedApps = RunningApps.shared.infoByPID()
+        let externalApps = audio.recentExternalSources(within: recentWindow).map { source in
+            let lastActivityDate = audio.lastAudioActivityDate(for: source.bundleID)
+            return MainMenuRunningAppItem(
+                bundleID: source.bundleID,
+                name: source.displayName,
+                icon: MixerExternalSources.icon(for: source),
+                isRecentlyActive: lastActivityDate.map { now.timeIntervalSince($0) <= self.recentWindow } ?? false,
+                isCurrentlyOutputting: activeAudio.contains(source.bundleID),
+                lastActivityDate: lastActivityDate
+            )
+        }
+        let refreshedApps = (RunningApps.shared.infoByPID()
             .filter { $0.value.isRegular }
             .compactMap { pid, info -> MainMenuRunningAppItem? in
                 guard let bundleID = info.bundleID,
@@ -641,7 +637,7 @@ fileprivate final class MainMenuPerAppVolumeStore: ObservableObject {
                     isCurrentlyOutputting: activeAudio.contains(bundleID),
                     lastActivityDate: lastActivityDate
                 )
-            }
+            } + externalApps)
             .sorted { lhs, rhs in
                 if lhs.isCurrentlyOutputting != rhs.isCurrentlyOutputting {
                     return lhs.isCurrentlyOutputting && !rhs.isCurrentlyOutputting

@@ -1,10 +1,3 @@
-//
-//  ScheduleManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-19.
-//
-
 import Foundation
 import Combine
 import AppKit
@@ -16,7 +9,6 @@ enum TaskAction: String, Codable, CaseIterable, Identifiable {
 
     var id: String { self.rawValue }
 
-    /// Battery actions, which only run while battery management is on. Fan actions always run.
     var changesCharging: Bool {
         switch self {
         case .setChargeLimit, .topUp, .dischargeTo, .startCalibration: true
@@ -26,13 +18,13 @@ enum TaskAction: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .setChargeLimit: "Set Charge Limit"
-        case .topUp: "Top Up (Charge to 100%)"
-        case .dischargeTo: "Discharge To"
-        case .startCalibration: "Start Calibration"
-        case .setFanAuto: "Set Fans to Automatic"
-        case .setFanConstant: "Set Fans to Constant RPM"
-        case .setFanSensorBased: "Set Fans to Sensor-based"
+        case .setChargeLimit: String(localized: "Set Charge Limit")
+        case .topUp: String(localized: "Top Up (Charge to 100%)")
+        case .dischargeTo: String(localized: "Discharge To")
+        case .startCalibration: String(localized: "Start Calibration")
+        case .setFanAuto: String(localized: "Set Fans to Automatic")
+        case .setFanConstant: String(localized: "Set Fans to Constant RPM")
+        case .setFanSensorBased: String(localized: "Set Fans to Sensor-based")
         }
     }
 }
@@ -65,12 +57,10 @@ struct TaskHistoryEvent: Identifiable, Codable {
 class ScheduleManager: ObservableObject {
     static let shared = ScheduleManager()
 
-    // MARK: - Dependencies
     private let settings = SettingsModel.shared
     private let caffeineManager = CaffeineManager.shared
     private let fanManager = FanManager.shared
 
-    // MARK: - Properties
     private var timer: Timer?
     private var cancellables = Set<AnyCancellable>()
     private var notificationObservers: [(NotificationCenter, NSObjectProtocol)] = []
@@ -168,7 +158,6 @@ class ScheduleManager: ObservableObject {
 
         scheduleNextCheck(after: now)
 
-        // A one-off task switches itself off once it has run; the in-memory history let it run again every day.
         if !finishedOneOffs.isEmpty {
             var tasks = settings.settings.scheduledTasks
             for index in tasks.indices where finishedOneOffs.contains(tasks[index].id) {
@@ -279,7 +268,7 @@ class ScheduleManager: ObservableObject {
     }
 
     private func logTaskExecution(_ task: ScheduledTask) {
-        let event = TaskHistoryEvent(timestamp: Date(), taskDescription: "Executed: \(task.action.displayName)")
+        let event = TaskHistoryEvent(timestamp: Date(), taskDescription: String(localized: "Executed: \(task.action.displayName)"))
         DispatchQueue.main.async {
             self.taskHistory.insert(event, at: 0)
         }

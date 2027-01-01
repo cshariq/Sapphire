@@ -1,9 +1,3 @@
-//
-//  GeminiLiveManagerStub.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-
 #if !SAPPHIRE_FULL_BUILD
 import Combine
 import Foundation
@@ -24,7 +18,6 @@ struct GeminiActiveActivityView {
     }
 }
 
-// Mirrors the private GeminiLiveManager, which uses Observation (@Observable).
 @MainActor
 @Observable
 final class GeminiLiveManager: NSObject {

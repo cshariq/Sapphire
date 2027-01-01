@@ -1,16 +1,8 @@
-//
-//  ArchiveExtractor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import AppKit
 import Combine
 import Foundation
 import UniformTypeIdentifiers
 import UserNotifications
-
-// MARK: - Settings models
 
 enum ArchiveExtractionMode: String, Codable, CaseIterable, Identifiable {
     case smart, folder, inPlace
@@ -55,8 +47,6 @@ struct ArchiveDefaultHandlerStatus: Equatable {
     var hasAnyMatch: Bool { matchingTypeCount > 0 }
     var isComplete: Bool { totalTypeCount > 0 && matchingTypeCount == totalTypeCount }
 }
-
-// MARK: - Manager
 
 @MainActor
 final class ArchiveExtractor: ObservableObject {
@@ -112,13 +102,9 @@ final class ArchiveExtractor: ObservableObject {
         }
     }
 
-    // MARK: - Detection
-
     static func isArchiveURL(_ url: URL) -> Bool {
         archiveExtensions.contains(url.pathExtension.lowercased())
     }
-
-    // MARK: - Default handler registration
 
     static func evaluateDefaultHandlerStatus(
         bundleIdentifier: String,
@@ -170,8 +156,6 @@ final class ArchiveExtractor: ObservableObject {
         return await DefaultFileHandler.claim(types) && resolvedAll
     }
 
-    // MARK: - Entry points
-
     func handleOpenURLs(_ urls: [URL]) {
         let archives = urls.filter(Self.isArchiveURL)
         guard !archives.isEmpty else { return }
@@ -217,8 +201,6 @@ final class ArchiveExtractor: ObservableObject {
             currentActivity = nil
         }
     }
-
-    // MARK: - Single archive pipeline
 
     private func extract(_ url: URL) async {
         let archiveName = url.lastPathComponent
@@ -292,7 +274,6 @@ final class ArchiveExtractor: ObservableObject {
 
         guard result.success else {
             currentTransferTask = nil
-            // bsdtar can't list or extract a single compressed file (notes.txt.gz); let Archive Utility have it.
             if listing == nil {
                 handOffToSystem([url])
                 return
@@ -341,8 +322,6 @@ final class ArchiveExtractor: ObservableObject {
 
         await notify(title: String(localized: "Sapphire Archives"), body: String(localized: "\(archiveName) extracted successfully."))
     }
-
-    // MARK: - Placement
 
     private struct ExtractionPlacement: Sendable {
         let destination: URL
@@ -412,8 +391,6 @@ final class ArchiveExtractor: ObservableObject {
         }
         return stripped.lastPathComponent
     }
-
-    // MARK: - Extraction
 
     private struct ExtractResult {
         let success: Bool
@@ -515,8 +492,6 @@ final class ArchiveExtractor: ObservableObject {
         }
     }
 
-    // MARK: - Archive listing
-
     private func listEntries(in url: URL) async -> [String]? {
         let result = await ProcessRunner.runCapturing(
             executableURL: URL(fileURLWithPath: "/usr/bin/bsdtar"),
@@ -541,7 +516,6 @@ final class ArchiveExtractor: ObservableObject {
 
     nonisolated static func topLevelCount(_ entries: [String]) -> Int {
         Set(entries.compactMap { entry -> String? in
-            // Skip "." so a tarball made with `tar -C dir .` (./a, ./b) counts its real top-level entries.
             guard let first = entry.split(separator: "/").first(where: { $0 != "." }) else {
                 return nil
             }
@@ -549,8 +523,6 @@ final class ArchiveExtractor: ObservableObject {
             return ignoredTopLevelEntries.contains(name) ? nil : name
         }).count
     }
-
-    // MARK: - Password prompt
 
     private func promptForPassword(archiveName: String) async -> String? {
         let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
@@ -569,8 +541,6 @@ final class ArchiveExtractor: ObservableObject {
             }
         }
     }
-
-    // MARK: - Notifications
 
     private func requestNotificationAuthorizationIfNeeded() async {
         guard canUseNotifications else { return }
@@ -596,8 +566,6 @@ final class ArchiveExtractor: ObservableObject {
         )
         try? await UNUserNotificationCenter.current().add(request)
     }
-
-    // MARK: - Extraction Progress
 
     private final class ExtractionProgressThrottle: @unchecked Sendable {
         private let totalEntries: Int

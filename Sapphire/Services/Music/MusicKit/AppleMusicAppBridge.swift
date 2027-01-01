@@ -1,10 +1,3 @@
-//
-//  AppleMusicAppBridge.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-25
-//
-
 import Foundation
 import AppKit
 
@@ -37,8 +30,6 @@ final class AppleMusicAppBridge {
     var isRunning: Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).isEmpty
     }
-
-    // MARK: - Current track
 
     func currentTrack() async -> CurrentTrack? {
         guard isRunning else { return nil }
@@ -221,8 +212,6 @@ final class AppleMusicAppBridge {
         return await run(script, arguments: [name, title ?? "", shuffled ? "true" : "false"]) == "true"
     }
 
-    // MARK: - Player modes
-
     func shuffleEnabled() async -> Bool? {
         guard isRunning else { return nil }
         guard let value = await run("tell application id \"com.apple.Music\" to return shuffle enabled as text") else { return nil }
@@ -265,8 +254,6 @@ final class AppleMusicAppBridge {
         guard isRunning else { return }
         _ = await run("tell application id \"com.apple.Music\" to if player state is playing then pause")
     }
-
-    // MARK: - Up Next
 
     func upcomingTracks(limit: Int = 20) async -> [QueueEntry] {
         guard isRunning else { return [] }
@@ -316,8 +303,6 @@ final class AppleMusicAppBridge {
         return await run(script, arguments: [persistentID]) == "true"
     }
 
-    // MARK: - Reveal
-
     func revealCurrentTrack() async {
         guard isRunning else {
             open(url: nil)
@@ -345,8 +330,6 @@ final class AppleMusicAppBridge {
             NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration())
         }
     }
-
-    // MARK: - Plumbing
 
     private func run(_ script: String, arguments: [String] = []) async -> String? {
         let result = await ProcessRunner.runAppleScript(script, extraArguments: arguments, timeout: 6)

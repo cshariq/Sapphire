@@ -1,10 +1,3 @@
-//
-//  LockScreenLiveWallpaperController.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15.
-//
-
 import AppKit
 
 @MainActor
@@ -135,8 +128,6 @@ final class LockScreenLiveWallpaperController {
         updatePlayback()
     }
 
-    // MARK: - Windows
-
     private func rebuildWindows() {
         guard let source else { return }
         let screens = NSScreen.screens
@@ -181,8 +172,6 @@ final class LockScreenLiveWallpaperController {
         releaseSource()
     }
 
-    // MARK: - App Nap
-
     private func beginActivity() {
         guard activity == nil else { return }
         activity = ProcessInfo.processInfo.beginActivity(
@@ -197,8 +186,6 @@ final class LockScreenLiveWallpaperController {
         }
         activity = nil
     }
-
-    // MARK: - Screens
 
     private func startObservingScreens() {
         guard screenObserver == nil else { return }

@@ -1,9 +1,3 @@
-//
-//  ClipboardManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import AppKit
 import Combine
 import CryptoKit
@@ -158,7 +152,7 @@ final class PasteboardChangeMonitor {
 
     private func scheduleEventChecks() {
         pendingEventChecks.forEach { $0.cancel() }
-        pendingEventChecks = [0.04, 0.25, 0.8].map { delay in
+        pendingEventChecks = [0.04, 0.25, 0.8, 1.6, 3.0].map { delay in
             let work = DispatchWorkItem { [weak self] in
                 MainActor.assumeIsolated { self?.tick() }
             }
@@ -326,8 +320,6 @@ extension ClipboardItem {
     }
 }
 
-// MARK: - Capture payloads (built off the main thread)
-
 private struct ClipboardRawCapture: @unchecked Sendable {
     enum Payload {
         case ignored
@@ -390,7 +382,7 @@ final class ClipboardManager: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private nonisolated let persistQueue = DispatchQueue(label: "com.sapphire.clipboard.persist", qos: .utility)
     private nonisolated let processingQueue = DispatchQueue(label: "com.sapphire.clipboard.process", qos: .utility)
-    private nonisolated static let continuityRemoteMarker = NSPasteboard.PasteboardType("com.sapphire.continuity.remote")
+    nonisolated static let continuityRemoteMarker = NSPasteboard.PasteboardType("com.sapphire.continuity.remote")
 
     private var retentionLimits: (maxItems: Int?, maxBytes: Int?) {
         let settings = SettingsModel.shared.settings
@@ -497,8 +489,6 @@ final class ClipboardManager: ObservableObject {
         }
     }
 
-    // MARK: - Writing
-
     func copyToClipboard(_ text: String) {
         writeText(text, completion: nil)
         prependText(text)
@@ -517,8 +507,6 @@ final class ClipboardManager: ObservableObject {
             completion?(changeCount != nil)
         })
     }
-
-    // MARK: - Continuity (remote clipboard)
 
     func applyRemoteClipboard(text: String, from deviceName: String) {
         let marker = Self.continuityRemoteMarker
@@ -666,8 +654,6 @@ final class ClipboardManager: ObservableObject {
         }
     }
 
-    // MARK: - History edits
-
     func removeItem(id: String) {
         recentItems.removeAll { $0.id == id }
         schedulePersist()
@@ -733,8 +719,6 @@ final class ClipboardManager: ObservableObject {
         }
         return true
     }
-
-    // MARK: - Capture
 
     private func captureCurrentIfNeeded() {
         guard pasteboardSubscription != nil else { return }
@@ -912,8 +896,6 @@ final class ClipboardManager: ObservableObject {
         }
     }
 
-    // MARK: - Insertion
-
     private func prependText(_ text: String, truncated: Bool = false) {
         let preview = text
             .replacingOccurrences(of: "\n", with: " ")
@@ -935,7 +917,6 @@ final class ClipboardManager: ObservableObject {
             isTextTruncated: truncated
         )
         recentItems.removeAll {
-            // Match on preview only when the full text isn't loaded; texts sharing their first 240 characters are different items.
             $0.kind == .text && ($0.textContent == text || ($0.textContent == nil && $0.preview == previewText))
         }
         insert(item)
@@ -1038,8 +1019,6 @@ final class ClipboardManager: ObservableObject {
         recentItems = trimmed
         schedulePersist()
     }
-
-    // MARK: - Secure Persistence
 
     private func schedulePersist() {
         guard isHistoryLoaded else { return }

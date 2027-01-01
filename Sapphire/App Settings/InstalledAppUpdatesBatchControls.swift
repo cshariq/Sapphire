@@ -1,10 +1,3 @@
-//
-//  InstalledAppUpdatesBatchControls.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import SwiftUI
 
 struct InstalledAppUpdatesBatchBar: View {

@@ -1,10 +1,3 @@
-//
-//  MenuBarPresentationMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-//
-
 import AppKit
 import Combine
 import CoreMediaIO
@@ -78,8 +71,6 @@ final class MenuBarPresentationMonitor {
 
         evaluate()
     }
-
-    // MARK: - Mirroring and Screen Sharing
 
     private func startPresentationSignals() {
         guard screenObserver == nil else { return }
@@ -158,8 +149,6 @@ final class MenuBarPresentationMonitor {
         return false
     }
 
-    // MARK: - Camera
-
     private func cameraUsageChanged(_ inUse: Bool) {
         cameraHoldTimer?.invalidate()
         cameraHoldTimer = nil
@@ -179,8 +168,6 @@ final class MenuBarPresentationMonitor {
         cameraHoldTimer = timer
     }
 
-    // MARK: - Decision
-
     private func evaluate() {
         let engaged = (configuration.whilePresenting && (isMirroring || isSharing))
             || (configuration.whileCameraInUse && isCameraEngaged)
@@ -190,8 +177,6 @@ final class MenuBarPresentationMonitor {
         onChange(engaged)
     }
 }
-
-// MARK: - Camera usage
 
 @MainActor
 private final class CameraUsageObserver {

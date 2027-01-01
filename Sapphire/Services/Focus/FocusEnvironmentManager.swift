@@ -1,10 +1,3 @@
-//
-//  FocusEnvironmentManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -53,8 +46,6 @@ final class FocusEnvironmentManager {
         }
     }
 
-    // MARK: - Public API
-
     func configure(
         dimInactive: Bool,
         dimOpacity: Double,
@@ -83,8 +74,6 @@ final class FocusEnvironmentManager {
             stop()
         }
     }
-
-    // MARK: - Lifecycle
 
     private func start() {
         guard activeAppCancellables.isEmpty else { return }
@@ -120,8 +109,6 @@ final class FocusEnvironmentManager {
         recentApps.removeAll()
     }
 
-    // MARK: - Refresh
-
     private func refresh() {
         guard isActive else { return }
         updateWallpaperWindows()
@@ -136,8 +123,6 @@ final class FocusEnvironmentManager {
         }
         if appLimitEnabled { reapplyHiddenWindows() }
     }
-
-    // MARK: - Wallpaper hiding
 
     private var appliedWallpaperFrames: [NSRect] = []
 
@@ -177,8 +162,6 @@ final class FocusEnvironmentManager {
             wallpaperWindows.append(window)
         }
     }
-
-    // MARK: - Dimming
 
     private func refreshDimOverlays() {
         let frontmost = NSWorkspace.shared.frontmostApplication
@@ -272,8 +255,6 @@ final class FocusEnvironmentManager {
         dimWindows.removeAll()
     }
 
-    // MARK: - App limiting
-
     private func handleFrontAppChange(bundleID: String) {
         if isActive, dimInactive { refreshDimOverlays() }
         guard isActive, appLimitEnabled else { return }
@@ -316,8 +297,6 @@ final class FocusEnvironmentManager {
         hiddenBundleIDs.removeAll()
     }
 
-    // MARK: - Mission Control detection
-
     private func missionControlIsActive() -> Bool {
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else {
             return false
@@ -329,8 +308,6 @@ final class FocusEnvironmentManager {
         }
         return false
     }
-
-    // MARK: - Window enumeration (CGWindowList)
 
     private func windowList() -> [(windowNumber: CGWindowID, pid: pid_t, frame: NSRect)] {
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else {

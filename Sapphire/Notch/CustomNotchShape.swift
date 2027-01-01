@@ -1,10 +1,3 @@
-//
-//  CustomNotchShape.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-05-12.
-//
-
 import SwiftUI
 
 struct CustomNotchShape: Shape, Hashable {
@@ -153,8 +146,6 @@ struct CustomNotchShape: Shape, Hashable {
         return path
     }
 
-    // MARK: Floating island
-
     func islandBarPresence(height: CGFloat) -> CGFloat {
         guard islandBarSize.width > 0, islandBarSize.height > 0 else { return 0 }
         let t = (height - islandCollapsedHeight - Self.islandBarEmergeStart) / Self.islandBarEmergeSpan
@@ -278,8 +269,6 @@ struct CustomNotchShape: Shape, Hashable {
         return path
     }
 
-    // MARK: Notchless notch
-
     private func notchlessPath(in rect: CGRect) -> Path {
         let shoulder = min(
             Self.notchlessShoulderRadius(cornerRadius: cornerRadius),
@@ -349,8 +338,6 @@ extension View {
         self.modifier(NotchHorizontalPadding())
     }
 }
-
-// MARK: - Satellites
 
 struct NotchSatelliteSlot: Hashable, CaseIterable {
     let index: Int

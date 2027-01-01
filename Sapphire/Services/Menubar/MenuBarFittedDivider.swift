@@ -1,10 +1,3 @@
-//
-//  MenuBarFittedDivider.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-//
-
 import AppKit
 
 @MainActor
@@ -82,8 +75,6 @@ final class MenuBarFittedDivider {
             self?.measure(attempt: 0, generation: generation)
         }
     }
-
-    // MARK: - Fitting
 
     private func measure(attempt: Int, generation: Int) {
         guard generation == fitGeneration, let item = target() else { return }

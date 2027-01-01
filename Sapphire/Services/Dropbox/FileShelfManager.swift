@@ -1,10 +1,3 @@
-//
-//  FileShelfManager.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-12.
-//
-
 import SwiftUI
 import UniformTypeIdentifiers
 import QuickLookUI
@@ -12,8 +5,6 @@ import QuickLookUI
 class FileShelfState: ObservableObject {
     @Published var selectedItemForPreview: ShelfItem?
 }
-
-// MARK: - File Shelf Manager (Singleton)
 
 @MainActor
 class FileShelfManager: ObservableObject {
@@ -44,8 +35,6 @@ class FileShelfManager: ObservableObject {
 
         loadFiles()
     }
-
-    // MARK: - Adding
 
     func addFiles(from urls: [URL]) {
         let fileURLs = urls.filter(\.isFileURL)
@@ -110,8 +99,6 @@ class FileShelfManager: ObservableObject {
         updateExpiryTimer()
     }
 
-    // MARK: - Parking (copies into Sapphire's storage)
-
     private func park(_ sources: [URL], renamedTo newName: String? = nil, replacing replacedID: UUID? = nil) {
         let batchID = UUID()
         let storageURL = storageURL
@@ -170,7 +157,7 @@ class FileShelfManager: ObservableObject {
         let placeholder = storageURL.appendingPathComponent("shelf-copy")
         FileDropManager.shared.updateExternalTask(FileTransferTask(
             fileURL: placeholder,
-            fileName: copyProgress.count > 1 ? "Adding \(copyProgress.count) items to Shelf" : "Adding \(name ?? "file") to Shelf",
+            fileName: copyProgress.count > 1 ? String(localized: "Adding \(copyProgress.count) items to Shelf") : (name.map { String(localized: "Adding \($0) to Shelf") } ?? String(localized: "Adding file to Shelf")),
             destinationURL: placeholder,
             currentSize: min(copiedAll, totalAll),
             totalSize: totalAll,
@@ -193,8 +180,6 @@ class FileShelfManager: ObservableObject {
         timer.resume()
         return timer
     }
-
-    // MARK: - Removing
 
     func removeFile(_ item: ShelfItem) {
         files.removeAll { $0.id == item.id }
@@ -219,8 +204,6 @@ class FileShelfManager: ObservableObject {
         }
         return nil
     }
-
-    // MARK: - Rename / duplicate
 
     func renameFile(_ item: ShelfItem, to newName: String) {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -263,8 +246,6 @@ class FileShelfManager: ObservableObject {
     func shelfURL(for id: UUID) -> URL? {
         files.first { $0.id == id }?.storedAt
     }
-
-    // MARK: - Persistence
 
     private func saveFiles() {
         let snapshot = files
@@ -354,8 +335,6 @@ class FileShelfManager: ObservableObject {
         }
     }
 
-    // MARK: - Expiry
-
     private func updateExpiryTimer() {
         if files.isEmpty {
             expiryTimer?.invalidate()
@@ -375,8 +354,6 @@ class FileShelfManager: ObservableObject {
         let expired = files.filter { $0.dateAdded < Date().addingTimeInterval(-3600) }
         for file in expired { removeFile(file) }
     }
-
-    // MARK: - Locations
 
     nonisolated static func isInside(_ url: URL, _ root: URL) -> Bool {
         let path = url.standardizedFileURL.resolvingSymlinksInPath().path
@@ -410,8 +387,6 @@ class FileShelfManager: ObservableObject {
     }
 }
 
-// MARK: - Models
-
 struct ShelfItem: Identifiable, Codable, Equatable, Hashable {
     let id: UUID
     var storedAt: URL
@@ -444,8 +419,6 @@ struct ShelfItem: Identifiable, Codable, Equatable, Hashable {
     }
 }
 
-// MARK: - Main Shelf View (RESTORED)
-
 struct FileShelfView: View {
     @StateObject private var manager = FileShelfManager.shared
 
@@ -453,8 +426,6 @@ struct FileShelfView: View {
         ShelfContentView(files: manager.files)
     }
 }
-
-// MARK: - Shelf Content View
 
 private struct ShelfContentView: View {
     let files: [ShelfItem]

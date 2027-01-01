@@ -1,9 +1,3 @@
-//
-//  LayerProgressViews.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-12
-
 import SwiftUI
 import AppKit
 import QuartzCore
@@ -92,8 +86,6 @@ private enum LinearProgressAnimator {
         layer.add(steady, forKey: key)
     }
 }
-
-// MARK: - Bar
 
 struct LayerProgressBar: NSViewRepresentable {
     var motion: LinearProgressMotion
@@ -226,8 +218,6 @@ final class LayerProgressBarView: NSView {
         CATransaction.commit()
     }
 }
-
-// MARK: - Ring
 
 struct LayerProgressRing: NSViewRepresentable {
     var motion: LinearProgressMotion

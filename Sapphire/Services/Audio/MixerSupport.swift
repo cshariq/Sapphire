@@ -1,14 +1,5 @@
-//
-//  MixerSupport.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import Foundation
 import Accelerate
-
-// MARK: - Gain ramp
 
 enum GainRamp {
     static func step(from: Float, to: Float, frames: Int) -> Float {
@@ -52,13 +43,14 @@ enum GainRamp {
     }
 }
 
-// MARK: - Lookahead peak limiter
-
 final class LookaheadLimiter {
     static let maxChannels = 8
 
     let lookaheadFrames: Int
-    let ceiling: Float
+    var ceiling: Float
+    var drive: Float = 1
+    private var activeDrive: Float = 1
+    private let driveCoefficient: Float
     private let releaseCoefficient: Float
 
     private let delayLine: UnsafeMutablePointer<Float>
@@ -86,6 +78,7 @@ final class LookaheadLimiter {
         lookaheadFrames = max(16, Int(rate * lookaheadSeconds))
         self.ceiling = ceiling
         releaseCoefficient = 1 - expf(-1 / Float(rate * releaseSeconds))
+        driveCoefficient = 1 - expf(-1 / Float(rate * 0.02))
         delayLine = .allocate(capacity: lookaheadFrames * Self.maxChannels)
         delayLine.initialize(repeating: 0, count: lookaheadFrames * Self.maxChannels)
         windowCapacity = lookaheadFrames + 2
@@ -110,6 +103,15 @@ final class LookaheadLimiter {
 
     var latencyFrames: Int { lookaheadFrames }
 
+    static let undrivenGain: Float = 6
+
+    static func drive(forGain gain: Float) -> Float {
+        gain > undrivenGain ? powf(gain / undrivenGain, 0.75) : 1
+    }
+
+    @inline(__always)
+    private static func saturationKnee(drive: Float) -> Float { 0.35 + 0.65 / drive }
+
     @_optimize(speed)
     func process(_ samples: UnsafeMutablePointer<Float>, frames: Int, channels: Int) {
         guard frames > 0, channels > 0, channels <= Self.maxChannels else { return }
@@ -119,10 +121,14 @@ final class LookaheadLimiter {
             delayIndex = 0
         }
 
+        let isDriven = drive > 1 || activeDrive > 1
+        let untouchedPeak = isDriven ? ceiling * Self.saturationKnee(drive: max(drive, activeDrive)) : ceiling
+
         if envelope == 1, framesSinceReduction > 2 * lookaheadFrames {
             var peak: Float = 0
             vDSP_maxmgv(samples, 1, &peak, vDSP_Length(frames * channels))
-            if peak <= ceiling {
+            if peak <= untouchedPeak {
+                activeDrive = drive
                 delayOnly(samples, frames: frames, channels: channels)
                 framesSinceReduction = min(framesSinceReduction + frames, Int.max / 2)
                 return
@@ -133,7 +139,12 @@ final class LookaheadLimiter {
             let base = frame * channels
             var peak: Float = 0
             for channel in 0..<channels { peak = max(peak, abs(samples[base + channel])) }
-            let required: Float = peak > ceiling ? ceiling / peak : 1
+            if activeDrive != drive {
+                activeDrive += driveCoefficient * (drive - activeDrive)
+                if abs(activeDrive - drive) < 1e-3 { activeDrive = drive }
+            }
+            let target = ceiling * activeDrive
+            let required: Float = peak > target ? target / peak : 1
             let windowMin = pushRequiredGain(required)
             boxcarSum += Double(windowMin - boxcar[boxcarIndex])
             boxcar[boxcarIndex] = windowMin
@@ -147,17 +158,28 @@ final class LookaheadLimiter {
                 envelope += releaseCoefficient * (smoothed - envelope)
                 if envelope > 0.99999, smoothed >= 1 { envelope = 1 }
             }
-            if windowMin < 1 { framesSinceReduction = 0 } else { framesSinceReduction += 1 }
+            if windowMin < 1 || (isDriven && peak > untouchedPeak) { framesSinceReduction = 0 } else { framesSinceReduction += 1 }
 
             let slot = delayIndex * channels
+            let knee = activeDrive > 1 ? Self.saturationKnee(drive: activeDrive) : 1
             for channel in 0..<channels {
                 let delayed = delayLine[slot + channel]
                 delayLine[slot + channel] = samples[base + channel]
-                samples[base + channel] = Self.softKnee(delayed * envelope, ceiling: ceiling)
+                samples[base + channel] = knee < 1
+                    ? Self.saturate(delayed * envelope, ceiling: ceiling, knee: knee)
+                    : Self.softKnee(delayed * envelope, ceiling: ceiling)
             }
             delayIndex += 1
             if delayIndex == lookaheadFrames { delayIndex = 0 }
         }
+    }
+
+    @inline(__always)
+    static func saturate(_ sample: Float, ceiling: Float, knee: Float) -> Float {
+        let level = abs(sample) / ceiling
+        guard level > knee else { return sample }
+        let shaped = (knee + (1 - knee) * tanhf((level - knee) / (1 - knee))) * ceiling
+        return sample < 0 ? -shaped : shaped
     }
 
     @inline(__always)
@@ -223,8 +245,6 @@ final class LookaheadLimiter {
     }
 }
 
-// MARK: - Routing
-
 enum MixerRouting {
     static func targetUIDs(route: String?, availableUIDs: Set<String>, globalOutputUIDs: [String]) -> [String] {
         if let route, availableUIDs.contains(route) { return [route] }
@@ -243,8 +263,6 @@ enum MixerRouting {
         return globalOutputUIDs != [route]
     }
 }
-
-// MARK: - Build mailbox
 
 struct LatestOnlyMailbox<Value: Equatable> {
     private(set) var pending: Value?
@@ -286,8 +304,6 @@ struct LatestOnlyMailbox<Value: Equatable> {
     mutating func invalidateApplied() { lastApplied = nil }
 }
 
-// MARK: - Tap watchdog
-
 struct TapWatchdogState: Equatable {
     var lastRenderCount: UInt64 = 0
     var stalledChecks = 0
@@ -318,8 +334,6 @@ struct TapWatchdogState: Equatable {
         return .failOpen
     }
 }
-
-// MARK: - App ordering, pins, hidden apps
 
 struct MixerAppOrdering: Codable, Equatable {
     var pinned: [String] = []
@@ -365,8 +379,6 @@ struct MixerAppOrdering: Codable, Equatable {
 
     mutating func unhideAll() { hidden.removeAll() }
 }
-
-// MARK: - Output switching
 
 enum OutputCycle {
     static func next(currentUID: String?, chosenUIDs: [String], availableUIDs: Set<String>) -> String? {
@@ -432,8 +444,6 @@ enum PreferredInputPolicy {
         return preferredUID
     }
 }
-
-// MARK: - Meter throttling
 
 struct MeterAccumulator {
     let intervalFrames: Int

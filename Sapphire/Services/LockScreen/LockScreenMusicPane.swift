@@ -1,9 +1,3 @@
-//
-//  LockScreenMusicPane.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import SwiftUI
 import AppKit
 
@@ -35,8 +29,6 @@ private struct LockScreenPaneWindowPresence: NSViewRepresentable {
         }
     }
 }
-
-// MARK: - Tabs
 
 enum LockScreenMusicTab: String, CaseIterable, Identifiable {
     case nowPlaying, artist, playlists, queue, devices, lyrics
@@ -73,8 +65,6 @@ enum LockScreenMusicPaneOverlay: Identifiable, Equatable {
     }
 }
 
-// MARK: - Controller
-
 @MainActor
 final class LockScreenMusicPaneController: ObservableObject {
     static let shared = LockScreenMusicPaneController()
@@ -108,8 +98,6 @@ final class LockScreenMusicPaneController: ObservableObject {
     }
 }
 
-// MARK: - Layout
-
 private struct PaneMetrics {
     let size: CGSize
     let k: CGFloat
@@ -131,8 +119,6 @@ private struct PaneTrack: Identifiable {
     let imageURL: URL?
     var play: (() async -> Void)?
 }
-
-// MARK: - Main Pane
 
 struct LockScreenFullScreenMusicPane: View {
     @ObservedObject private var controller = LockScreenMusicPaneController.shared
@@ -306,8 +292,6 @@ private struct LockScreenMusicPaneContent: View {
         }
     }
 
-    // MARK: - Top Bar
-
     private func topBar(_ m: PaneMetrics) -> some View {
         HStack(spacing: 0) {
             HStack(spacing: 2 * m.k) {
@@ -364,8 +348,6 @@ private struct LockScreenMusicPaneContent: View {
         return tabs
     }
 
-    // MARK: - Tab Content
-
     @ViewBuilder
     private func tabContent(_ m: PaneMetrics) -> some View {
         ZStack {
@@ -381,8 +363,6 @@ private struct LockScreenMusicPaneContent: View {
         .transition(.opacity.combined(with: .scale(scale: 0.98)))
         .id(controller.selectedTab)
     }
-
-    // MARK: - Now Playing
 
     private func nowPlayingTab(_ m: PaneMetrics) -> some View {
         let upcoming = Array(upcomingTracks.prefix(3))
@@ -689,8 +669,6 @@ private struct LockScreenMusicPaneContent: View {
         return concertOutputFormatter.string(from: date)
     }
 
-    // MARK: - Lyrics
-
     private func lyricsTab(_ m: PaneMetrics) -> some View {
         HStack(alignment: .center, spacing: 72 * m.k) {
             VStack(alignment: .leading, spacing: 0) {
@@ -722,8 +700,6 @@ private struct LockScreenMusicPaneContent: View {
         .padding(.leading, m.hPad)
         .padding(.trailing, m.hPad * 0.6)
     }
-
-    // MARK: - Artist
 
     @ViewBuilder
     private func artistTab(_ m: PaneMetrics) -> some View {
@@ -859,8 +835,6 @@ private struct LockScreenMusicPaneContent: View {
         }
     }
 
-    // MARK: - Library
-
     @ViewBuilder
     private func playlistsTab(_ m: PaneMetrics) -> some View {
         let signedIn = isAppleMusic
@@ -919,8 +893,6 @@ private struct LockScreenMusicPaneContent: View {
         }
     }
 
-    // MARK: - Queue
-
     private func queueTab(_ m: PaneMetrics) -> some View {
         let tracks = upcomingTracks
         let signedIn = isAppleMusic || musicManager.isPrivateAPIAuthenticated || musicManager.isOfficialAPIAuthenticated
@@ -970,8 +942,6 @@ private struct LockScreenMusicPaneContent: View {
         .padding(.horizontal, m.hPad)
         .padding(.vertical, 24 * m.k)
     }
-
-    // MARK: - Devices
 
     private func devicesTab(_ m: PaneMetrics) -> some View {
         let api = musicManager.spotifyPrivateAPI
@@ -1080,8 +1050,6 @@ private struct LockScreenMusicPaneContent: View {
         }
     }
 
-    // MARK: - Mini Player
-
     private func miniPlayer(_ m: PaneMetrics) -> some View {
         HStack(spacing: 20 * m.k) {
             albumArtwork(size: 58 * m.k, radius: 12 * m.k)
@@ -1110,8 +1078,6 @@ private struct LockScreenMusicPaneContent: View {
             cacheKey: "pane-mini"
         ))
     }
-
-    // MARK: - Transport
 
     private enum TransportStyle { case hero, compact, mini }
 
@@ -1192,8 +1158,6 @@ private struct LockScreenMusicPaneContent: View {
         }
         .buttonStyle(.plain)
     }
-
-    // MARK: - Building Blocks
 
     @ViewBuilder
     private func albumArtwork(size: CGFloat, radius: CGFloat) -> some View {
@@ -1301,8 +1265,6 @@ private struct LockScreenMusicPaneContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Overlay
-
     @ViewBuilder private func overlayPanel(for overlay: LockScreenMusicPaneOverlay, _ m: PaneMetrics) -> some View {
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { controller.dismissOverlay() }
@@ -1327,8 +1289,6 @@ private struct LockScreenMusicPaneContent: View {
         }
     }
 }
-
-// MARK: - Scrubber
 
 private struct PaneScrubber: View {
     enum Style { case hero, compact }
@@ -1387,8 +1347,6 @@ private struct PaneScrubber: View {
         }
     }
 }
-
-// MARK: - Lyrics
 
 private struct PaneLyrics: View {
     var musicManager: MusicManager { .shared }
@@ -1463,8 +1421,6 @@ private struct PaneLyrics: View {
         }
     }
 }
-
-// MARK: - Devices
 
 private struct PaneDeviceTile: View {
     let icon: String

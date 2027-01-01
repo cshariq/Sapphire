@@ -1,10 +1,3 @@
-//
-//  DevActivityLiveActivityView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import SwiftUI
 
 struct DevActivityLiveActivityView {
@@ -33,7 +26,7 @@ struct DevActivityLiveActivityView {
 
     private static func subtitle(for task: DevTask, additionalCount: Int) -> String {
         if additionalCount > 0 {
-            let others = additionalCount == 1 ? "1 more task" : "\(additionalCount) more tasks"
+            let others = String(localized: "\(additionalCount) more tasks")
             return task.detail.isEmpty ? others : "\(task.detail) · \(others)"
         }
         return task.detail.isEmpty ? task.kind.displayName : task.detail

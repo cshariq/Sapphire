@@ -1,9 +1,3 @@
-//
-//  LyricsDatabaseKeys.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import CryptoKit
 import Foundation
 

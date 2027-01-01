@@ -1,9 +1,3 @@
-//
-//  SettingsIndex.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-26
-
 import Foundation
 
 enum SettingsIndex {
@@ -47,7 +41,6 @@ enum SettingsIndex {
             }
         }
 
-        // The assistant uses these values to apply and undo settings changes.
         var description: String {
             switch self {
             case .bool(let on): return on ? "on" : "off"
@@ -81,8 +74,6 @@ enum SettingsIndex {
 
     static let entries: [Entry] = generatedEntries
     static let byKey: [String: Entry] = Dictionary(entries.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
-
-    // MARK: - Search
 
     static func search(_ query: String, limit: Int = 6) -> [Entry] {
         let typed = query.lowercased()
@@ -185,8 +176,6 @@ enum SettingsIndex {
         "recommend", "tips", "help", "you", "your", "im", "get", "use", "using", "way", "ways"
     ]
 
-    // MARK: - Values
-
     static func value(of key: String, in settings: Settings) -> Value? {
         guard let dictionary = SettingsPersistence.encodeToDictionary(settings) else { return nil }
         return value(from: dictionary[key])
@@ -218,7 +207,6 @@ enum SettingsIndex {
             guard var number = Double(trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "%ptsx "))) else {
                 return .failure(.invalidValue(key: key, expected: rangeDescription(entry) ?? "a number"))
             }
-            // A field's own default can sit outside the slider range (notch size 0 = built-in notch); keep it so Undo can restore it.
             if let range = entry.range, value(of: key, in: Settings()) != .number(number) {
                 number = min(max(number, range.lowerBound), range.upperBound)
             }

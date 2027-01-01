@@ -1,10 +1,3 @@
-//
-//  LiveActivityRegistry.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-08
-//
-
 import Foundation
 
 typealias ActivityCandidate = (type: ActivityType, content: LiveActivityContent, dismissAfter: TimeInterval?)

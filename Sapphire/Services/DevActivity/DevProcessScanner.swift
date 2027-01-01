@@ -1,10 +1,3 @@
-//
-//  DevProcessScanner.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import Darwin
 import Foundation
 
@@ -180,8 +173,6 @@ nonisolated final class DevProcessScanner {
             cpuSamples[key] = CPUSample(cumulativeNanos: cumulative, timestamp: now)
         }
     }
-
-    // MARK: - Kernel reads
 
     private func readProcessTable() -> Int? {
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]

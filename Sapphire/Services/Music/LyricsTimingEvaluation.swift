@@ -1,9 +1,3 @@
-//
-//  LyricsTimingEvaluation.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-13
-
 import AppKit
 import Foundation
 
@@ -160,8 +154,6 @@ final class LyricsEvaluationHarness {
     }
 
     private var pending: CheckedContinuation<Report, Never>?
-
-    // MARK: - Study mode: follow normal playback
 
     struct StudyLine: Codable {
         let text: String

@@ -1,10 +1,3 @@
-//
-//  DevUsageMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-15
-//
-
 import Combine
 import Foundation
 import SQLite3
@@ -94,8 +87,6 @@ final class DevUsageMonitor: ObservableObject {
     }
 }
 
-// MARK: - Collection
-
 nonisolated final class DevUsageCollector: @unchecked Sendable {
 
     private let claude = ClaudeUsageReader()
@@ -163,8 +154,6 @@ nonisolated enum UsageFormat {
         return String(localized: "resets in \(String(max(1, minutes)))m")
     }
 }
-
-// MARK: - Incremental JSONL
 
 nonisolated struct AppendedLines {
     var offset: UInt64 = 0
@@ -254,8 +243,6 @@ nonisolated enum UsageFiles {
         }
     }
 }
-
-// MARK: - Claude Code
 
 nonisolated final class ClaudeUsageReader {
 
@@ -432,8 +419,6 @@ nonisolated enum ClaudePricing {
     }
 }
 
-// MARK: - Codex
-
 nonisolated final class CodexUsageReader {
 
     private struct Event {
@@ -564,8 +549,6 @@ nonisolated final class CodexUsageReader {
     }
 }
 
-// MARK: - Gemini CLI
-
 nonisolated final class GeminiCLIUsageReader {
 
     private struct Turn {
@@ -626,8 +609,6 @@ nonisolated final class GeminiCLIUsageReader {
         }
     }
 }
-
-// MARK: - Antigravity
 
 nonisolated enum AntigravityUsageReader {
 
@@ -831,8 +812,6 @@ nonisolated enum Protobuf {
         return fields
     }
 }
-
-// MARK: - Cursor
 
 nonisolated enum CursorUsageReader {
 

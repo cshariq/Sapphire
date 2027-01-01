@@ -1,10 +1,3 @@
-//
-//  TidalLogin.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-05.
-//
-
 import SwiftUI
 import WebKit
 import AppKit
@@ -74,8 +67,6 @@ private struct TidalLoginWebViewRepresentable: NSViewRepresentable {
             self.onCancel = onCancel
             super.init(serviceName: "TIDAL", logPrefix: "TidalLogin")
         }
-
-        // MARK: - WKNavigationDelegate
 
         override func webView(
             _ webView: WKWebView,

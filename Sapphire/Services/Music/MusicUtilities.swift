@@ -1,9 +1,3 @@
-//
-//  MusicUtilities.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-21
-
 import Foundation
 import SwiftUI
 import AppKit
@@ -14,8 +8,6 @@ import CoreAudio
 import Accelerate
 import Yams
 import MusicKit
-
-// MARK: - Consolidated from LyricsFetcher.swift
 
 enum LyricsParser {
     private static let maximumLyricsfileBytes = 1_048_576
@@ -618,8 +610,6 @@ class LyricsFetcher {
     }
 }
 
-// MARK: - Consolidated from PlayCountResponse.swift
-
 fileprivate struct PlayCountResponse: Codable {
     let success: Bool
     let playcount: Int?
@@ -741,8 +731,6 @@ class PlayCountFetcher {
     }
 }
 
-// MARK: - Consolidated from BrowserAppleScriptManager.swift
-
 @MainActor
 class BrowserAppleScriptManager {
     static let shared = BrowserAppleScriptManager()
@@ -852,8 +840,6 @@ class BrowserAppleScriptManager {
         return resultString
     }
 }
-
-// MARK: - Consolidated from SystemAudioMonitor.swift
 
 class SystemAudioMonitor: ObservableObject {
     @Published var audioLevel: Float = 0.0
@@ -966,8 +952,6 @@ class SystemAudioMonitor: ObservableObject {
         return processedRms
     }
 }
-
-// MARK: - Consolidated from MusicLongPressSupport.swift
 
 extension Notification.Name {
     static let sapphireOpenMusicQueue = Notification.Name("sapphireOpenMusicQueue")
@@ -1295,8 +1279,6 @@ private struct LongPressControlButtonBody<Label: View>: View {
             .animation(.easeInOut(duration: 0.12), value: didFireLongPress)
     }
 }
-
-// MARK: - Consolidated from ImageCache.swift
 
 final class FileImageCache: @unchecked Sendable {
     static let shared = FileImageCache()

@@ -1,13 +1,4 @@
-//
-//  MusicModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-02
-//
-
 import Foundation
-
-// MARK: - Flexible JSON number helpers
 
 enum SpotifyFlexibleNumber {
     static func decodeInt64<K: CodingKey>(from container: KeyedDecodingContainer<K>, forKey key: K) -> Int64? {
@@ -127,8 +118,6 @@ enum SpotifyIDConverter {
     }
 }
 
-// MARK: - Shared Enums
-
 enum RepeatMode: String, Codable {
     case off, context, track
 
@@ -140,8 +129,6 @@ enum RepeatMode: String, Codable {
         }
     }
 }
-
-// MARK: - Official Spotify API Models
 
 struct SpotifyImage: Codable, Hashable {
     let url: String
@@ -255,7 +242,6 @@ struct TrackSearchResult: Codable {
     let items: [SpotifyTrack]
 }
 
-// MARK: - URI to URL Helper
 extension String {
     func toSpotifyImageURL() -> URL? {
         if self.starts(with: "spotify:image:") {
@@ -266,7 +252,6 @@ extension String {
     }
 }
 
-// MARK: - Native User Profile (/api/account-settings/v1/profile)
 struct SpotifyNativeUserProfile: Decodable {
     var profile: Profile
     struct Profile: Decodable {
@@ -313,7 +298,6 @@ struct SpotifyNativeUserProfile: Decodable {
     }
 }
 
-// MARK: - Native Player State (/connect-state/v1/devices/hobs_...) & WebSocket
 struct SpotifyNativePlayerStateResponse: Decodable {
     let activeDeviceId: String?
     let playerState: PlayerState
@@ -585,8 +569,6 @@ extension PlayerState.Track {
     }
 }
 
-// MARK: - Device and Capabilities (Expanded Models)
-
 struct Hifi: Decodable, Hashable {
     let deviceSupported: Bool?
 }
@@ -629,7 +611,7 @@ struct SpotifyNativeDevice: Decodable, Hashable, Identifiable {
 
         name = try container.decodeIfPresent(String.self, forKey: .name)
             ?? flexible.decodeIfPresent(String.self, forKey: FlexibleDeviceKey("name"))
-            ?? "Unknown Device"
+            ?? String(localized: "Unknown Device")
         deviceId = try container.decodeIfPresent(String.self, forKey: .deviceId)
             ?? flexible.decodeIfPresent(String.self, forKey: FlexibleDeviceKey("device_id"))
             ?? UUID().uuidString
@@ -753,7 +735,6 @@ struct Capabilities: Decodable, Hashable {
     }
 }
 
-// MARK: - Track Details Response (/pathfinder/v1/query?operationName=getTrack)
 struct SpotifyTrackDetailsResponse: Decodable {
     let data: DataResponse
 
@@ -842,7 +823,6 @@ enum SpotifyDateParsing {
     }
 }
 
-// MARK: - Playlist Details Response (/pathfinder/v1/query?operationName=fetchPlaylist)
 struct SpotifyPlaylistDetailsResponse: Decodable {
     var data: DataResponse?
 
@@ -1090,7 +1070,6 @@ struct SpotifyPlaylistDetailsResponse: Decodable {
     }
 }
 
-// MARK: - User Library Response (/pathfinder/v1/query?operationName=libraryV3)
 struct UserLibraryResponse: Decodable {
     let data: DataClass?
     struct DataClass: Decodable { let me: Me? }
@@ -1184,7 +1163,6 @@ struct UserLibraryResponse: Decodable {
     }
 }
 
-// MARK: - Liked Songs Response
 struct LikedSongsResponse: Decodable {
     let data: DataClass
     struct DataClass: Decodable { let me: Me }
@@ -1221,7 +1199,6 @@ struct TrackWrapper: Decodable {
     }
 }
 
-// MARK: - Artist Details Response (/pathfinder/v1/query?operationName=queryArtistOverview)
 struct ArtistDetailsResponse: Decodable {
     let data: DataClass
     struct DataClass: Decodable { let artistUnion: ArtistUnion }
@@ -1238,7 +1215,6 @@ struct ArtistDetailsResponse: Decodable {
     }
 }
 
-// MARK: - Shared/Generic Sub-Models
 struct ArtistCollection: Decodable, Hashable {
     let items: [ArtistItem]
 }
@@ -1255,8 +1231,6 @@ struct PlayOrigin: Codable {
     let referrerIdentifier: String?
     let deviceIdentifier: String?
 }
-
-// MARK: - Authentication Models
 
 struct AccessTokenResponse: Codable {
     let clientId: String?
@@ -1285,7 +1259,6 @@ struct LoginData: Codable {
     let redirectUrl: String?
 }
 
-// MARK: - TOTP Models
 struct RemoteTotpSecrets: Decodable {
     let secrets: [String: [Int]]
 
@@ -1295,7 +1268,6 @@ struct RemoteTotpSecrets: Decodable {
     }
 }
 
-// MARK: - Helper Models
 struct AirPlayDevice: Identifiable, Hashable, Equatable {
     var id: String { name }
     let name: String
@@ -1326,7 +1298,6 @@ enum PlaybackResult {
     case requiresSpotifyAppOpen
 }
 
-// MARK: - Native Search Response Models
 struct NativeSearchResponse: Decodable {
     let data: NativeSearchData?
 }

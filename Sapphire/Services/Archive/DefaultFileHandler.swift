@@ -1,10 +1,3 @@
-//
-//  DefaultFileHandler.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-11
-//
-
 import AppKit
 import UniformTypeIdentifiers
 

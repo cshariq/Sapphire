@@ -1,10 +1,3 @@
-//
-//  SystemHUD.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-07-06.
-//
-
 import SwiftUI
 import AppKit
 import Combine
@@ -19,14 +12,12 @@ extension Notification.Name {
 enum SEStepMath {
     static func next(from current: Float, step: Float, direction: Float) -> Float {
         let step = step.clamped(to: 0.01...1.0)
-        // Snap to the step grid; devices read back a hair off what was set (0.05 → 0.0498), so a tenth of a step still counts as on it.
         let steps = current / step
         let base = direction > 0 ? (steps + 0.1).rounded(.down) : (steps - 0.1).rounded(.up)
         return ((base + direction) * step).clamped(to: 0...1)
     }
 }
 
-// MARK: - Data Structures for Multi-Display HUD
 struct DisplayBrightnessInfo: Hashable, Identifiable {
     let id: CGDirectDisplayID
     let name: String
@@ -149,6 +140,9 @@ class SystemHUDManager: ObservableObject {
     private var eventTapRunLoopSource: CFRunLoopSource?
     private var hudDismissalTimer: Timer?
     private var keyRepeatTimer: Timer?
+    private var lastKeyDownUptime: TimeInterval = 0
+    private var keyReleaseTimeout: TimeInterval = 1
+    private static let keyReleaseGrace: TimeInterval = 0.4
     private var currentAction: MediaKeyAction?
 
     private let keyRepeatDelay: TimeInterval = 0.22
@@ -218,6 +212,7 @@ class SystemHUDManager: ObservableObject {
     private nonisolated func eventTapCallback(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let eventTap { CGEvent.tapEnable(tap: eventTap, enable: true) }
+            DispatchQueue.main.async { if self.currentAction != nil { self.stopContinuousChange() } }
             return Unmanaged.passUnretained(event)
         }
         guard type.rawValue == UInt32(NX_SYSDEFINED) else { return Unmanaged.passUnretained(event) }
@@ -236,6 +231,7 @@ class SystemHUDManager: ObservableObject {
     @MainActor
     private func suspendEventTap() {
         isAccessibilitySuspended = true
+        if currentAction != nil { stopContinuousChange() }
         teardownEventTap()
     }
 
@@ -321,7 +317,11 @@ class SystemHUDManager: ObservableObject {
 
         DispatchQueue.main.async {
             if isKeyDown {
-                if self.currentAction == nil {
+                if self.currentAction == validAction {
+                    self.lastKeyDownUptime = ProcessInfo.processInfo.systemUptime
+                    self.keyReleaseTimeout = min(NSEvent.keyRepeatInterval, 2) + Self.keyReleaseGrace
+                } else {
+                    if self.currentAction != nil { self.stopContinuousChange() }
                     self.startContinuousChange(for: validAction)
                 }
             } else if isKeyUp {
@@ -346,6 +346,8 @@ class SystemHUDManager: ObservableObject {
 
     @MainActor private func startContinuousChange(for action: MediaKeyAction) {
         currentAction = action
+        lastKeyDownUptime = ProcessInfo.processInfo.systemUptime
+        keyReleaseTimeout = min(NSEvent.keyRepeatDelay, 2.5) + Self.keyReleaseGrace
         isInitialKeyPress = true
         cachedOutputDevice = AudioDeviceManager.shared.getCurrentOutputDevice()
         hudOutputDevice = cachedOutputDevice
@@ -439,6 +441,11 @@ class SystemHUDManager: ObservableObject {
 
     @MainActor @objc private func performChange() {
         guard let action = currentAction else {
+            stopContinuousChange()
+            return
+        }
+
+        if !isInitialKeyPress, ProcessInfo.processInfo.systemUptime - lastKeyDownUptime > keyReleaseTimeout {
             stopContinuousChange()
             return
         }
@@ -698,7 +705,8 @@ class SystemHUDManager: ObservableObject {
             let percentageStep = Float(settings.volumeSliderStep(forDeviceUID: currentDevice?.uid))
             let coarseStep = (percentageStep / 100.0).clamped(to: 0.01...1.0)
 
-           let newVolume: Float = (self.currentAppVolume + (coarseStep * changeDirection)).clamped(to: 0...PerAppAudioController.maxVolume)
+           let position = AppVolumeScale.position(of: Double(self.currentAppVolume)) + Double(coarseStep * changeDirection)
+           let newVolume = Float(AppVolumeScale.volume(at: position))
            self.currentAppVolume = newVolume
 
             PerAppAudioController.shared.setVolume(Double(newVolume), for: targetBundleID)
@@ -707,7 +715,6 @@ class SystemHUDManager: ObservableObject {
             let appName = runningInfo?.value.name ?? String(localized: "Unknown App")
             let iconImage = self.currentAppIcon ?? runningInfo.flatMap { NSRunningApplication(processIdentifier: $0.key)?.icon }
             self.currentAppIcon = iconImage
-            let displayedVolume = min(newVolume, 1)
 
             if let current = self.currentHUD {
                 switch current {
@@ -715,18 +722,24 @@ class SystemHUDManager: ObservableObject {
                     showHUD(for: .externalDeviceVolume(
                         deviceName: deviceName,
                         deviceIcon: deviceIcon,
-                        deviceVolume: displayedVolume,
+                        deviceVolume: newVolume,
                         systemVolume: systemVolume,
                         isControllingExternal: true,
                         canControlVolume: true
                     ))
                 default:
-                    showHUD(for: .appVolume(appName: appName, appIcon: iconImage, appVolume: displayedVolume))
+                    showHUD(for: .appVolume(appName: appName, appIcon: iconImage, appVolume: newVolume))
                 }
             } else {
-                showHUD(for: .appVolume(appName: appName, appIcon: iconImage, appVolume: displayedVolume))
+                showHUD(for: .appVolume(appName: appName, appIcon: iconImage, appVolume: newVolume))
             }
        }
+
+     @MainActor
+     func stepVolume(up: Bool) {
+         changeSystemVolume(action: up ? .volumeUp : .volumeDown, isFineTuning: false)
+         updateVolumeHUD()
+     }
 
      @MainActor
      private func changeSystemVolume(action: MediaKeyAction, isFineTuning: Bool) {
@@ -816,7 +829,7 @@ class SystemHUDManager: ObservableObject {
                         showHUD(for: .externalDeviceVolume(
                             deviceName: name,
                             deviceIcon: "app.fill",
-                            deviceVolume: min(appVolume, 1),
+                            deviceVolume: appVolume,
                             systemVolume: systemVolume,
                             isControllingExternal: false,
                             canControlVolume: true
@@ -1172,10 +1185,10 @@ struct SystemHUDView: View {
                       .lineLimit(1)
 
                   if settings.settings.effectiveVolumeHUDStyle == .dots {
-                      DynamicDotsIndicator(level: appVolume, onChanged: { _ in })
+                      DynamicDotsIndicator(level: min(appVolume, 1), onChanged: { _ in })
                           .frame(height: 14)
                   } else {
-                      DynamicSliderIndicator(level: appVolume, onChanged: { _ in })
+                      DynamicSliderIndicator(level: min(appVolume, 1), onChanged: { _ in })
                           .frame(height: 14)
                   }
               }
@@ -1334,7 +1347,6 @@ struct DynamicSliderIndicator: View {
         return isXDR ? xdrTrackStops : palette.trackStops
     }
 
-    /// The user's XDR gradient, drawn across the whole track while brightness is above 100%.
     private var xdrTrackStops: [Gradient.Stop] {
         [.init(color: settings.settings.xdrHudGradientStart.color, location: 0),
          .init(color: settings.settings.xdrHudGradientEnd.color, location: 1)]
@@ -1638,7 +1650,7 @@ struct SystemHUDSlimActivityView {
              percentageText = "\(Int(roundf(level * 100)))%"
              percentageFrameWidth = 40
          } else {
-             displayLevel = level
+             displayLevel = min(level, 1)
              percentageText = "\(Int(level * 100))%"
              percentageFrameWidth = 30
          }

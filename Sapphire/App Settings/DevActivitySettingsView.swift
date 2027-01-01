@@ -1,15 +1,9 @@
-//
-//  DevActivitySettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-12
-//
-
 import SwiftUI
 
 struct DevActivitySettingsView: View {
     @EditingSettings var settings: SettingsEditingSession
     @ObservedObject private var monitor = DevActivityMonitor.shared
+    @ObservedObject private var shortcutRecorder = GlobalShortcutRecorder.shared
 
     private func kindBinding(_ kind: DevTaskKind, keyPath: WritableKeyPath<Settings, Set<String>>) -> Binding<Bool> {
         Binding(
@@ -35,6 +29,7 @@ struct DevActivitySettingsView: View {
                 whatIsRunningSection
                 accuracySection
                 stayAwakeSection
+                terminalSection
                 supportedToolsSection
             }
             .padding(25)
@@ -42,8 +37,6 @@ struct DevActivitySettingsView: View {
         }
         .onAppear { monitor.refreshNow() }
     }
-
-    // MARK: - Sections
 
     private var detectionSection: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -164,6 +157,90 @@ struct DevActivitySettingsView: View {
     }
 
     private var stayAwakeSection: some View { CaffeineAutoTaskSettingsView() }
+
+    private var terminalSection: some View {
+        SettingsCard(title: "Terminal") {
+            ToggleRow(
+                title: "Terminal in the Notch",
+                description: "Add a terminal to the notch bar, powered by Ghostty. Your tabs keep running while the notch is closed, and end when Sapphire quits.",
+                isOn: $settings.settings.terminalIconEnabled
+            )
+
+            if settings.settings.terminalIconEnabled {
+                Divider().padding(.leading, 20)
+                terminalShortcutRow
+
+                Divider().padding(.leading, 20)
+                SegmentedSettingRow(
+                    title: "Terminal Size",
+                    description: "How much room the terminal gets when the notch opens.",
+                    selection: $settings.settings.terminalPanelSize
+                ) {
+                    Text("Small").tag(TerminalPanelSize.compact)
+                    Text("Medium").tag(TerminalPanelSize.standard)
+                    Text("Large").tag(TerminalPanelSize.large)
+                }
+
+                Divider().padding(.leading, 20)
+                CustomSliderRowView(
+                    label: "Terminal Text Size",
+                    value: $settings.settings.terminalFontSize,
+                    range: TerminalConfiguration.fontSizeRange,
+                    specifier: "%.0f pt"
+                )
+
+                Divider().padding(.leading, 20)
+                ToggleRow(
+                    title: "Use My Ghostty Settings",
+                    description: "Follow the font, colors and key bindings in your Ghostty config file, if you have one.",
+                    isOn: $settings.settings.terminalUsesGhosttyConfig
+                )
+            }
+        }
+    }
+
+    private var terminalShortcutRow: some View {
+        let shortcut = settings.settings.terminalShortcut
+        let isRecording = shortcutRecorder.isRecording && shortcutRecorder.recordingIdentifier == "terminalShortcut"
+        return HStack {
+            SettingsRowLabel(title: "Keyboard Shortcut", description: "Open or close the terminal from anywhere.")
+            Spacer()
+            Button {
+                if isRecording {
+                    shortcutRecorder.stopRecording()
+                } else {
+                    shortcutRecorder.startRecording(identifier: "terminalShortcut") { key, flags in
+                        settings.settings.terminalShortcut = KeyboardShortcut(key: key, modifiers: flags)
+                    }
+                }
+            } label: {
+                Group {
+                    if isRecording {
+                        Text("Press a shortcut")
+                    } else if shortcut.key.isEmpty {
+                        Text("Record")
+                    } else {
+                        Text(verbatim: "\(KeyboardShortcutHelper.description(for: shortcut.modifiers)) \(shortcut.key)")
+                            .font(.system(size: 13, weight: .medium, design: .monospaced))
+                    }
+                }
+                .frame(minWidth: 100)
+            }
+            .disabled(shortcutRecorder.isRecording && !isRecording)
+            if !shortcut.key.isEmpty {
+                Button {
+                    settings.settings.terminalShortcut = KeyboardShortcut(key: "", modifiers: [])
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(Text("Remove Shortcut"))
+                .accessibilityLabel(Text("Remove Shortcut"))
+            }
+        }
+        .padding()
+    }
 
     private var supportedToolsSection: some View {
         VStack(alignment: .leading, spacing: 10) {

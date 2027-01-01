@@ -1,9 +1,3 @@
-//
-//  AudioSettingsView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-10
-
 import SwiftUI
 
 struct AudioSettingsView: View {
@@ -15,6 +9,7 @@ struct AudioSettingsView: View {
     @State private var mixerNavigationStack: [NotchWidgetMode] = []
     @State private var selectedAdjustment: AudioSettingsAdjustment?
     @AppStorage(AudioEQ.displayedBandCountDefaultsKey) private var displayedBandCount = AudioEQBandLayout.thirtyOne.rawValue
+    @ObservedObject private var eqPresets = EQSavedPresetStore.shared
 
     var body: some View {
         ScrollView {
@@ -68,6 +63,12 @@ struct AudioSettingsView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
+                    Divider().padding(.leading, 20)
+                    CompactToggleRow(
+                        title: "Show EQ Presets from Android Devices",
+                        description: "Presets saved in the equalizer on your phone or tablet appear next to yours. Presets you save here appear there too.",
+                        isOn: $eqPresets.showDevicePresets
+                    )
                 }
                 .modifier(SettingsContainerModifier())
 
@@ -75,6 +76,12 @@ struct AudioSettingsView: View {
                     .modifier(SettingsContainerModifier())
 
                 AudioSwitchingSettingsView()
+                    .modifier(SettingsContainerModifier())
+
+                MaximumAmplificationSettingsView()
+                    .modifier(SettingsContainerModifier())
+
+                SpeakerProtectionSettingsView()
                     .modifier(SettingsContainerModifier())
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -100,9 +107,9 @@ struct AudioSettingsView: View {
                         .padding([.top, .horizontal])
 
                     AudioResetRow(
-                        title: "Reset Per-App Adjustments",
-                        subtitle: "Clears custom volumes, mutes, EQ, and 8D spatial audio for all apps.",
-                        buttonTitle: "Reset Apps",
+                        title: String(localized: "Reset Per-App Adjustments"),
+                        subtitle: String(localized: "Clears custom volumes, mutes, EQ, and 8D spatial audio for all apps."),
+                        buttonTitle: String(localized: "Reset Apps"),
                         buttonColor: .red
                     ) {
                         showResetAppConfirmation = true
@@ -117,9 +124,9 @@ struct AudioSettingsView: View {
                     Divider().padding(.leading, 20)
 
                     AudioResetRow(
-                        title: "Reset Device Settings",
-                        subtitle: "Clears master volume, balance, delay, and EQ for all devices.",
-                        buttonTitle: "Reset Devices",
+                        title: String(localized: "Reset Device Settings"),
+                        subtitle: String(localized: "Clears master volume, balance, delay, and EQ for all devices."),
+                        buttonTitle: String(localized: "Reset Devices"),
                         buttonColor: .red
                     ) {
                         showResetDeviceConfirmation = true
@@ -257,7 +264,78 @@ private struct AudioSettingsAdjustmentSheet: View {
     }
 }
 
-// MARK: - Microphone gain preview
+private struct MaximumAmplificationSettingsView: View {
+    @AppStorage(AppVolumeLimit.defaultsKey) private var maxVolume = AppVolumeLimit.standard
+    @State private var draft: Double?
+    @State private var isDragging = false
+
+    private static let span = log(AppVolumeLimit.range.upperBound / AppVolumeLimit.range.lowerBound)
+
+    private var value: Double { AppVolumeLimit.clamped(draft ?? maxVolume) }
+
+    private var position: Binding<Double> {
+        Binding(
+            get: { log(value / AppVolumeLimit.range.lowerBound) / Self.span },
+            set: { draft = AppVolumeLimit.rounded(AppVolumeLimit.range.lowerBound * exp($0 * Self.span)) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Maximum Amplification")
+                    .font(.headline)
+                Text("Sets how far each app's volume can be turned up. 100% always stays in the middle of the slider.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding([.top, .horizontal])
+            .padding(.bottom, 8)
+
+            Divider().padding(.leading, 20)
+
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(verbatim: "\(Int((value * 100).rounded()))%")
+                        .font(.body.monospacedDigit())
+                    Spacer()
+                    Button("Reset") { commit(AppVolumeLimit.standard) }
+                        .controlSize(.small)
+                        .disabled(value == AppVolumeLimit.standard)
+                }
+                Slider(value: position, in: 0...1) { isEditing in
+                    isDragging = isEditing
+                    if !isEditing { commit(value) }
+                }
+                .task(id: draft) {
+                    guard draft != nil, !isDragging else { return }
+                    try? await Task.sleep(for: .milliseconds(500))
+                    if !Task.isCancelled, !isDragging { commit(value) }
+                }
+                .tint(.orange)
+                .accessibilityLabel(Text("Maximum Amplification"))
+                .accessibilityValue(Text(verbatim: "\(Int((value * 100).rounded()))%"))
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+
+            Divider().padding(.leading, 20)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Above 600%, loud music keeps getting louder, but it also distorts more the further you turn an app up.")
+                Text("Outputs with Speaker Protection set to Standard or Strong stay within its limits. Very loud sound can damage your hearing.")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+        }
+    }
+
+    private func commit(_ newValue: Double) {
+        PerAppAudioController.shared.setMaxVolume(newValue)
+        draft = nil
+    }
+}
 
 private struct MicrophoneAmplifierSettingsView: View {
     @ObservedObject private var mic = MicrophoneUsageManager.shared
@@ -314,7 +392,7 @@ private struct MicrophoneAmplifierSettingsView: View {
                     }
                 }
                 .frame(height: 8)
-                Text(mic.isMicInUse ? (mic.isClipping ? "Lower the gain or microphone input level." : "Peak: \(Int(mic.peakLevel * 100))%") : "Start using the microphone to see its level.")
+                Text(mic.isMicInUse ? (mic.isClipping ? "Lower the gain or microphone input level." : String(localized: "Peak: \(Int(mic.peakLevel * 100))%")) : "Start using the microphone to see its level.")
                     .font(.caption)
                     .foregroundStyle(mic.isClipping ? .red : .secondary)
             }
@@ -325,8 +403,6 @@ private struct MicrophoneAmplifierSettingsView: View {
         .onDisappear { mic.endMetering() }
     }
 }
-
-// MARK: - Rows
 
 private struct AudioResetRow: View {
     let title: String
@@ -354,7 +430,6 @@ private struct AudioResetRow: View {
         .padding(.vertical, 10)
     }
 }
-// MARK: - Output switching & microphone
 
 private struct AudioSwitchingSettingsView: View {
     @ObservedObject private var switcher = AudioOutputSwitcher.shared
@@ -367,8 +442,8 @@ private struct AudioSwitchingSettingsView: View {
                 .padding([.top, .horizontal])
 
             AudioShortcutRow(
-                title: "Cycle output device",
-                subtitle: "Makes the next output below the system default.",
+                title: String(localized: "Cycle output device"),
+                subtitle: String(localized: "Makes the next output below the system default."),
                 identifier: "audioOutputCycleShortcut",
                 shortcut: $switcher.cycleShortcut
             )
@@ -410,8 +485,8 @@ private struct AudioSwitchingSettingsView: View {
             Divider().padding(.leading, 20)
 
             AudioShortcutRow(
-                title: "Mute microphone",
-                subtitle: "Toggles mute on every input device.",
+                title: String(localized: "Mute microphone"),
+                subtitle: String(localized: "Toggles mute on every input device."),
                 identifier: "microphoneMuteShortcut",
                 shortcut: $switcher.micMuteShortcut
             )
@@ -485,7 +560,7 @@ private struct AudioShortcutRow: View {
     }
 
     private var shortcutText: String {
-        guard let shortcut else { return "Not set" }
+        guard let shortcut else { return String(localized: "Not set") }
         var text = ""
         if shortcut.modifiers.contains(.control) { text += "⌃" }
         if shortcut.modifiers.contains(.option) { text += "⌥" }
@@ -504,7 +579,7 @@ private struct AudioShortcutRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(isRecordingThis ? "Press keys…" : shortcutText)
+            Text(isRecordingThis ? String(localized: "Press keys…") : shortcutText)
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(shortcut == nil && !isRecordingThis ? .secondary : .primary)
             Button(isRecordingThis ? "Cancel" : "Record") {

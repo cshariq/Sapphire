@@ -1,9 +1,3 @@
-//
-//  NotchActivityContentView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import SwiftUI
 import AppKit
 
@@ -25,6 +19,16 @@ struct NotchActivityContentView: View {
         return bottom
     }
 
+    private var faceLayout: FaceUnlockFullLayout? {
+        guard case .standard(let data, _) = content else { return nil }
+        return FaceUnlockFullLayout.resolve(for: data, config: config, screen: screen)
+    }
+
+    private var promptState: FaceIDPromptBadge.State? {
+        guard case .standard(.faceIDPrompt(let state, _), _) = content else { return nil }
+        return state
+    }
+
     var body: some View {
         if let region {
             regionBody(region)
@@ -43,7 +47,9 @@ struct NotchActivityContentView: View {
                 case .trailing:
                     buildRightView(for: data)
                 case .bottom:
-                    if let bottom = getBottomView(for: data) {
+                    if let faceLayout {
+                        FaceUnlockFullActivityView(layout: faceLayout, prompt: promptState)
+                    } else if let bottom = getBottomView(for: data) {
                         bottom
                             .padding(.bottom, config.activityContentBottomPadding)
                             .padding(.horizontal, horizontalPadding)
@@ -151,13 +157,14 @@ struct NotchActivityContentView: View {
             MicrophoneLiveActivityView.left { MicrophoneUsageManager.shared.toggleMute() }
         case .nearbyTransfer: NearbyTransferCompactActivityView.left()
         case .hud(let type): SystemHUDSlimActivityView.left(type: type, settings: settings)
-        case .lockScreen: LockScreenLiveActivityView.left()
+        case .lockScreen, .unlocked: LockScreenLiveActivityView.left(isHidden: faceLayout != nil)
         case .capsLock(let isOn): CapsLockLiveActivityView.left(isOn: isOn)
         case .snapDragHint: SnapDragHintActivityView.left()
+        case .faceIDPrompt(let state, _): FaceIDPromptActivityView.left(state: state, isHidden: faceLayout != nil)
         case .updateAvailable: UpdateAvailableActivityView.left()
         case .focusSession: FocusSessionActivityView.left()
-        case .unlocked: LockScreenLiveActivityView.left()
         case .stats(let payload): statsLiveActivityView.left(for: payload, selectedStats: settings.settings.selectedStats, selectedSensorKeys: settings.settings.selectedSensorKeys)
+        case .game(let payload): GameStatsActivityView.left(for: payload)
         }
     }
 
@@ -202,13 +209,14 @@ struct NotchActivityContentView: View {
         case .microphone: MicrophoneLiveActivityView.right { MicrophoneUsageManager.shared.toggleMute() }
         case .nearbyTransfer(let payload): NearbyTransferCompactActivityView.right(payload: payload)
         case .hud(let type): SystemHUDSlimActivityView.right(type: type, settings: settings)
-        case .lockScreen: LockScreenLiveActivityView.right()
+        case .lockScreen, .unlocked: LockScreenLiveActivityView.right(isHidden: faceLayout != nil)
         case .capsLock(let isOn): CapsLockLiveActivityView.right(isOn: isOn)
         case .snapDragHint: SnapDragHintActivityView.right()
+        case .faceIDPrompt(let state, _): FaceIDPromptActivityView.right(state: state, isHidden: faceLayout != nil)
         case .updateAvailable(let version): UpdateAvailableActivityView.right(version: version)
         case .focusSession: FocusSessionActivityView.right()
-        case .unlocked: LockScreenLiveActivityView.right()
         case .stats(let payload): statsLiveActivityView.right(for: payload, selectedStats: settings.settings.selectedStats, selectedSensorKeys: settings.settings.selectedSensorKeys)
+        case .game(let payload): GameStatsActivityView.right(for: payload)
         }
     }
 }

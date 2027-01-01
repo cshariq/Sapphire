@@ -1,9 +1,3 @@
-//
-//  GalaxyBudsProtocol.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-21
-
 import Foundation
 
 enum GalaxyCRC16 {

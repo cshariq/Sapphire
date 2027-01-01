@@ -1,10 +1,3 @@
-//
-//  CalendarViewModel.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-06-27.
-//
-
 import Foundation
 import AppKit
 import SwiftUI
@@ -96,9 +89,6 @@ class InteractiveCalendarViewModel: ObservableObject {
 
         var grid: [MonthGridItem] = []
 
-        // Column of the 1st, counted from the configured start of week. (ordinality(of: .weekday,
-        // in: .weekOfYear) is already relative to firstWeekday, so subtracting it again shifted
-        // Monday-start grids one column left.)
         let weekday = calendar.component(.weekday, from: firstDayOfMonth)
         let paddingDays = (weekday - calendar.firstWeekday + 7) % 7
         if paddingDays > 0 {

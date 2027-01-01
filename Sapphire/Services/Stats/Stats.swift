@@ -1,10 +1,3 @@
-//
-//  Stats.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-10-28.
-//
-
 import Cocoa
 import Foundation
 import SystemConfiguration
@@ -13,8 +6,6 @@ import IOKit.ps
 import IOKit.storage
 import CoreServices
 import Combine
-
-// MARK: - Stats Data Models
 
 public struct CPU_Load: Codable, Equatable, Hashable {
     public var totalUsage: Double = 0
@@ -287,7 +278,6 @@ public struct Battery_Usage: Codable, Equatable, Hashable {
     }
 }
 
-// MARK: - Main Stats Manager
 @MainActor
 public class StatsManager: ObservableObject {
     public static let shared = StatsManager()
@@ -515,7 +505,6 @@ public class StatsManager: ObservableObject {
     }
 }
 
-// MARK: - DispatchTimeInterval Helpers
 private extension DispatchTimeInterval {
     var nanoseconds: Int {
         switch self {
@@ -529,7 +518,6 @@ private extension DispatchTimeInterval {
     }
 }
 
-// MARK: - Base Reader Class
 internal class Reader<T> {
     private var isActive = false
     private var interval: DispatchTimeInterval
@@ -617,8 +605,6 @@ internal class Reader<T> {
         source?.cancel()
     }
 }
-
-// MARK: - CPU Readers
 
 final class AggregateCPUUsageSampler: @unchecked Sendable {
     private let lock = NSLock()
@@ -781,7 +767,6 @@ internal class CPUUsageReader: Reader<CPU_Load> {
     }
 }
 
-// MARK: - RAM Readers
 internal class RAMUsageReader: Reader<RAM_Usage> {
     private var totalSize: Double = 0
 
@@ -923,7 +908,6 @@ internal class GPUInfoReader: Reader<GPUs> {
     }
 }
 
-// MARK: - Disk Reader
 internal class DiskActivityReader: Reader<Disks> {
     private var list: Disks = Disks()
     private var session: DASession?
@@ -1078,8 +1062,6 @@ internal class DiskActivityReader: Reader<Disks> {
         return properties?.takeRetainedValue()
     }
 }
-
-// MARK: - Sensors Readers
 
 @MainActor
 internal class SensorsStatsReader {
@@ -1267,7 +1249,6 @@ internal class SensorsStatsReader {
     }
 }
 
-// MARK: - Battery Reader
 internal class BatteryStatsReader: Reader<Battery_Usage> {
     private var service: io_service_t = 0
 

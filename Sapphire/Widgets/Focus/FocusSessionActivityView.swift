@@ -1,10 +1,3 @@
-//
-//  FocusSessionActivityView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-08-25
-//
-
 import AppKit
 import SwiftUI
 
@@ -42,8 +35,6 @@ private struct FocusSessionActivitySideView: View {
         }
     }
 
-    // MARK: - Left: indigo moon
-
     private var leftContent: some View {
         ZStack {
             Image(systemName: "moon.fill")
@@ -58,8 +49,6 @@ private struct FocusSessionActivitySideView: View {
         }
         .frame(width: 24, height: 24)
     }
-
-    // MARK: - Right: completing ring (or time)
 
     @ViewBuilder
     private var rightContent: some View {
@@ -117,7 +106,11 @@ private struct FocusSessionActivityClockView: View {
             if displayMode == .compact { return String(localized: "On") }
             return mode.name
         }
-        return focusManager.isFocusBlock ? String(localized: "Focus") : String(localized: "Break")
+        if !focusManager.isFocusBlock {
+            return focusManager.isLongBreak ? String(localized: "Long break") : String(localized: "Break")
+        }
+        guard focusManager.totalRounds > 1 else { return String(localized: "Focus") }
+        return String(localized: "Focus \(String(focusManager.currentRound + 1))/\(String(focusManager.totalRounds))")
     }
 
     private var subLabelColor: Color {

@@ -1,9 +1,3 @@
-//
-//  LyricsAudioTap.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-15
-
 import AppKit
 import AVFoundation
 import Combine
@@ -85,7 +79,6 @@ final class LyricsAudioTap {
         do {
             try Self.check("create aggregate device", AudioHardwareCreateAggregateDevice(aggregateDescription as CFDictionary, &newAggregate))
             aggregateID = newAggregate
-            // Only change the private aggregate's quantum, never the user's output.
             var address = Self.frameSizeAddress
             var size = UInt32(MemoryLayout<UInt32>.size)
             if AudioObjectGetPropertyData(aggregateID, &address, 0, nil, &size, &defaultFrames) == noErr,
@@ -226,8 +219,6 @@ final class LyricsAudioTap {
     }
 }
 
-/// One physical tap for compatible consumers. A muted evaluation must never
-/// change playback for a normal spectrum or lyric timing session.
 @available(macOS 14.2, *)
 final class MusicAudioCapture {
     typealias Consumer = (AVAudioPCMBuffer) -> Void
@@ -249,8 +240,6 @@ final class MusicAudioCapture {
 
     private final class Channel {
         let queue = DispatchQueue(label: "com.shariq.sapphire.music-audio", qos: .userInitiated)
-        // Only accessed on the device's serial IO queue. A synchronous removal
-        // drains the last callback before the lyric feeder is flushed.
         var consumers: [UUID: Consumer] = [:]
         var connection: Connection?
         var spectrumCount = 0
@@ -260,7 +249,6 @@ final class MusicAudioCapture {
         }
     }
 
-    // Serialize open/close, but never take this lock on the audio callback.
     private let lock = NSLock()
     private var channels: [Key: Channel] = [:]
     private let open: Open

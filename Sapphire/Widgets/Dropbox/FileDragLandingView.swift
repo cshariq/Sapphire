@@ -1,10 +1,3 @@
-//
-//  FileDragLandingView.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2025-08-12.
-//
-
 import SwiftUI
 import UniformTypeIdentifiers
 import AppKit
@@ -18,8 +11,6 @@ struct DropZonePreferenceKey: PreferenceKey {
         value.merge(nextValue()) { $1 }
     }
 }
-
-// MARK: - View Definitions
 
 enum DropZone: Hashable {
     case shelf
@@ -465,8 +456,6 @@ private struct DropZoneView: View {
         .animation(.spring(response: 0.2, dampingFraction: 0.6), value: isTargeted)
     }
 }
-
-// MARK: - File Provider Conversion Logic
 
 fileprivate let temporaryDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
     .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.shariq.Sapphire")

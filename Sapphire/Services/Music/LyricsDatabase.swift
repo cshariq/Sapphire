@@ -1,9 +1,3 @@
-//
-//  LyricsDatabase.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-14
-
 import Compression
 import FirebaseFirestore
 import Foundation
@@ -245,8 +239,6 @@ enum LyricsDatabaseDocument {
         }
     }
 
-    // MARK: - Raw DEFLATE (zlib.deflateRawSync / inflateRawSync in the importer)
-
     static func deflate(_ data: Data) -> Data? {
         guard !data.isEmpty else { return nil }
         let capacity = data.count + 1024
@@ -280,8 +272,6 @@ enum LyricsDatabaseDocument {
         guard written > 0, written < capacity else { return nil }
         return output.prefix(written)
     }
-
-    // MARK: - Fields
 
     private static func words(_ value: Any?) -> [LyricWord] {
         guard let items = value as? [[String: Any]] else { return [] }

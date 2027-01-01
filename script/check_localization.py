@@ -22,7 +22,7 @@ CATALOGS = {
 # Every catalog must carry Simplified Chinese. Any other language that appears in a
 # catalog must then be complete for every entry.
 REQUIRED_TRANSLATIONS = ("zh-Hans",)
-COMPILED_LANGUAGES = ("en", "zh-Hans", "zh-Hant", "de", "es", "fr", "it", "ja", "ko", "pt-BR", "ru")
+COMPILED_LANGUAGES = ("en", "zh-Hans", "zh-Hant", "de", "es", "fr", "it", "ja", "ko", "pt-BR", "ru", "tr", "nl", "pl", "uk", "sv", "da", "nb", "fi", "cs", "el", "hu", "ro", "ca", "hr", "sk", "id", "vi", "th", "hi")
 # Swift extraction uses object, integer and floating-point printf arguments.
 # A space after % is deliberately not a flag: ordinary labels include “100% charge”.
 FORMAT = re.compile(r"%(?:(?P<position>\d+)\$)?[-+#0]*\d*(?:\.\d+)?(?P<length>hh|ll|[hlLzjtq])?(?P<type>[@diuoxXfFeEgGaAcCsSp%])")

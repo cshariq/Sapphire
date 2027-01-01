@@ -1,10 +1,3 @@
-//
-//  DisplayBrightnessMath.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-10-07
-//
-
 import CoreGraphics
 import Foundation
 
@@ -17,9 +10,9 @@ enum BrightnessKeyStep: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .full: "Full Step"
-        case .half: "½ Step"
-        case .quarter: "¼ Step"
+        case .full: String(localized: "Full Step")
+        case .half: String(localized: "½ Step")
+        case .quarter: String(localized: "¼ Step")
         }
     }
 
@@ -45,10 +38,10 @@ enum DisplayBrightnessMethod: String, Equatable {
 
     var displayName: String {
         switch self {
-        case .native: "Native"
+        case .native: String(localized: "Native")
         case .ddc: "DDC"
-        case .software: "Software"
-        case .probing: "Detecting…"
+        case .software: String(localized: "Software")
+        case .probing: String(localized: "Detecting…")
         }
     }
 }

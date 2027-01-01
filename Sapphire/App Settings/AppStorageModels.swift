@@ -1,9 +1,3 @@
-//
-//  AppStorageModels.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-02
-
 import AppKit
 import CryptoKit
 import Darwin
@@ -774,7 +768,7 @@ private enum StorageScanner {
         guard !DirectorySize.isPseudoLocation(root) else {
             throw StorageScannerError.cannotRead(
                 root,
-                "This location is a virtual file system (device nodes, automounts) and holds no files on disk."
+                String(localized: "This location is a virtual file system (device nodes, automounts) and holds no files on disk.")
             )
         }
 
@@ -1508,7 +1502,7 @@ private enum StorageScanner {
             let finalIsPlaceholder = finalValues.isUbiquitousItem == true
                 && finalValues.ubiquitousItemDownloadingStatus != .current
             guard let finalStatus = StoragePOSIXFileStatus.read(at: candidate.url) else {
-                throw fileChangedError("The file disappeared while it was being verified.")
+                throw fileChangedError(String(localized: "The file disappeared while it was being verified."))
             }
             guard finalStatus.linkCount <= 1, !finalIsPlaceholder, !finalStatus.isDataless else {
                 return StorageHashOutcome(candidate: candidate, digest: nil, issue: nil)

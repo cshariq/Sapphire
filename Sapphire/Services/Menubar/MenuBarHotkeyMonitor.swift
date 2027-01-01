@@ -1,10 +1,3 @@
-//
-//  MenuBarHotkeyMonitor.swift
-//  Sapphire
-//
-//  Created by Shariq Charolia on 2026-09-27
-//
-
 import AppKit
 import Combine
 import os
@@ -111,8 +104,6 @@ final class MenuBarHotkeyMonitor {
             return Trigger(keyCode: Int64(keyCode), flags: flags, actionIndex: index)
         }
     }
-
-    // MARK: - Event processing (EventTapRunLoop thread)
 
     private nonisolated func process(type: CGEventType, event: CGEvent) -> EventTapDecision {
         guard type == .keyDown else { return .pass }
